@@ -3,59 +3,119 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import {
+  InterestsFields,
+  LinksFields,
+  LookingForField,
+  PreferenceFields,
+} from "@/components/app/profile-fields";
+import { useSession } from "@/components/app/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
-import { QuestionnaireForm } from "@/components/app/questionnaire-form";
-import { ResumeManager } from "@/components/app/resume-manager";
-import { useSession } from "@/components/app/session-provider";
+import { Select } from "@/components/ui/select";
+import { describeDbError } from "@/lib/db-errors";
+import { ACADEMIC_YEARS } from "@/lib/options";
+import { saveProfile, type Profile } from "@/lib/profile";
 import {
-  BasicsFields,
-  EducationFields,
-  InterestFields,
-  LinksFields,
-  OpportunityFields,
-} from "@/components/app/profile-fields";
-import { isSchemaError, SCHEMA_HELP } from "@/lib/db-errors";
-import { saveProfile } from "@/lib/profile";
-import {
+  MAX_AGE,
+  MAX_GRAD_YEAR,
+  MIN_AGE,
+  MIN_GRAD_YEAR,
   draftToProfile,
   toDraft,
   validateDraft,
   type DraftErrors,
   type ProfileDraft,
-  type ProfileSection,
+  type ProfileGroup,
 } from "@/lib/profile-draft";
-import { isQuestionnaireComplete } from "@/lib/questionnaire";
+import { ONBOARDING_STEP_COUNT } from "@/lib/setup";
 import { cn } from "@/lib/utils";
 
-type StepKey = "about" | "looking" | "preferences" | "resume" | "questions";
+type Step = {
+  key: "about" | "looking" | "interests" | "links" | "preferences";
+  title: string;
+  heading: string;
+  description: string;
+  groups: ProfileGroup[];
+  /** Nonessential steps can be skipped. */
+  skippable: boolean;
+  /** True when the profile already has what this step asks for. */
+  isAnswered: (profile: Profile | null) => boolean;
+};
 
-const STEPS: Array<{ key: StepKey; title: string; sections: ProfileSection[] }> = [
-  { key: "about", title: "About you", sections: ["basics", "education"] },
-  { key: "looking", title: "What you're looking for", sections: ["preferences"] },
-  { key: "preferences", title: "Preferences", sections: ["preferences", "links"] },
-  { key: "resume", title: "Resume", sections: [] },
-  { key: "questions", title: "Application questions", sections: [] },
+const STEPS: Step[] = [
+  {
+    key: "about",
+    title: "Personal information",
+    heading: "Tell us about yourself",
+    description: "The basics every application asks for. You'll never have to type them again.",
+    groups: ["full_name", "age", "education_core"],
+    skippable: false,
+    isAnswered: (p) =>
+      Boolean(p?.full_name && p.school && p.academic_year && p.major && p.graduation_year),
+  },
+  {
+    key: "looking",
+    title: "What you're looking for",
+    heading: "What are you looking for?",
+    description: "This decides which parts of Applyra matter for you. You can change it any time.",
+    groups: ["looking"],
+    skippable: false,
+    isAnswered: (p) => (p?.opportunity_types.length ?? 0) > 0,
+  },
+  {
+    key: "interests",
+    title: "Fields of interest",
+    heading: "Which fields interest you?",
+    description: "Pick the areas you'd like to work or do research in.",
+    groups: ["interests"],
+    skippable: true,
+    isAnswered: (p) => (p?.fields_of_interest.length ?? 0) > 0,
+  },
+  {
+    key: "links",
+    title: "Professional profiles",
+    heading: "Add your professional profiles",
+    description: "Applications often ask for these. Add what you have and skip the rest.",
+    groups: ["links"],
+    skippable: true,
+    isAnswered: (p) => Boolean(p?.linkedin_url || p?.github_url || p?.portfolio_url),
+  },
+  {
+    key: "preferences",
+    title: "Preferences",
+    heading: "Where and how do you want to work?",
+    description: "All optional. A few words here makes what we show you more relevant.",
+    groups: ["preferences"],
+    skippable: true,
+    isAnswered: (p) =>
+      Boolean(p?.preferred_locations || p?.target_roles || (p?.work_modes.length ?? 0) > 0),
+  },
 ];
 
 export function OnboardingFlow() {
   const router = useRouter();
-  const { userId, profile, resumes, questionnaire, setProfile } = useSession();
+  const { userId, profile, setProfile } = useSession();
 
-  // Resume where the student left off.
-  const initialStep = (() => {
-    if (!profile?.full_name || !profile.school || !profile.major || !profile.graduation_year) return 0;
-    if (profile.opportunity_types.length === 0) return 1;
-    if (resumes.length === 0) return 3;
-    if (!isQuestionnaireComplete(questionnaire)) return 4;
-    return 0;
-  })();
-
-  const [stepIndex, setStepIndex] = useState(initialStep);
+  // Decided once, when the flow opens:
+  //  - `tracked`: new accounts record their progress so they're brought back
+  //    here until they finish. Accounts that already had a profile are only
+  //    visiting, so leaving midway never traps them.
+  //  - the starting step: someone who already finished is reviewing, so start
+  //    at the beginning. Otherwise skip what's already answered, and never go
+  //    back before a step that was already passed (e.g. one that was skipped).
+  const [tracked] = useState(() => profile === null || profile.onboarding_step != null);
+  const [stepIndex, setStepIndex] = useState(() => {
+    if (profile?.onboarding_completed_at) return 0;
+    const resumeAt = Math.min(profile?.onboarding_step ?? 0, STEPS.length - 1);
+    const firstUnanswered = STEPS.findIndex((step) => !step.isAnswered(profile));
+    return firstUnanswered === -1 ? resumeAt : Math.max(firstUnanswered, resumeAt);
+  });
   const [draft, setDraft] = useState<ProfileDraft>(() => toDraft(profile));
   const [errors, setErrors] = useState<DraftErrors>({});
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState<"save" | "skip" | null>(null);
   const [error, setError] = useState("");
 
   const step = STEPS[stepIndex];
@@ -74,267 +134,225 @@ export function OnboardingFlow() {
     if (error) setError("");
   }
 
-  function describe(err: { message: string; code?: string | null }) {
-    return isSchemaError(err) ? `${err.message}. ${SCHEMA_HELP}` : err.message;
+  function show(index: number) {
+    setStepIndex(index);
+    setErrors({});
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /** Validates and saves the current step's profile fields, then advances. */
-  async function saveAndContinue() {
-    const nextErrors = validateDraft(draft, step.sections, {
-      requireOpportunityTypes: step.key === "looking",
-    });
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      const first = Object.keys(nextErrors)[0];
-      document.getElementById(first)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
+  /** Saves `fields` plus onboarding progress, then moves on or finishes. */
+  async function advance(fields: Partial<Profile>, kind: "save" | "skip") {
+    const patch: Partial<Profile> = { ...fields };
+    if (isLast) {
+      patch.onboarding_step = ONBOARDING_STEP_COUNT;
+      patch.onboarding_completed_at =
+        profile?.onboarding_completed_at ?? new Date().toISOString();
+    } else if (tracked) {
+      patch.onboarding_step = Math.max(profile?.onboarding_step ?? 0, stepIndex + 1);
     }
 
-    if (step.sections.length > 0) {
-      setSaving(true);
+    if (Object.keys(patch).length > 0) {
+      setBusy(kind);
       setError("");
-      const { profile: saved, error: saveError } = await saveProfile(
-        userId,
-        draftToProfile(draft, step.sections)
-      );
-      setSaving(false);
+      const { profile: saved, error: saveError } = await saveProfile(userId, patch);
       if (saveError || !saved) {
-        setError(saveError ? describe(saveError) : "Something went wrong.");
+        setBusy(null);
+        setError(saveError ? describeDbError(saveError) : "Something went wrong. Try again.");
         return;
       }
       setProfile(saved);
     }
 
-    goTo(stepIndex + 1);
-  }
-
-  async function finish() {
-    setSaving(true);
-    setError("");
-    const { profile: saved, error: saveError } = await saveProfile(userId, {
-      onboarding_completed_at: profile?.onboarding_completed_at ?? new Date().toISOString(),
-    });
-    setSaving(false);
-    if (saveError || !saved) {
-      setError(saveError ? describe(saveError) : "Something went wrong.");
+    if (isLast) {
+      // Keep the button in its loading state while the dashboard loads.
+      router.replace("/dashboard");
       return;
     }
-    setProfile(saved);
-    router.replace("/dashboard");
+    setBusy(null);
+    show(stepIndex + 1);
   }
 
-  function goTo(index: number) {
-    if (index >= STEPS.length) {
-      void finish();
+  function handleContinue(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+
+    const nextErrors = validateDraft(draft, step.groups, { requireOpportunityTypes: true });
+    setErrors(nextErrors);
+    const firstInvalid = Object.keys(nextErrors)[0];
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setStepIndex(index);
-    setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    void advance(draftToProfile(draft, step.groups), "save");
   }
 
   const fieldProps = { draft, errors, onChange: update };
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      {/* Stepper */}
-      <ol className="mb-8 flex items-center gap-2" aria-label="Setup progress">
-        {STEPS.map((item, index) => {
-          const done = index < stepIndex;
-          const current = index === stepIndex;
-          return (
-            <li key={item.key} className="flex flex-1 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => index < stepIndex && goTo(index)}
-                disabled={index > stepIndex}
-                aria-current={current ? "step" : undefined}
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40",
-                  done && "border-navy-900 bg-navy-900 text-white hover:bg-navy-800",
-                  current && "border-brand-600 bg-brand-50 text-brand-700",
-                  !done && !current && "border-slate-200 bg-white text-slate-400"
+      {/* Progress */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="font-medium text-brand-600">
+            Step {stepIndex + 1} of {STEPS.length}
+          </span>
+          <span className="text-slate-500">{step.title}</span>
+        </div>
+        <ol className="mt-3 flex items-center gap-2" aria-label="Setup progress">
+          {STEPS.map((item, index) => {
+            const done = index < stepIndex;
+            const current = index === stepIndex;
+            return (
+              <li key={item.key} className="flex flex-1 items-center gap-2 last:flex-none">
+                <button
+                  type="button"
+                  onClick={() => done && !busy && show(index)}
+                  disabled={!done}
+                  aria-current={current ? "step" : undefined}
+                  aria-label={`Step ${index + 1}: ${item.title}${done ? " (done)" : ""}`}
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40",
+                    done && "border-navy-900 bg-navy-900 text-white hover:bg-navy-800",
+                    current && "border-brand-600 bg-brand-50 text-brand-700",
+                    !done && !current && "border-slate-200 bg-white text-slate-400"
+                  )}
+                >
+                  {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
+                </button>
+                {index < STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={cn("h-px flex-1", done ? "bg-navy-900" : "bg-slate-200")}
+                  />
                 )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <form key={step.key} onSubmit={handleContinue} noValidate className="animate-fade-in">
+        <h1 className="text-2xl font-semibold tracking-tight text-navy-900">{step.heading}</h1>
+        <p className="mt-1.5 text-sm leading-6 text-slate-500">{step.description}</p>
+
+        <Card className="mt-6 grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+          {step.key === "about" && (
+            <>
+              <Field
+                id="full_name"
+                label="Full name"
+                autoComplete="name"
+                placeholder="Jordan Lee"
+                value={draft.full_name}
+                error={errors.full_name}
+                onChange={(e) => update({ full_name: e.target.value })}
+              />
+              <Field
+                id="age"
+                label="Age"
+                optional
+                type="number"
+                inputMode="numeric"
+                min={MIN_AGE}
+                max={MAX_AGE}
+                value={draft.age}
+                error={errors.age}
+                onChange={(e) => update({ age: e.target.value })}
+              />
+              <Field
+                id="school"
+                label="University or college"
+                autoComplete="organization"
+                placeholder="e.g. University of California, Irvine"
+                value={draft.school}
+                error={errors.school}
+                onChange={(e) => update({ school: e.target.value })}
+                className="sm:col-span-2"
+              />
+              <Select
+                id="academic_year"
+                label="Current academic year"
+                options={ACADEMIC_YEARS}
+                value={draft.academic_year}
+                error={errors.academic_year}
+                onChange={(e) => update({ academic_year: e.target.value })}
+              />
+              <Field
+                id="graduation_year"
+                label="Expected graduation year"
+                type="number"
+                inputMode="numeric"
+                placeholder="e.g. 2028"
+                min={MIN_GRAD_YEAR}
+                max={MAX_GRAD_YEAR}
+                value={draft.graduation_year}
+                error={errors.graduation_year}
+                onChange={(e) => update({ graduation_year: e.target.value })}
+              />
+              <Field
+                id="major"
+                label="Major or field of study"
+                placeholder="e.g. Computer Science"
+                value={draft.major}
+                error={errors.major}
+                onChange={(e) => update({ major: e.target.value })}
+                className="sm:col-span-2"
+              />
+            </>
+          )}
+          {step.key === "looking" && <LookingForField {...fieldProps} />}
+          {step.key === "interests" && <InterestsFields {...fieldProps} />}
+          {step.key === "links" && <LinksFields {...fieldProps} />}
+          {step.key === "preferences" && (
+            <PreferenceFields {...fieldProps} showAvailability={false} />
+          )}
+        </Card>
+
+        {error && (
+          <Notice tone="error" className="mt-4">
+            Couldn&apos;t save: {error}
+          </Notice>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            {stepIndex > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => show(stepIndex - 1)}
+                disabled={busy !== null}
               >
-                {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
-                <span className="sr-only">{item.title}</span>
-              </button>
-              {index < STEPS.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={cn("h-px flex-1", done ? "bg-navy-900" : "bg-slate-200")}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                Back
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {step.skippable && (
+              <Button
+                type="button"
+                variant="secondary"
+                loading={busy === "skip"}
+                disabled={busy !== null}
+                onClick={() => void advance({}, "skip")}
+              >
+                Skip for now
+              </Button>
+            )}
+            <Button type="submit" loading={busy === "save"} disabled={busy !== null}>
+              {isLast ? "Finish" : "Continue"}
+              {busy !== "save" && <ArrowRight className="size-4" aria-hidden="true" />}
+            </Button>
+          </div>
+        </div>
+      </form>
 
-      <p className="text-[13px] font-medium text-brand-600">
-        Step {stepIndex + 1} of {STEPS.length}
+      <p className="mt-8 text-center text-[12px] text-slate-400">
+        Your progress is saved after every step. You can close this page and pick up where you
+        left off.
       </p>
-
-      {step.key === "about" && (
-        <StepFrame
-          title="Tell us about yourself"
-          description="The basics every application asks for. You can add more detail later from your profile."
-        >
-          <Card className="grid gap-5 p-6 sm:grid-cols-2">
-            <BasicsFields {...fieldProps} compact />
-            <EducationFields {...fieldProps} compact />
-          </Card>
-          <StepActions
-            onBack={stepIndex > 0 ? () => goTo(stepIndex - 1) : undefined}
-            onNext={saveAndContinue}
-            saving={saving}
-            error={error}
-          />
-        </StepFrame>
-      )}
-
-      {step.key === "looking" && (
-        <StepFrame
-          title="What are you looking for?"
-          description="Choose everything that applies. This decides which sections of Applyra matter for you."
-        >
-          <Card className="grid gap-5 p-6 sm:grid-cols-2">
-            <OpportunityFields {...fieldProps} />
-          </Card>
-          <StepActions
-            onBack={() => goTo(stepIndex - 1)}
-            onNext={saveAndContinue}
-            saving={saving}
-            error={error}
-          />
-        </StepFrame>
-      )}
-
-      {step.key === "preferences" && (
-        <StepFrame
-          title="Personalize your matches"
-          description="All optional, but a sentence or two here makes matching noticeably better."
-        >
-          <Card className="grid gap-5 p-6 sm:grid-cols-2">
-            <InterestFields {...fieldProps} />
-            <div className="sm:col-span-2 border-t border-slate-200 pt-5">
-              <p className="mb-4 text-[13px] font-medium text-slate-500">Links</p>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <LinksFields {...fieldProps} />
-              </div>
-            </div>
-          </Card>
-          <StepActions
-            onBack={() => goTo(stepIndex - 1)}
-            onNext={saveAndContinue}
-            onSkip={() => goTo(stepIndex + 1)}
-            saving={saving}
-            error={error}
-          />
-        </StepFrame>
-      )}
-
-      {step.key === "resume" && (
-        <StepFrame
-          title="Upload your resume"
-          description="Kept private to your account and attached to applications you choose. You can add or replace it any time."
-        >
-          <ResumeManager compact />
-          <StepActions
-            onBack={() => goTo(stepIndex - 1)}
-            onNext={() => goTo(stepIndex + 1)}
-            nextLabel={resumes.length > 0 ? "Continue" : "Continue without a resume"}
-            saving={saving}
-            error={error}
-          />
-        </StepFrame>
-      )}
-
-      {step.key === "questions" && (
-        <StepFrame
-          title="Answer the application questions"
-          description="These are the questions nearly every application repeats. Answer them once and Applyra reuses them, never guessing on your behalf."
-        >
-          {error && <Notice tone="error">{error}</Notice>}
-          <QuestionnaireForm
-            submitLabel={isLast ? "Save and finish" : "Save and continue"}
-            onSaved={() => void finish()}
-            secondaryAction={
-              <>
-                <Button type="button" variant="ghost" onClick={() => goTo(stepIndex - 1)}>
-                  <ArrowLeft className="size-4" aria-hidden="true" />
-                  Back
-                </Button>
-                <Button type="button" variant="secondary" loading={saving} onClick={() => void finish()}>
-                  Skip for now
-                </Button>
-              </>
-            }
-          />
-        </StepFrame>
-      )}
-    </div>
-  );
-}
-
-function StepFrame({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mt-2 animate-fade-in space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-navy-900">{title}</h1>
-        <p className="mt-1.5 text-sm leading-6 text-slate-500">{description}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function StepActions({
-  onBack,
-  onNext,
-  onSkip,
-  nextLabel = "Continue",
-  saving,
-  error,
-}: {
-  onBack?: () => void;
-  onNext: () => void;
-  onSkip?: () => void;
-  nextLabel?: string;
-  saving: boolean;
-  error: string;
-}) {
-  return (
-    <div className="space-y-3">
-      {error && <Notice tone="error">{error}</Notice>}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          {onBack && (
-            <Button type="button" variant="ghost" onClick={onBack} disabled={saving}>
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              Back
-            </Button>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          {onSkip && (
-            <Button type="button" variant="secondary" onClick={onSkip} disabled={saving}>
-              Skip for now
-            </Button>
-          )}
-          <Button type="button" onClick={onNext} loading={saving}>
-            {nextLabel}
-            {!saving && <ArrowRight className="size-4" aria-hidden="true" />}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

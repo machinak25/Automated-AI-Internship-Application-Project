@@ -21,7 +21,7 @@ import {
 import { Logo } from "@/components/ui/logo";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { displayName } from "@/lib/profile";
-import { getSetupProgress } from "@/lib/setup";
+import { getCompletion, needsOnboarding } from "@/lib/setup";
 import { cn } from "@/lib/utils";
 import { useSession } from "./session-provider";
 import { SetupNotice } from "./setup-notice";
@@ -48,17 +48,18 @@ const NAV_GROUPS: Array<{ label?: string; items: NavItem[] }> = [
     label: "Your profile",
     items: [
       { href: "/profile", label: "Profile", icon: UserRound },
+      { href: "/dashboard/questionnaire", label: "Questionnaire", icon: ListChecks },
       { href: "/dashboard/resume", label: "Resume", icon: FileText },
-      { href: "/dashboard/questionnaire", label: "Application questions", icon: ListChecks },
     ],
   },
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { email, profile, resumes, questionnaire, signOut } = useSession();
+  const session = useSession();
+  const { email, profile, signOut } = session;
   const [signingOut, setSigningOut] = useState(false);
-  const setup = getSetupProgress({ profile, resumes, questionnaire });
+  const completion = getCompletion(session);
   const name = displayName(profile, email);
   const initial = name.charAt(0).toUpperCase() || "A";
 
@@ -112,20 +113,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="shrink-0 space-y-3 border-t border-slate-200 p-3">
-        {setup.percent < 100 && setup.nextStep && (
+        {completion.next && (
           <Link
-            href={setup.nextStep.href}
+            href={completion.next.href}
             onClick={onNavigate}
             className="block rounded-lg border border-slate-200 bg-white p-3 outline-none transition-colors hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             <div className="flex items-center justify-between text-[12px]">
-              <span className="font-medium text-navy-900">Account setup</span>
-              <span className="tabular-nums text-slate-500">
-                {setup.completed}/{setup.total}
-              </span>
+              <span className="font-medium text-navy-900">Profile completion</span>
+              <span className="tabular-nums text-slate-500">{completion.percent}%</span>
             </div>
-            <ProgressBar value={setup.percent} label="Account setup" className="mt-2" />
-            <p className="mt-2 text-[12px] text-slate-500">Next: {setup.nextStep.label}</p>
+            <ProgressBar value={completion.percent} label="Profile completion" className="mt-2" />
+            <p className="mt-2 truncate text-[12px] text-slate-500">
+              Next: {completion.next.label}
+            </p>
           </Link>
         )}
 
@@ -164,21 +165,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { profile, loadError } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Brand-new accounts have no profile row yet: send them through setup first.
-  const needsOnboarding = profile === null && !loadError;
+  // New accounts, and accounts midway through onboarding, finish that first.
+  // Skipped when the account couldn't be loaded, so a database problem can
+  // never turn into a redirect.
+  const mustOnboard = !loadError && needsOnboarding(profile);
 
   useEffect(() => {
-    if (needsOnboarding) router.replace("/onboarding");
-  }, [needsOnboarding, router]);
+    if (mustOnboard) router.replace("/onboarding");
+  }, [mustOnboard, router]);
 
-  if (needsOnboarding) {
+  if (mustOnboard) {
     return (
       <div
         role="status"
         className="flex min-h-screen flex-1 items-center justify-center gap-2.5 text-sm text-slate-500"
       >
         <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-        Setting up your account…
+        Taking you to setup…
       </div>
     );
   }

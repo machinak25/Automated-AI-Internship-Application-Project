@@ -98,11 +98,15 @@ export async function setDefaultResume(userId: string, resumeId: string) {
   return { error: set.error };
 }
 
+export function isPdf(resume: Resume) {
+  return resume.mime_type === ACCEPTED.pdf;
+}
+
 /** A short-lived private link for viewing or downloading the file. */
-export async function getResumeUrl(resume: Resume) {
+export async function getResumeUrl(resume: Resume, expiresInSeconds = 600) {
   const { data, error } = await supabase.storage
     .from(RESUME_BUCKET)
-    .createSignedUrl(resume.storage_path, 60);
+    .createSignedUrl(resume.storage_path, expiresInSeconds);
   if (error) return { url: null, error };
   return { url: data.signedUrl, error: null };
 }

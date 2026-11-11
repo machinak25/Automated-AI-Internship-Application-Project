@@ -3,6 +3,7 @@ import type { Option } from "@/lib/options";
 import { cn } from "@/lib/utils";
 
 type ChoiceGroupProps = {
+  id?: string;
   label: string;
   options: Option[];
   value: string[];
@@ -17,6 +18,7 @@ type ChoiceGroupProps = {
 
 /** Multi-select presented as toggle buttons. */
 export function ChoiceGroup({
+  id,
   label,
   options,
   value,
@@ -34,11 +36,12 @@ export function ChoiceGroup({
   }
 
   return (
-    <fieldset className={className}>
+    <fieldset id={id} className={cn("scroll-mt-24", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <legend className="text-[13px] font-medium text-navy-900">{label}</legend>
-        {optional && <span className="text-[12px] text-slate-400">Optional</span>}
+        {optional && <span className="shrink-0 text-[12px] text-slate-400">Optional</span>}
       </div>
+      {hint && !error && <p className="mt-1 text-[13px] text-slate-500">{hint}</p>}
       <div
         className={cn(
           "mt-2",
@@ -55,13 +58,15 @@ export function ChoiceGroup({
               onClick={() => toggle(option.value)}
               className={cn(
                 "group rounded-lg border text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
-                cards ? "flex items-start gap-3 p-3.5" : "h-9 px-3 text-[13px] font-medium",
+                cards
+                  ? "flex items-start gap-3 p-3.5"
+                  : "inline-flex min-h-9 items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium",
                 selected
                   ? "border-brand-500 bg-brand-50 text-navy-900"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-navy-900"
               )}
             >
-              {cards && (
+              {cards ? (
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -73,6 +78,10 @@ export function ChoiceGroup({
                 >
                   {selected && <Check className="size-3" strokeWidth={3} />}
                 </span>
+              ) : (
+                selected && (
+                  <Check className="size-3.5 shrink-0 text-brand-600" strokeWidth={3} aria-hidden="true" />
+                )
               )}
               <span className="min-w-0">
                 <span className={cn("block", cards && "text-sm font-medium")}>
@@ -88,11 +97,7 @@ export function ChoiceGroup({
           );
         })}
       </div>
-      {error ? (
-        <p className="mt-1.5 text-[13px] text-red-600">{error}</p>
-      ) : hint ? (
-        <p className="mt-1.5 text-[13px] text-slate-500">{hint}</p>
-      ) : null}
+      {error && <p className="mt-1.5 text-[13px] text-red-600">{error}</p>}
     </fieldset>
   );
 }
