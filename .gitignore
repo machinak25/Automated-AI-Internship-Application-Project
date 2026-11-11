@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,8 +14,8 @@
 /coverage
 
 # next.js
-/.next/
-/out/
+.next/
+out/
 
 # production
 /build
@@ -32,6 +32,37 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.envrc
+
+# local credentials and private keys (never commit actual secret values)
+.netrc
+.npmrc
+.secrets/
+secrets/
+credentials/
+credentials.json
+credentials.*.json
+credentials.txt
+passwords.txt
+tokens.txt
+secrets.json
+*.secrets.json
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Firebase local cache and emulator output; keep firebase.json and .firebaserc
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+database-debug.log*
+ui-debug.log*
+supabase/.temp/
 
 # vercel
 .vercel

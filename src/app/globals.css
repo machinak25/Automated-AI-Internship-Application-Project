@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Navy ink for headings and primary actions */
+  --color-navy-950: #071124;
+  --color-navy-900: #0b1a33;
+  --color-navy-800: #15284b;
+  --color-navy-700: #223a66;
+
+  /* Restrained blue accent */
+  --color-brand-50: #f1f5ff;
+  --color-brand-100: #e1eaff;
+  --color-brand-200: #c5d5ff;
+  --color-brand-500: #3d6cf5;
+  --color-brand-600: #2755e4;
+  --color-brand-700: #1e45c2;
+
+  /* Muted, cool-gray surfaces instead of bright white.
+     `white` is the card/sidebar surface; `canvas` is the page behind it. */
+  --color-canvas: #e9edf2;
+  --color-white: #f6f8fa;
+  --color-slate-50: #eef1f5;
+  --color-slate-100: #e3e8ee;
+  --color-slate-200: #d5dce5;
+  --color-slate-300: #c0cad6;
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-slate-700);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-navy-900);
+}
+
+/* Faint grid used behind the homepage hero */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
