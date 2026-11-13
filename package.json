@@ -6,7 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "internships:import": "node --env-file-if-exists=.env.importers.local scripts/internships/import.mjs",
+    "internships:test": "node --test scripts/internships/tests/*.test.mjs",
+    "internships:pipeline": "node --env-file-if-exists=.env.importers.local scripts/internships/pipeline.mjs",
+    "internships:wikidata": "node scripts/internships/wikidata.mjs",
+    "internships:directory": "node scripts/internships/directory-pilot.mjs",
+    "internships:directory:verify": "node scripts/internships/directory-verify.mjs",
+    "internships:directory:download": "node scripts/internships/directory-source.mjs",
+    "internships:batch": "node scripts/internships/batch.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -16,6 +24,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "description": "Owner-authorized metadata-only batch. ATS rights are owner-attested, not independently verified; no employer descriptions are authorized by this configuration. Expiry is an internal re-review deadline.",
+  "directory": {
+    "status": "approved",
+    "scope": "discovery_only",
+    "discover": true,
+    "apiAccess": false,
+    "store": false,
+    "publish": false,
+    "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+    "reviewedBy": "Codex: verified pinned directory metadata licence",
+    "expiresAt": "2027-02-11T01:26:02.595Z"
+  },
+  "providers": {
+    "greenhouse": {
+      "status": "approved",
+      "scope": "all_records",
+      "discover": false,
+      "apiAccess": true,
+      "store": true,
+      "publish": true,
+      "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+      "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+      "expiresAt": "2027-02-11T01:33:22.841Z",
+      "provider": "greenhouse",
+      "coverage": "verified_directory",
+      "contentMode": "metadata_only",
+      "excludeBoards": [],
+      "evidenceType": "owner_attestation",
+      "independentlyVerified": false,
+      "reviewedAt": "2026-11-13T01:33:22.839Z"
+    },
+    "lever": {
+      "status": "approved",
+      "scope": "all_records",
+      "discover": false,
+      "apiAccess": true,
+      "store": true,
+      "publish": true,
+      "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+      "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+      "expiresAt": "2027-02-11T01:33:22.841Z",
+      "provider": "lever",
+      "coverage": "verified_directory",
+      "contentMode": "metadata_only",
+      "excludeBoards": [],
+      "evidenceType": "owner_attestation",
+      "independentlyVerified": false,
+      "reviewedAt": "2026-11-13T01:33:22.839Z"
+    },
+    "ashby": {
+      "status": "approved",
+      "scope": "all_records",
+      "discover": false,
+      "apiAccess": true,
+      "store": true,
+      "publish": true,
+      "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+      "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+      "expiresAt": "2027-02-11T01:33:22.841Z",
+      "provider": "ashby",
+      "coverage": "verified_directory",
+      "contentMode": "metadata_only",
+      "excludeBoards": [],
+      "evidenceType": "owner_attestation",
+      "independentlyVerified": false,
+      "reviewedAt": "2026-11-13T01:33:22.839Z"
+    }
+  }
+}

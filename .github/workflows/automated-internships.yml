@@ -1,0 +1,146 @@
+name: Automated internship pipeline
+
+# Recurring imports for AUTHORIZED employer boards. Nothing here grants an
+# employer permission; permissions live in the database and are changed only by
+# `configure` from a reviewed config file.
+#
+# Three independent stops, any one of which halts scheduled imports:
+#   1. This local hourly schedule must be reviewed and pushed to the default branch.
+#   2. Repository variable APPLYRA_PIPELINE_ENABLED must be 'true';
+#      APPLYRA_PIPELINE_PAUSED='true' skips scheduled runs.
+#   3. The database pause switch (migration 0006, installed paused). Use the
+#      `pause` / `resume` modes below, or `npm run internships:pipeline -- pause`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        options: [status, preview, run, configure, pause, resume]
+        default: status
+      write:
+        description: Explicitly authorize database changes (run, configure, pause, resume)
+        type: boolean
+        default: false
+      config:
+        description: Reviewed config file for preview/configure
+        type: choice
+        options: [config/internship-pipeline.json, config/internship-pipeline.directory.json, config/internship-pipeline.batch.json]
+        default: config/internship-pipeline.batch.json
+      control_target:
+        description: For pause/resume — imports, publishing, or both (both is pause-only)
+        type: choice
+        options: [imports, publishing, both]
+        default: imports
+      reason:
+        description: For pause/resume — why (recorded in the database)
+        type: string
+        default: ''
+      source_limit:
+        description: Maximum discovery sources this run (1–20)
+        type: string
+        default: '5'
+      board_limit:
+        description: Maximum due boards this run (1–100)
+        type: string
+        default: '50'
+  # Prepared locally for owner-reviewed activation. No cloud schedule is changed
+  # until this is pushed. Set APPLYRA_PIPELINE_ENABLED=true only after reviewing
+  # the batch, configuring its permissions, and verifying the first import.
+  # Do not enable the legacy importer's schedule as well.
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: applyra-internship-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.APPLYRA_PIPELINE_ENABLED == 'true' && vars.APPLYRA_PIPELINE_PAUSED != 'true')
+    environment: internship-imports
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run internships:test
+      - name: Run the selected pipeline mode
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Optional licensed discovery feed credential. Never sent to ATS APIs.
+          APPLYRA_FEED_PRIMARY_TOKEN: ${{ secrets.APPLYRA_FEED_PRIMARY_TOKEN }}
+          PIPELINE_MODE: ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}
+          PIPELINE_WRITE: ${{ github.event_name == 'schedule' || inputs.write }}
+          PIPELINE_CONFIG: ${{ inputs.config || 'config/internship-pipeline.batch.json' }}
+          CONTROL_TARGET: ${{ inputs.control_target || 'imports' }}
+          CONTROL_REASON: ${{ inputs.reason }}
+          SOURCE_LIMIT: ${{ inputs.source_limit || '5' }}
+          BOARD_LIMIT: ${{ inputs.board_limit || '50' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          needs_write() {
+            if [ "$PIPELINE_WRITE" != "true" ]; then
+              echo "Mode '$PIPELINE_MODE' changes the database; tick 'write' to authorize it." >&2
+              exit 1
+            fi
+          }
+          case "$PIPELINE_MODE" in
+            run)
+              needs_write
+              npm run internships:pipeline -- run --write --source-limit "$SOURCE_LIMIT" --board-limit "$BOARD_LIMIT" --report reports/pipeline-run.json
+              ;;
+            configure)
+              needs_write
+              npm run internships:pipeline -- configure --write --config "$PIPELINE_CONFIG" --report reports/pipeline-run.json
+              ;;
+            pause|resume)
+              needs_write
+              case "$CONTROL_TARGET" in
+                imports) flags=(--imports) ;;
+                publishing) flags=(--publishing) ;;
+                both)
+                  if [ "$PIPELINE_MODE" != pause ]; then echo 'Resume one target at a time.' >&2; exit 1; fi
+                  flags=(--imports --publishing) ;;
+                *) echo 'Unknown control target' >&2; exit 1 ;;
+              esac
+              npm run internships:pipeline -- "$PIPELINE_MODE" --write "${flags[@]}" --reason "$CONTROL_REASON" --report reports/pipeline-run.json
+              ;;
+            preview)
+              npm run internships:pipeline -- preview --config "$PIPELINE_CONFIG" --source-limit "$SOURCE_LIMIT" --report reports/pipeline-run.json
+              ;;
+            status)
+              npm run internships:pipeline -- status --report reports/pipeline-status.json
+              ;;
+            *) echo "Unknown mode" >&2; exit 1 ;;
+          esac
+      - name: Read collection totals
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'run' || inputs.mode == 'configure' || inputs.mode == 'pause' || inputs.mode == 'resume')
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run internships:pipeline -- status --report reports/pipeline-status.json
+      - name: Write run summary
+        if: always()
+        run: node scripts/internships/pipeline-summary.mjs "This run=reports/pipeline-run.json" "Totals=reports/pipeline-status.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save count reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: internship-pipeline-${{ github.run_id }}
+          path: reports/*.json
+          if-no-files-found: ignore
+          retention-days: 14

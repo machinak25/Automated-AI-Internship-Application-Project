@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "next": null,
+  "companies": [
+    {
+      "company": "Method Co.",
+      "provider": "greenhouse",
+      "boardId": "methodco",
+      "careerUrl": "https://job-boards.greenhouse.io/methodco",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "Roblox",
+      "provider": "greenhouse",
+      "boardId": "roblox",
+      "careerUrl": "https://job-boards.greenhouse.io/roblox",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "Samsara",
+      "provider": "greenhouse",
+      "boardId": "samsara",
+      "careerUrl": "https://job-boards.greenhouse.io/samsara",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "Liftoff",
+      "provider": "greenhouse",
+      "boardId": "liftoff",
+      "careerUrl": "https://job-boards.greenhouse.io/liftoff",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "NetBrain",
+      "provider": "greenhouse",
+      "boardId": "netbrain",
+      "careerUrl": "https://job-boards.greenhouse.io/netbrain",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "MongoDB",
+      "provider": "greenhouse",
+      "boardId": "mongodb",
+      "careerUrl": "https://job-boards.greenhouse.io/mongodb",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "fasthosts",
+      "provider": "greenhouse",
+      "boardId": "fasthosts",
+      "careerUrl": "https://job-boards.greenhouse.io/fasthosts",
+      "region": "global",
+      "country": null
+    },
+    {
+      "company": "Pinterest",
+      "provider": "greenhouse",
+      "boardId": "pinterest",
+      "careerUrl": "https://job-boards.greenhouse.io/pinterest",
+      "region": "global",
+      "country": null
+    }
+  ],
+  "provenance": {
+    "directoryCommit": "2816bfadd65b7bbec23701dd036bcc7496c729db",
+    "csvSha256": "e637a04d06561bb3839dbf95a291e5fd11ac26b8f2858dc207939c1b723974a3",
+    "inputConfigSha256": "54741b38fc622db193dac5a72a7a278c48637c0a8e881d6003453df00999bd5b",
+    "verificationStateSha256": "76fad125bea224fb7c808e90d5d6d8731434b10c89c48a8a52a34466f7dedfa2",
+    "selection": "Only saved API-verified records with nameCheck=official_match and a provider-reported company name; no new live API verification in this preparation.",
+    "permissionsGranted": false
+  },
+  "attribution": {
+    "creator": "LastRound AI",
+    "title": "ATS Company Directory: 9,935 Companies",
+    "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+    "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected eight API-verified boards with matching provider-reported company names from the LastRound AI directory; normalized field names, board URLs and company capitalization. Unresolved identities excluded. No endorsement implied."
+  }
+}

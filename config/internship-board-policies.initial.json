@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "sources": [],
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "boardId": "methodco",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "roblox",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "samsara",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "liftoff",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "netbrain",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "mongodb",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "fasthosts",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "pinterest",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    }
+  ]
+}

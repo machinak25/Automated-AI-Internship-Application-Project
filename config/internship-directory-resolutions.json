@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "about": "Decisions for company names that appear on more than one live directory board. Boards in such a group stay out of the prepared pipeline config until a decision is recorded here. Use actual board keys (provider:boardId) from reports/directory-verification/summary.md. Only record a decision you have verified, e.g. both careers pages link to the same employer.",
+  "example": { "company": "EXAMPLE ONLY", "keep": ["ashby:example"], "exclude": ["lever:example"], "reason": "Describe the evidence you checked", "decidedBy": "Your name", "decidedAt": "YYYY-MM-DD" },
+  "resolutions": []
+}
