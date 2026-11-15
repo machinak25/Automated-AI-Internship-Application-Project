@@ -3,7 +3,8 @@ import { dirname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { createBackendClient } from './backend.mjs';
-import { ImporterError, PROVIDERS, metadataSnapshot, safeErrorMessage, validateBoard, validateSnapshot } from './common.mjs';
+import { ImporterError, PROVIDERS, descriptionSnapshot, metadataSnapshot, safeErrorMessage, validateBoard, validateSnapshot } from './common.mjs';
+import { DESCRIPTION_PERMISSIONS_FILE, descriptionPermissionSummary, descriptionsAllowed, loadDescriptionPermissions } from './description-permissions.mjs';
 import { importers } from './runner.mjs';
 import { candidate, discover } from './discovery.mjs';
 import { apiGetter } from './source-http.mjs';
@@ -43,12 +44,14 @@ async function requireOperations(call, client) {
  * importer. A complete, nonempty feed with no student roles is returned with
  * zero rows so the worker can record the board as verified; it can never
  * refresh, approve or close listings. An empty feed is still rejected.
+ * Full descriptions are requested only when the caller has checked a description grant.
  */
-export async function collect(board, { adapters = importers, get = apiGetter(), sleep } = {}) {
+export async function collect(board, { adapters = importers, get = apiGetter(), sleep, fullDescriptions = false } = {}) {
   validateBoard(board);
   const adapter = adapters[board.provider];
   if (!adapter) throw new ImporterError('Unsupported pipeline provider.');
-  const snapshot = metadataSnapshot(await adapter(board, { get, metadataOnly: true, ...(sleep ? { sleep } : {}) }));
+  const raw = await adapter(board, { get, metadataOnly: fullDescriptions !== true, ...(sleep ? { sleep } : {}) });
+  const snapshot = fullDescriptions === true ? descriptionSnapshot(raw) : metadataSnapshot(raw);
   if (snapshot?.complete === true && Array.isArray(snapshot.rows) && snapshot.rows.length === 0 &&
       Number.isSafeInteger(snapshot.total) && snapshot.total > 0 && snapshot.total <= 100000) {
     return { complete: true, total: snapshot.total, rows: [] };
@@ -58,7 +61,7 @@ export async function collect(board, { adapters = importers, get = apiGetter(), 
 }
 
 const SUMMARY_KEYS = ['sources', 'discovered', 'unresolved', 'conflicts', 'boards', 'refreshed', 'published', 'withheld',
-  'closed', 'verifiedNoMatches', 'listingsHeld', 'failures'];
+  'closed', 'verifiedNoMatches', 'listingsHeld', 'failures', 'descriptionBoards', 'descriptionsStored'];
 
 /** After any failed write, ask the database whether imports were paused meanwhile. */
 async function pausedNow(call, client) {
@@ -66,7 +69,7 @@ async function pausedNow(call, client) {
 }
 
 export async function runPipeline({ client, sourceLimit = 5, boardLimit = 50, budgetMs = 1200000,
-  discoverSource = discover, collectBoard = collect, call = rpc, log = console.log, now = Date.now } = {}) {
+  discoverSource = discover, collectBoard = collect, call = rpc, log = console.log, now = Date.now, descriptionGrants = [] } = {}) {
   const runId = randomUUID(); const until = now() + budgetMs;
   const summary = Object.fromEntries(SUMMARY_KEYS.map(key => [key, 0]));
   const failuresByCode = {};
@@ -112,8 +115,11 @@ export async function runPipeline({ client, sourceLimit = 5, boardLimit = 50, bu
       const board = boards[0];
       try {
         const startedAt = new Date(now()).toISOString();
-        // Defense in depth: even an adapter ignoring metadataOnly cannot persist prose.
-        const snapshot = metadataSnapshot(await collectBoard(board));
+        // Checked per board, at claim time, so an expired or removed grant takes effect immediately.
+        const fullDescriptions = descriptionsAllowed(descriptionGrants, board, now());
+        // Defense in depth: without a grant, even an adapter ignoring metadataOnly cannot persist prose.
+        const collected = await collectBoard(board, { fullDescriptions });
+        const snapshot = fullDescriptions ? descriptionSnapshot(collected) : metadataSnapshot(collected);
         if (snapshot.rows.length) validateSnapshot(snapshot);
         summary.boards++;
         if (snapshot.rows.length === 0) {
@@ -130,7 +136,10 @@ export async function runPipeline({ client, sourceLimit = 5, boardLimit = 50, bu
         }
         const result = await call(client, 'refresh', { runId, boardId: board.id, startedAt, snapshot });
         for (const key of ['refreshed', 'published', 'withheld', 'closed']) summary[key] += count(result[key]);
-        event('board_complete', { boardId: board.id, provider: board.provider, refreshed: count(result.refreshed), published: count(result.published), closed: count(result.closed) });
+        const descriptions = snapshot.rows.filter(row => row.description).length;
+        if (fullDescriptions) { summary.descriptionBoards++; summary.descriptionsStored += descriptions; }
+        event('board_complete', { boardId: board.id, provider: board.provider, refreshed: count(result.refreshed), published: count(result.published), closed: count(result.closed),
+          content: fullDescriptions ? 'full_descriptions' : 'metadata_only', descriptions });
       } catch (error) {
         if (await pausedNow(call, client)) {
           await call(client, 'release_board', { runId, boardId: board.id });
@@ -217,15 +226,15 @@ Writes (each needs --write):
   pause  [--imports] [--publishing] --reason TEXT       (default: pause both)
   resume (--imports | --publishing) --reason TEXT       (choose explicitly; publishing is off until you resume it)
   close-held --board provider:boardId --expected N --reason TEXT
-Options: --config FILE  --source-limit 1..20  --board-limit 1..100  --report reports/FILE.json
+Options: --config FILE  --descriptions FILE (default ${DESCRIPTION_PERMISSIONS_FILE})  --source-limit 1..20  --board-limit 1..100  --report reports/FILE.json
 No migrations, deployments, permission grants or schedules are performed or inferred.`;
 
 export async function main({ args = process.argv.slice(2), env = process.env, createClient = createBackendClient,
   loadConfig = async file => JSON.parse(await readFile(resolve(file), 'utf8')), discoverSource = discover,
-  run = runPipeline, log = console.log, logError = console.error, save = writeFile } = {}) {
+  run = runPipeline, log = console.log, logError = console.error, save = writeFile, loadDescriptions = loadDescriptionPermissions } = {}) {
   try {
     let command = 'preview';
-    const options = { config: 'config/internship-pipeline.json', write: false, sourceLimit: 5, boardLimit: 50, imports: false, publishing: false };
+    const options = { config: 'config/internship-pipeline.json', descriptions: DESCRIPTION_PERMISSIONS_FILE, write: false, sourceLimit: 5, boardLimit: 50, imports: false, publishing: false };
     if (args[0] && !args[0].startsWith('--')) command = args[0];
     for (let i = command === args[0] ? 1 : 0; i < args.length; i++) {
       const flag = args[i];
@@ -233,7 +242,7 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
       if (flag === '--write') options.write = true;
       else if (flag === '--imports') options.imports = true;
       else if (flag === '--publishing') options.publishing = true;
-      else if (['--config', '--feed', '--report', '--source-limit', '--board-limit', '--reason', '--board', '--expected'].includes(flag) && args[i + 1] && !args[i + 1].startsWith('--')) options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = args[++i];
+      else if (['--config', '--descriptions', '--feed', '--report', '--source-limit', '--board-limit', '--reason', '--board', '--expected'].includes(flag) && args[i + 1] && !args[i + 1].startsWith('--')) options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = args[++i];
       else throw new ImporterError('Unknown/incomplete pipeline argument. Use --help.');
     }
     if (!COMMANDS.includes(command)) throw new ImporterError('Unknown pipeline command.');
@@ -274,7 +283,8 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
     } else if (['validate-config', 'preview', 'configure'].includes(command)) {
       const config = validateConfig(await loadConfig(options.config));
       if (command === 'validate-config') result = { valid: true, sources: config.sources.length, boardOverrides: config.boards.length,
-        allowlistedBoards: config.sources.reduce((n, s) => n + (s.boardAllowlist?.length || 0), 0) };
+        allowlistedBoards: config.sources.reduce((n, s) => n + (s.boardAllowlist?.length || 0), 0),
+        ...descriptionPermissionSummary(await loadDescriptions(options.descriptions)) };
       else if (command === 'preview') {
         result = { dryRun: true, sources: 0, candidates: 0, unresolved: 0 };
         for (const source of config.sources.filter(s => s.enabled && policyAllows(s.policy, 'discover')).slice(0, options.sourceLimit)) {
@@ -302,7 +312,11 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
           result = statusReport(await rpc(client, 'set_control', change));
         } else if (command === 'close-held') result = { closed: count((await rpc(client, 'close_held', closure)).closed) };
         else if (command === 'bootstrap') result = { registered: count((await rpc(client, 'bootstrap')).registered) };
-        else result = await run({ client, sourceLimit: options.sourceLimit, boardLimit: command === 'discover' ? 0 : options.boardLimit, discoverSource, log });
+        else {
+          // An unreadable or invalid permission file stops the run; a missing one means metadata only.
+          const descriptionGrants = command === 'run' ? await loadDescriptions(options.descriptions) : [];
+          result = await run({ client, sourceLimit: options.sourceLimit, boardLimit: command === 'discover' ? 0 : options.boardLimit, discoverSource, log, descriptionGrants });
+        }
       }
     }
     if (reportFile) {

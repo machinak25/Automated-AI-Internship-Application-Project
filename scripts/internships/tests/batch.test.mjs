@@ -182,3 +182,32 @@ test('prepared real batch has unique non-Stripe identities and maps every select
   catch (error) { if (error.code === 'ENOENT') return; throw error; }
   assert.equal(config.sources.reduce((n, s) => n + directoryFeedRows(csv, s.boardAllowlist).length, 0), entries.length);
 });
+
+test('a capped next batch keeps every current board and adds the best new boards first', () => {
+  const commit = 'b'.repeat(40);
+  const boards = [['current_one', 0, 10], ['current_two', 0, 0], ['many_interns', 9, 50], ['some_interns', 2, 900],
+    ['no_interns_big', 0, 400], ['no_interns_small', 0, 3]];
+  const csv = 'ats_vendor,company_name,board_slug,last_crawled\n' + boards.map(([id]) => `greenhouse,SYNTHETIC ${id},${id},2026-08-01`).join('\n');
+  const digest = createHash('sha256').update(csv).digest('hex');
+  const sourceManifest = { version: 1, commit, files: [{ file: 'source.csv', sha256: digest,
+    url: `https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/${commit}/ats-directory/lastroundai-ats-company-directory-2026-08.csv` }] };
+  const state = { version: 1, directory: { commit, csvSha256: digest }, boards: Object.fromEntries(boards.map(([id, matches, jobs]) => [`greenhouse:${id}`, {
+    provider: 'greenhouse', boardId: id, company: `SYNTHETIC ${id}`, inDirectory: true, status: 'verified', checkedAt: new Date().toISOString(),
+    nameCheck: 'directory_name', opportunityMatches: matches, publishedJobs: jobs }])) };
+  const current = new Set(['greenhouse:current_one', 'greenhouse:current_two']);
+  const input = { csv, state, sourceManifest, permissions: testPermissions(), current };
+  const allowlist = r => r.config.sources.flatMap(s => s.boardAllowlist.map(b => b.boardId)).sort();
+
+  const capped = prepareBatch({ ...input, maxNew: 3 });
+  assert.deepEqual(allowlist(capped), ['current_one', 'current_two', 'many_interns', 'no_interns_big', 'some_interns']);
+  assert.deepEqual(capped.report.newBoardKeys, ['greenhouse:many_interns', 'greenhouse:some_interns', 'greenhouse:no_interns_big']);
+  assert.deepEqual([capped.report.currentBoards, capped.report.newBoards, capped.report.newBoardsWithMatches,
+    capped.report.newBoardTitleMatches, capped.report.notSelectedForBatchCap], [2, 3, 2, 11, 1]);
+  assert.deepEqual(allowlist(prepareBatch({ ...input, maxNew: 0 })), ['current_one', 'current_two'], 'a zero cap never drops current boards');
+  assert.equal(allowlist(prepareBatch({ ...input, current: undefined })).length, 6, 'without a cap the existing behaviour is unchanged');
+  assert.throws(() => prepareBatch({ ...input, maxNew: -1 }), /max-new/);
+  const full = prepareBatch({ ...input, perProvider: 2, maxNew: 3 });
+  assert.deepEqual(allowlist(full), ['current_one', 'current_two'], 'provider capacity never displaces connected boards');
+  assert.equal(full.report.newBoards, 0, 'reported additions match the actual prepared configuration');
+  assert.throws(() => prepareBatch({ ...input, perProvider: 1, maxNew: 3 }), /drop existing boards/);
+});

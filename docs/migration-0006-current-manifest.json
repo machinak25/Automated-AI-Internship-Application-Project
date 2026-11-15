@@ -1,0 +1,1237 @@
+{
+  "manifestVersion": 1,
+  "createdAtUtc": "2026-11-12T23:41:54.108835+00:00",
+  "snapshotKind": "CURRENT_LOCAL_POST_TEST_REVIEW_SNAPSHOT_NOT_HISTORICAL_TEST_MANIFEST",
+  "historicalTestedByteIdentityProven": false,
+  "historicalBaselineAvailable": false,
+  "evidenceLimit": "No saved tested file copy, Git commit or test-time SHA-256 manifest exists. Timestamps show no observed later edits but cannot prove historical byte identity. Installed test-database function fingerprint comparison has not been executed by this reviewer.",
+  "userReportedTest": {
+    "completionApproxUtc": "2026-11-12T23:31:00+00:00",
+    "source": "Owner messages; raw database result export not stored in repository",
+    "totalPassed": 109,
+    "totalFailed": 0,
+    "migrationSafetyPassed": 95,
+    "concurrencyPassed": 7,
+    "disabledBoardsRegistered": 11,
+    "conflicts": 0,
+    "publishingRemainedPaused": true,
+    "syntheticStudentDataAndLegacyListingsPreserved": true
+  },
+  "independentReview": {
+    "sqlExecuted": false,
+    "productionConnected": false,
+    "credentialsRead": false,
+    "nonDatabaseTestsPassed": 90,
+    "nonDatabaseTestsFailed": 0,
+    "eslintPassed": true,
+    "typescriptPassed": true,
+    "gitHead": "38cf1f025b5934e438aa7ba7db65d3a1ab00e2ef",
+    "filesWithMtimeAfterReportedTest": [],
+    "decision": "Conditional GO for paused migration-only installation after test-function parity, backup, ownership and production preflight checks; not approval for imports/publication/scheduling.",
+    "documentationChangesOnly": [
+      "docs/supabase-test-report.md",
+      "docs/migration-0006-current.sha256",
+      "docs/migration-0006-current-manifest.json"
+    ]
+  },
+  "scopeRoots": [
+    "src",
+    "config",
+    "scripts/internships",
+    "supabase/migrations",
+    "supabase/test-project",
+    ".github/workflows"
+  ],
+  "excluded": "Environment files, secrets, database backups, reports, build outputs, dependencies, Git internals, the updated report and these manifests. No secret files were read.",
+  "sha256Manifest": {
+    "path": "docs/migration-0006-current.sha256",
+    "sha256": "e9a13525fc4dee8dcba3767af31d1b30a9c3e7d250471f66f70b184d01f8e085"
+  },
+  "migration0006Functions": [
+    {
+      "name": "pipeline_can_publish",
+      "argumentTypes": "text, text",
+      "bodyMd5": "ed1771880d823364a4df1169d8b0490b",
+      "securityDefiner": true,
+      "searchPathEmpty": true
+    },
+    {
+      "name": "pipeline_policy_expiring",
+      "argumentTypes": "jsonb",
+      "bodyMd5": "cd61354c0859558d1f27b7b87f97188f",
+      "securityDefiner": false,
+      "searchPathEmpty": true
+    },
+    {
+      "name": "internship_pipeline_v2",
+      "argumentTypes": "text, jsonb",
+      "bodyMd5": "a5d0b9d86b8a3a00add78861260d4de5",
+      "securityDefiner": true,
+      "searchPathEmpty": true
+    },
+    {
+      "name": "manual_refresh_internship_board",
+      "argumentTypes": "text, text, text, timestamp with time zone, jsonb",
+      "bodyMd5": "3bc87c1acd40000e5832ac6a8c271f03",
+      "securityDefiner": true,
+      "searchPathEmpty": true
+    },
+    {
+      "name": "pipeline_admin_overview",
+      "argumentTypes": "",
+      "bodyMd5": "273aa86e7e9ccb6d4d19cfe3f47d79eb",
+      "securityDefiner": true,
+      "searchPathEmpty": true
+    }
+  ],
+  "files": [
+    {
+      "path": ".firebaserc",
+      "sha256": "34517b25efc9f22e70c319e9b713ccf2142f720b0def87ba0245175088c40c48",
+      "bytes": 55,
+      "modifiedUtc": "2026-11-10T09:06:02.388896+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": ".github/workflows/automated-internships.yml",
+      "sha256": "0e99f078eb393ab056529153e64ea9a35475f624b67355fab8803207bac261b0",
+      "bytes": 6145,
+      "modifiedUtc": "2026-11-12T09:28:00.457793+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": ".github/workflows/import-internships.yml",
+      "sha256": "5c7600eff397501d67d9ca3bdd3393386049858a5f3fa632b5238a0cef832c45",
+      "bytes": 1255,
+      "modifiedUtc": "2026-11-12T06:47:08.763624+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": ".github/workflows/verify-employer-directory.yml",
+      "sha256": "f309ab9bd487e17b744027be3d3fae5cae14a216e21f66d95b0401d804d7bfa8",
+      "bytes": 2860,
+      "modifiedUtc": "2026-11-12T09:27:22.012599+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-boards.json",
+      "sha256": "f9dde4e25651dd8e603455051b5f1ed25d1af69126ec4f2d158ea43f6a99b877",
+      "bytes": 171,
+      "modifiedUtc": "2026-11-11T22:06:55.091801+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-directory-pilot.json",
+      "sha256": "a3002d365eba2563bbb4ed5282cb33a0c8f432bc07ee573ec863c08de4feae58",
+      "bytes": 5845,
+      "modifiedUtc": "2026-11-12T07:46:18.551958+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-directory-resolutions.json",
+      "sha256": "2d24651e708149f0e6e3dd0465dbbbbdb2cc5caabda4d5ed1190f7fdff091384",
+      "bytes": 615,
+      "modifiedUtc": "2026-11-12T09:26:22.229766+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-directory-source.json",
+      "sha256": "8412eebcd639db24b3600b156ead0fe57eba4474316a7c7e0c5976fd0e3e0c5f",
+      "bytes": 1560,
+      "modifiedUtc": "2026-11-12T09:26:22.227738+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-pipeline.directory.json",
+      "sha256": "54741b38fc622db193dac5a72a7a278c48637c0a8e881d6003453df00999bd5b",
+      "bytes": 28404,
+      "modifiedUtc": "2026-11-12T09:28:13.204163+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "config/internship-pipeline.json",
+      "sha256": "239fb8d389e54f087b3359374856bbb773eca0b7b718373f222dc5050a2d3d1f",
+      "bytes": 52,
+      "modifiedUtc": "2026-11-12T06:26:23.215295+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "870f1adccecf3051cbcd9fd307cef51d7633cf510979c181a81f4b1797273493",
+      "bytes": 465,
+      "modifiedUtc": "2026-11-10T06:38:48.054740+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "firebase.json",
+      "sha256": "c674229a6c2a7272ef7f3b6138b49db8635effa61cb677aaa8f57717082c3759",
+      "bytes": 182,
+      "modifiedUtc": "2026-11-10T09:06:02.373732+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "b91be748078fad08c008b80f99c8aeb8d1460ef80078a7d86bce3a9006a44942",
+      "bytes": 257,
+      "modifiedUtc": "2026-11-10T09:06:02.329863+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "3de55bc8e43d427928ed24c6697060db9cae9a64b2c30882835f4b0ebcf46523",
+      "bytes": 500916,
+      "modifiedUtc": "2026-11-12T06:31:09.357113+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "package.json",
+      "sha256": "e383eca8be7039849382ce6f3fff00e63a135a7cea5fbf187de4c800616cc414",
+      "bytes": 1293,
+      "modifiedUtc": "2026-11-12T09:26:22.321818+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "scripts/internships/ashby.mjs",
+      "sha256": "e623dbc32f724677233c30dcc8112c56b31ae9fcb4d91efea60907a2ad57ce9f",
+      "bytes": 2005,
+      "modifiedUtc": "2026-11-11T22:21:30.992440+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/backend.mjs",
+      "sha256": "e6a64dff6acf8c12a1b36c359dad664f4a90bad0b9f62eeae275ec5e27a663e9",
+      "bytes": 2570,
+      "modifiedUtc": "2026-11-12T18:59:32.709341+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/common.mjs",
+      "sha256": "a73192ae24bbe0f984425147ce341ac7f1ab428aab6262d1dfd9ec03f2668d1d",
+      "bytes": 9350,
+      "modifiedUtc": "2026-11-11T22:27:08.926232+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/directory-pilot.mjs",
+      "sha256": "f032df56c10ca434c99662a1d6dbb99f3e5fc24b45072b48a4dbcf130bd42356",
+      "bytes": 13989,
+      "modifiedUtc": "2026-11-12T07:57:21.663528+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/directory-source.mjs",
+      "sha256": "bd9fd016e5c08d1b82418f78b3578c3d4f1b965f4e2ac2203719d55f0feca69d",
+      "bytes": 3180,
+      "modifiedUtc": "2026-11-12T09:26:22.231601+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/directory-verify.mjs",
+      "sha256": "be3f345885858c22c1cc899045e2a52e6b4c70eda9f9d6aa78ebc0d2a5b200ca",
+      "bytes": 30954,
+      "modifiedUtc": "2026-11-12T09:33:08.921596+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/directory.mjs",
+      "sha256": "46118d7f231e6ffa79b2619da149cee37edeb284492b99e5c846d4c6b0fc1b26",
+      "bytes": 5142,
+      "modifiedUtc": "2026-11-12T09:09:15.488818+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/discovery.mjs",
+      "sha256": "ff3bb087f06c51ada010f41989006087f2be02c6ed70b711083b14a6f9361387",
+      "bytes": 9905,
+      "modifiedUtc": "2026-11-12T07:45:35.939070+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/greenhouse.mjs",
+      "sha256": "d6667d12bf3f03f1451f45769aaa91cafd8e38cf82c5855c7a8274ed756b47bd",
+      "bytes": 2121,
+      "modifiedUtc": "2026-11-12T07:53:24.365890+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/import.mjs",
+      "sha256": "89e020de4164a89fff6bf78890277171c7376cf2f20a8e538cacc8a5ec91d857",
+      "bytes": 4395,
+      "modifiedUtc": "2026-11-11T22:27:09.133883+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/lever.mjs",
+      "sha256": "b7d4ad872d6ce8664eab245461bae6ec4da136eae00217e8a829ed62d8ec79a4",
+      "bytes": 2345,
+      "modifiedUtc": "2026-11-11T22:21:30.992298+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/pipeline-summary.mjs",
+      "sha256": "89b214315b06cfe6b0ce60211dbdd866139ec7234999c377c485acbabe71b752",
+      "bytes": 3172,
+      "modifiedUtc": "2026-11-12T18:59:32.709766+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/pipeline.mjs",
+      "sha256": "b8a24bfa25544ae8d44ffdd0cf68bca54224052c2a67cadd64aeb9436ef7d66a",
+      "bytes": 20619,
+      "modifiedUtc": "2026-11-12T18:59:32.708391+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/public-careers.mjs",
+      "sha256": "20d1f70ab398d891d907c2ee380cf20e38ea9b6e79f6f1797a55c5b87d375e8a",
+      "bytes": 11967,
+      "modifiedUtc": "2026-11-12T07:14:39.907447+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/runner.mjs",
+      "sha256": "ba76cabe66430069d9934d2a7ecb04a65d406303b6826a51cfd25ee585e5e317",
+      "bytes": 2962,
+      "modifiedUtc": "2026-11-12T18:59:32.708781+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/source-http.mjs",
+      "sha256": "31075f2122b3ad8dab240fc55f15e9e33b0aa229ecb35dfb0330e1e8b1bd5ce3",
+      "bytes": 4409,
+      "modifiedUtc": "2026-11-12T07:27:21.340951+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/source-policy.mjs",
+      "sha256": "032c270ae878c12dbee6b19338b8c6033312ff6c7e0a5a95eb320de80f144e56",
+      "bytes": 5133,
+      "modifiedUtc": "2026-11-12T09:09:15.489103+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/directory-verify.test.mjs",
+      "sha256": "1626a8b98038b1a5afe3404523270eb6f856c27ec73493907404f4eab7b01f2b",
+      "bytes": 18321,
+      "modifiedUtc": "2026-11-12T09:33:08.922203+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/directory.test.mjs",
+      "sha256": "fe27ae91eead583a87081bfe3395b9a21000a3b72328b965f6c118bc4ae31ba4",
+      "bytes": 7045,
+      "modifiedUtc": "2026-11-12T07:57:21.680377+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/discovery.test.mjs",
+      "sha256": "4e30fd567966d7ca040231f6e1ce0cb59e58b82f49a573bfcb66cf7a9975f6f1",
+      "bytes": 8623,
+      "modifiedUtc": "2026-11-12T06:50:41.131895+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/importers.test.mjs",
+      "sha256": "648a7d57651c458b0536019118e67b6dd01a5c4d233bab588c4803fc33bf9650",
+      "bytes": 10602,
+      "modifiedUtc": "2026-11-12T19:04:57.372116+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/operations.test.mjs",
+      "sha256": "e5632cd55c2788d7841ec0f3178d1aa651bc0898815aa48d07e821a8e44ad81a",
+      "bytes": 4149,
+      "modifiedUtc": "2026-11-12T09:26:49.558902+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/pipeline-db.test.mjs",
+      "sha256": "68f5b4752849bfc09b0bca77b246e34fc0f0c1f9ab0432bcc94ba89238739f9a",
+      "bytes": 14386,
+      "modifiedUtc": "2026-11-12T06:54:34.807224+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/pipeline-ops-db.test.mjs",
+      "sha256": "cbfe16f340efa83cc224ea188d9a2e17aa52f2d87522fa8c9e0e97b14335aebc",
+      "bytes": 33148,
+      "modifiedUtc": "2026-11-12T19:03:49.093820+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/pipeline.test.mjs",
+      "sha256": "3c1fa8f7bb09359b3c92c9409fa25a9e0ccdbff89407e1cc5bbbb470a6ae5240",
+      "bytes": 12427,
+      "modifiedUtc": "2026-11-12T19:05:14.052805+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/safety.test.mjs",
+      "sha256": "10fe837bf37a3059987a8764a1001d9c75110facf8c696d585ff8b4b1974bba3",
+      "bytes": 10984,
+      "modifiedUtc": "2026-11-12T19:05:14.053195+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/test-project-scripts.test.mjs",
+      "sha256": "2c77c4b302ed4a76d50f3807a5baba6e8d611e5a33ec931c7c7b06c4b94b20f4",
+      "bytes": 7850,
+      "modifiedUtc": "2026-11-12T21:53:48.230006+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/tests/wikidata.test.mjs",
+      "sha256": "993ffc84f848080af1f0b6daa612c8c85852e5d2ffc4747a800e964d794a5397",
+      "bytes": 7832,
+      "modifiedUtc": "2026-11-12T07:14:39.923653+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "scripts/internships/wikidata.mjs",
+      "sha256": "269c2bfa9705947e136188eeda38bf7ffc1978cd67e87a92acbe39b6114792b5",
+      "bytes": 19911,
+      "modifiedUtc": "2026-11-12T07:25:04.700476+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/app/(app)/dashboard/applications/page.tsx",
+      "sha256": "bb161c4a1e9e172bdb64ab00600dc70ba4ee9c7d863975ba81228596ceae6050",
+      "bytes": 785,
+      "modifiedUtc": "2026-11-12T06:11:33.053358+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/explore/page.tsx",
+      "sha256": "38fee15995981977d3a8e50585ccf06e659149487aa828f37332ebfeabb2294f",
+      "bytes": 1033,
+      "modifiedUtc": "2026-11-11T21:29:59.017081+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/fellowships/page.tsx",
+      "sha256": "581ca4fd370933e80a2b0b0864496813349a69f63985a8f9cbd23e7adac82b3b",
+      "bytes": 998,
+      "modifiedUtc": "2026-11-12T06:11:33.030390+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/page.tsx",
+      "sha256": "f13b8cd7b634bd88a3a6af40bc74cca9a879d57a83efcd4c307a40a1c422ae33",
+      "bytes": 218,
+      "modifiedUtc": "2026-11-10T08:24:30.851398+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/pipeline/page.tsx",
+      "sha256": "2787fd7e9b30304923339f710e56cdd63a107f7ccb74da35b7facf70bc2d07bf",
+      "bytes": 734,
+      "modifiedUtc": "2026-11-12T09:28:54.968494+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/app/(app)/dashboard/questionnaire/page.tsx",
+      "sha256": "7eb710369eb2b1be61c260f6f8fb6a64913d40d5f808b0f3033d5a05d9a5c325",
+      "bytes": 275,
+      "modifiedUtc": "2026-11-11T10:01:23.777467+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/research/page.tsx",
+      "sha256": "93eda6f9af14f3b477f59dc026452a58f23f3347ccd4a00dc8812d73aa5bbb07",
+      "bytes": 1022,
+      "modifiedUtc": "2026-11-12T06:11:33.007257+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/dashboard/resume/page.tsx",
+      "sha256": "1e3f2720e4b6958e32c62e04522196904f918253fdcea58f969a7e2e640884a3",
+      "bytes": 621,
+      "modifiedUtc": "2026-11-12T06:11:32.979531+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/layout.tsx",
+      "sha256": "d28fa1fb519b5154768e84b767c73c33d429f98b266ae54f5233a714853ce5f3",
+      "bytes": 410,
+      "modifiedUtc": "2026-11-10T08:24:29.292614+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(app)/profile/page.tsx",
+      "sha256": "407c7e0f8f707e712d53923280b64be4d6824d181cd08526cc5e1f3e01cabeb3",
+      "bytes": 241,
+      "modifiedUtc": "2026-11-11T10:01:24.553467+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(onboarding)/layout.tsx",
+      "sha256": "382ea30d45778baebfe28c1b38b195a623b18507a1ec8486006dcb554c478ac8",
+      "bytes": 441,
+      "modifiedUtc": "2026-11-10T09:31:11.641319+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/(onboarding)/onboarding/page.tsx",
+      "sha256": "a4d96d1c6f2ea769f9c01e900589e0dc76d68471871a0cde94b77c9c852f2336",
+      "bytes": 256,
+      "modifiedUtc": "2026-11-10T09:31:13.163424+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/favicon.ico",
+      "sha256": "c28fdd2a4f31e2dc64f653962286da5c82a4cdfc518b242d32812c624e9a19a4",
+      "bytes": 15086,
+      "modifiedUtc": "2026-11-10T06:38:48.054775+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/forgot-password/page.tsx",
+      "sha256": "37cbfbc888a8425615d61f69d48bc4798b358b6a326108ef26d71ecf4c185978",
+      "bytes": 361,
+      "modifiedUtc": "2026-11-10T09:31:20.981993+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/globals.css",
+      "sha256": "4aefe76242ce7f902f81f00f256cb97f8891fdc02adaa07435fa2f2ecd9afa06",
+      "bytes": 2383,
+      "modifiedUtc": "2026-11-12T06:05:39.966090+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/internships/internships.css",
+      "sha256": "1d6a3e11a90b7f15051bd4526485c29f5c08cb677b8c62aa0e0d340e6245bdec",
+      "bytes": 469,
+      "modifiedUtc": "2026-11-12T06:04:51.570414+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/app/internships/layout.tsx",
+      "sha256": "2b2e5df77d17b5b0e66c231f8149d0f87bd2762091ba9e3922cd0118033348ac",
+      "bytes": 233,
+      "modifiedUtc": "2026-11-12T06:04:51.555245+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/app/internships/page.tsx",
+      "sha256": "e17adc24a2d933e0f8998c1eda8f0ca1b3a8a3241cc0602fa997acdfacff9ae3",
+      "bytes": 646,
+      "modifiedUtc": "2026-11-11T23:27:00.222147+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "sha256": "ea6c2a2839687d087fdf64a39f6097a558ba8be224041d7c42227513de265765",
+      "bytes": 804,
+      "modifiedUtc": "2026-11-12T06:04:51.522688+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/login/page.tsx",
+      "sha256": "ffa986b6da8ffbe9cad46c1dbe0ee1f394c94ac1aadac9c1474e036d148b474b",
+      "bytes": 537,
+      "modifiedUtc": "2026-11-10T09:31:20.204549+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/page.tsx",
+      "sha256": "c7303137e9dfa056e6f27a3b2cedf626548081f02a76e6032efd5be75c20e45c",
+      "bytes": 11327,
+      "modifiedUtc": "2026-11-12T06:11:33.148814+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/app/reset-password/page.tsx",
+      "sha256": "15988bc1f9e63b1bfc9d696e1cdd73a12365735fb738aa81e33e41b324baf7ae",
+      "bytes": 364,
+      "modifiedUtc": "2026-11-10T09:31:21.759033+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/assets/fonts/Manrope-OFL.txt",
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "bytes": 4387,
+      "modifiedUtc": "2026-11-12T05:40:00.702242+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/assets/fonts/manrope-variable.ttf",
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "bytes": 164700,
+      "modifiedUtc": "2026-11-12T05:39:58.223079+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/admin/pipeline-overview.tsx",
+      "sha256": "f85ad4578ca516d82878caa957cdc8cbfe5ceb95c049475eccc920f3d61ea803",
+      "bytes": 7747,
+      "modifiedUtc": "2026-11-12T09:29:26.541405+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/app/app-shell.tsx",
+      "sha256": "38716c3ae84bc4c0dffefcea4c29ee2496cbbd96d0c783246eba6cc4d8ef3e6c",
+      "bytes": 2871,
+      "modifiedUtc": "2026-11-12T06:05:40.060052+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/app-sidebar.tsx",
+      "sha256": "f385c6a21d4fa3d485dde60cc2686724009eac868efb8ed90b31b60d3288ec19",
+      "bytes": 10913,
+      "modifiedUtc": "2026-11-12T06:05:40.059917+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/app/overview.tsx",
+      "sha256": "10bc794bd0557cfcd6a579306742b153b7d08a735a9cffea78a8b3ddac778ad8",
+      "bytes": 11436,
+      "modifiedUtc": "2026-11-12T06:11:32.885653+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/page-header.tsx",
+      "sha256": "028841ff80710efb224e8072009902a050a8f8ace09b8102a84c9a8455b1c0ce",
+      "bytes": 799,
+      "modifiedUtc": "2026-11-12T06:04:51.671987+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/profile-fields.tsx",
+      "sha256": "f56caef4bc0604ad2dd33f2f21a99b22dececb0053eef1640f78c19814d31574",
+      "bytes": 5276,
+      "modifiedUtc": "2026-11-11T09:56:18.842461+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/resume-manager.tsx",
+      "sha256": "9394b34818e0424171a8b61283e6544158f912712c5da906357469bf18e08524",
+      "bytes": 13574,
+      "modifiedUtc": "2026-11-12T06:07:39.830320+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/session-provider.tsx",
+      "sha256": "271b5d4afcfc2541b9ebe753bf4b7c6124b1ea1f070bbe3b323e7cd44bf598f6",
+      "bytes": 5744,
+      "modifiedUtc": "2026-11-11T09:53:02.508178+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/app/setup-notice.tsx",
+      "sha256": "c5365e3fde19d1ade4bc596ec433e89e489c94fafdb4c72fac8f3cec5593e040",
+      "bytes": 2034,
+      "modifiedUtc": "2026-11-12T06:09:16.019861+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/auth/auth-form.tsx",
+      "sha256": "b1cd26eab24a21c9c7583a18771249a65116a3e889bc88e06688a585c450631c",
+      "bytes": 9284,
+      "modifiedUtc": "2026-11-12T06:09:16.019465+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/auth/auth-page.tsx",
+      "sha256": "37b15978310a7a9c0c1b45cae374763b963507906e2191a16bb48926ac804b3f",
+      "bytes": 3017,
+      "modifiedUtc": "2026-11-12T06:05:39.986718+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/auth/forgot-password-form.tsx",
+      "sha256": "d7c1df5b05ba13c9a7fb5bf9521ec1c6296798d0ba988384f74efa7d4199bf59",
+      "bytes": 3283,
+      "modifiedUtc": "2026-11-12T06:07:39.832450+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/auth/login-form.tsx",
+      "sha256": "f4f40ed1ebf466cc719ea5b63d7ff88e1ffa7f410711fadc01f45eb0cbfedab9",
+      "bytes": 389,
+      "modifiedUtc": "2026-11-10T09:06:02.359243+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/auth/reset-password-form.tsx",
+      "sha256": "07580e0df8dac84d25811e7538b134b2aa957183b7f3c812fbac74b5de85eea6",
+      "bytes": 5419,
+      "modifiedUtc": "2026-11-12T06:07:39.832539+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/internships/discovery-rail.tsx",
+      "sha256": "b658e4cd186a60ec7dcfe76415168c6fbae88c6ecc9c6c6fad1c952ab6384b3a",
+      "bytes": 5814,
+      "modifiedUtc": "2026-11-12T05:44:19.001553+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/filter-toolbar.tsx",
+      "sha256": "cfcceac4a87a4ee90babd86f1141fde3acba7bb5e181e577d15a90b20a0dc149",
+      "bytes": 9069,
+      "modifiedUtc": "2026-11-12T05:43:00.878511+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/internship-card.tsx",
+      "sha256": "509d4f7a4657b4713b25a234adcdb4df591902d1af3cb61e4c1399230bc95f32",
+      "bytes": 8753,
+      "modifiedUtc": "2026-11-12T05:43:00.859259+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/internship-details.tsx",
+      "sha256": "6daf91fbb44302e59cfd624c9a31056904247c17dbbb506de692b77fa89beaec",
+      "bytes": 13183,
+      "modifiedUtc": "2026-11-12T05:43:00.928146+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/internship-discovery.tsx",
+      "sha256": "fcc4462c50aed9764131b8d54a4edaa44cec5a3e7d64cafe2b07d9d620ae998a",
+      "bytes": 27112,
+      "modifiedUtc": "2026-11-12T05:43:00.897077+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/listing-parts.tsx",
+      "sha256": "45f240a2d6c5e5aa4534880c951b002fdcb1866b84b8fc4b6549c6ba9de623bc",
+      "bytes": 5140,
+      "modifiedUtc": "2026-11-12T05:41:11.132131+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/internships/use-discovery-url.ts",
+      "sha256": "17de289b857a965aacbdb88dc53d5fd35586e5ed820f7bc7e8ea514ae4d11926",
+      "bytes": 2967,
+      "modifiedUtc": "2026-11-11T23:22:29.263074+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/components/marketing/dashboard-preview.tsx",
+      "sha256": "f5c2e64f1613b977307059257354e4a7d19e87b60328791bba48553af9c8527a",
+      "bytes": 7463,
+      "modifiedUtc": "2026-11-12T06:07:39.828460+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/marketing/site-footer.tsx",
+      "sha256": "2caeaa28df4da956e33a027e0fa7e5c499081294887b4bb8163f64d1def0fe71",
+      "bytes": 2254,
+      "modifiedUtc": "2026-11-12T06:07:39.828138+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/marketing/site-header.tsx",
+      "sha256": "2d09cd7fe92c773fe7e4a9a7e62846ee0c8caaeb519891ee5b4e40d15b09b3f4",
+      "bytes": 1430,
+      "modifiedUtc": "2026-11-12T06:07:39.827860+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/onboarding/onboarding-flow.tsx",
+      "sha256": "1a0d1595d055e0e1a140a0a39e17c0f2afc6036947d23ff4a60f19b3d6e84b04",
+      "bytes": 13297,
+      "modifiedUtc": "2026-11-12T06:05:40.060537+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/onboarding/onboarding-shell.tsx",
+      "sha256": "1bef76c44165f93dbd8c9fd3f36d41013c589331cbe2fe53d48fcc097453e4c5",
+      "bytes": 1948,
+      "modifiedUtc": "2026-11-12T06:05:40.060213+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/employer-answers-editor.tsx",
+      "sha256": "12825cd57330edd11a05485db32e51aa146a6ce5f2b9c37798b91e0785365b4c",
+      "bytes": 8538,
+      "modifiedUtc": "2026-11-12T06:07:39.831504+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/entries-editor.tsx",
+      "sha256": "b1c84613f0464ed604a47cbc8931641bd9cd386f7a35d285c12bb0ee8634a0ca",
+      "bytes": 15333,
+      "modifiedUtc": "2026-11-12T06:07:39.831019+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/form-parts.tsx",
+      "sha256": "d0072274bba49d84b62a1bd2eedabf31f6435b2a940f2e08431c6ec86ec60949",
+      "bytes": 2360,
+      "modifiedUtc": "2026-11-12T06:07:39.830628+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/profile-overview.tsx",
+      "sha256": "90a207997521db78a45590c270cd90c321ba1412a7e6b4fcea25d5e573cea424",
+      "bytes": 10472,
+      "modifiedUtc": "2026-11-12T06:11:32.912713+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/questionnaire-editor.tsx",
+      "sha256": "cdcaf3aa3eade88a856926f73840aa835a71be8061a67ec32e344c042331b87b",
+      "bytes": 6945,
+      "modifiedUtc": "2026-11-12T06:11:32.951610+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/section-summary.tsx",
+      "sha256": "3d948ccbe30fc091ae0b1ef8734921b9fea7c615e0e05c49cf548e79122eca46",
+      "bytes": 9634,
+      "modifiedUtc": "2026-11-12T06:07:39.831861+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/additional-section.tsx",
+      "sha256": "4af2cb7fcd4c9aa944539ddf720abe242ecc0172403233689674da8718b7a79d",
+      "bytes": 5980,
+      "modifiedUtc": "2026-11-11T09:58:05.470465+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/application-section.tsx",
+      "sha256": "23c1394af7820a84eaa8c0dee86c58cc42dac94060c380cd13979d49341eaec2",
+      "bytes": 9001,
+      "modifiedUtc": "2026-11-11T10:11:42.811231+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/disclosures-section.tsx",
+      "sha256": "46e5392d1807ddfb0bb7a870d0925ff675249d126269c6154929968723c965d4",
+      "bytes": 3453,
+      "modifiedUtc": "2026-11-11T09:58:06.266182+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/education-section.tsx",
+      "sha256": "a08623c1c150213b139e0c6c2aae8843cbc734af1d1883fe708808ce167d8138",
+      "bytes": 4208,
+      "modifiedUtc": "2026-11-11T10:11:42.811686+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/experience-section.tsx",
+      "sha256": "4836db019990c0c87651614ae10ac4fc61a434edce1bb51d9ed500df32028c88",
+      "bytes": 1187,
+      "modifiedUtc": "2026-11-11T09:58:01.589823+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/index.ts",
+      "sha256": "efe9885d130c2334c07a36d7213d8cb05295171ffebb6bad90b540587704150b",
+      "bytes": 1048,
+      "modifiedUtc": "2026-11-11T09:59:35.361726+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/personal-section.tsx",
+      "sha256": "0af99bad693d723b5108f3d6340aa7b50445b7dae92e02af2717530e5e2bd82a",
+      "bytes": 5658,
+      "modifiedUtc": "2026-11-11T09:56:19.632520+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/preferences-section.tsx",
+      "sha256": "e54eda5f42ee26024c6d1b8c975c307547b5fd8e23881f3e81c519a2cdfc4ac8",
+      "bytes": 1727,
+      "modifiedUtc": "2026-11-11T09:58:03.140781+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/sections/skills-section.tsx",
+      "sha256": "4f9caa3e3d49f4c4244d956178a1550f107bc99fce3f32567d2910fab0506ffd",
+      "bytes": 3833,
+      "modifiedUtc": "2026-11-11T09:58:02.365064+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/status-badge.tsx",
+      "sha256": "f7676d8a247386d5cb1299828c183d646650c871737ad9a4a4488225a88d8c2f",
+      "bytes": 2372,
+      "modifiedUtc": "2026-11-11T10:10:28.149150+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/profile/use-section-form.ts",
+      "sha256": "52e533de62700e92506f9f4abd062a156dd60bd1b90ffa944f0c69e2cd67ce2e",
+      "bytes": 3251,
+      "modifiedUtc": "2026-11-11T09:54:47.195710+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha256": "a86f5605d6b048cdce07d868d6cd180df928d556586d588319a98df6bc182fc6",
+      "bytes": 2158,
+      "modifiedUtc": "2026-11-12T06:04:51.606090+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "sha256": "ff89ac54b814c691ab28c81f3fbaa08f662a5f98c085fd7baeaac88243fb46ae",
+      "bytes": 493,
+      "modifiedUtc": "2026-11-12T06:09:15.901174+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "sha256": "622a8103e05bc30555c8238d5997606080c2bec99df1cd4b789e6e04980bdad3",
+      "bytes": 685,
+      "modifiedUtc": "2026-11-11T09:54:44.883865+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/choice-group.tsx",
+      "sha256": "e5fb34acc721aea7d0f02fc9254d50f1dd8a2c8cfa236bb98f5c8428acf8d1d3",
+      "bytes": 3505,
+      "modifiedUtc": "2026-11-12T06:05:40.058975+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/empty-state.tsx",
+      "sha256": "f705446981c67cce1c47d7963ce46d81fa79a8123dc446518610db1c3abcdcf5",
+      "bytes": 1270,
+      "modifiedUtc": "2026-11-12T06:04:51.703202+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/field.tsx",
+      "sha256": "9163bd4b25f2449faafbd9abc9a3b64184ce11580ae2a488e842c7dabc5303f5",
+      "bytes": 2894,
+      "modifiedUtc": "2026-11-12T06:05:40.058378+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/form-section.tsx",
+      "sha256": "4e2fd34357f15fd38a2dd8066affccae9631e7ffb0fa0e94964459d79fa940c8",
+      "bytes": 857,
+      "modifiedUtc": "2026-11-12T06:04:51.630353+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/logo.tsx",
+      "sha256": "d7dfa4f12b3d86c0e97376cb749dc81853983ff56ef641a7a04d1a7c2d5fc13d",
+      "bytes": 1110,
+      "modifiedUtc": "2026-11-12T06:11:32.862105+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/month-year.tsx",
+      "sha256": "c637e06e868710ee643f48d27bf0f4367188913ced6198e63a8614aa5e1d4972",
+      "bytes": 2211,
+      "modifiedUtc": "2026-11-11T09:54:45.656739+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/notice.tsx",
+      "sha256": "87499401988098f515f3cc1b8dd704406d657886c282d9e15c5a757f2dd21f95",
+      "bytes": 849,
+      "modifiedUtc": "2026-11-12T06:05:40.059394+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/progress-bar.tsx",
+      "sha256": "bacd8dd4a3c41fc55f4713c9ae21e037f7066b036a4d010b638e6007e72dbf30",
+      "bytes": 745,
+      "modifiedUtc": "2026-11-12T06:05:40.059464+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "sha256": "f8df55f8004d5fb45164ebb7f0af694ad1be08089ddf41e993719d74fae075cf",
+      "bytes": 1380,
+      "modifiedUtc": "2026-11-12T06:05:40.058665+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "sha256": "0d9fb5c2dc8056a99ef561a67d44280569366c8b16d3ed0b4a8c7dc8f95b59ba",
+      "bytes": 898,
+      "modifiedUtc": "2026-11-10T09:25:31.769413+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/components/ui/yes-no.tsx",
+      "sha256": "d7a93659f522d3a4cc9ba8c1403801cb5cb30f7f9d9b35a97ec62bb54b9d7536",
+      "bytes": 2647,
+      "modifiedUtc": "2026-11-12T06:05:40.059144+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/company-logos.ts",
+      "sha256": "72590478448922b8e33b0ee6a6b350a5e5de21f73b51aa79aa2275c7f701af9b",
+      "bytes": 1463,
+      "modifiedUtc": "2026-11-12T05:44:18.982711+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/lib/db-errors.ts",
+      "sha256": "a3bc03f4629c1cc6a8849b97c9a776a1572bb84eb2ac7d8d5c42c46eec6f2848",
+      "bytes": 1219,
+      "modifiedUtc": "2026-11-11T09:50:27.023655+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/disclosures.ts",
+      "sha256": "0d70e3a2b204dad92d9748ed5ed576433e3d504af26cfcc10e88d5a9f0134516",
+      "bytes": 1286,
+      "modifiedUtc": "2026-11-11T09:52:16.257299+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/employer-answers.ts",
+      "sha256": "73233bff677d56ca933f6c634bd5979434030f21c917ba1ad9fac0fafac6fd03",
+      "bytes": 1432,
+      "modifiedUtc": "2026-11-11T09:52:15.479121+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/entries.ts",
+      "sha256": "261e24c0f9c429d82bd039a295f4f4a2b4fc5139c652b41be6cd031b4e176d4f",
+      "bytes": 6997,
+      "modifiedUtc": "2026-11-11T09:52:14.708075+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/internship-description.ts",
+      "sha256": "411f4f35480d6c3fa77b45e29d57d61de045a23482f93e0f159b91488492c804",
+      "bytes": 6095,
+      "modifiedUtc": "2026-11-11T23:21:12.549507+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/lib/internship-view.ts",
+      "sha256": "119fa79a2affb496492fdbfe83d10355b45e463999cb6b17cd8b1dbc93feeba7",
+      "bytes": 3339,
+      "modifiedUtc": "2026-11-11T23:21:12.553700+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/lib/internships.ts",
+      "sha256": "6db39ec9291af815ab88a2b2d06f64fe3d471d8b92d85017f790edcd6e185396",
+      "bytes": 3499,
+      "modifiedUtc": "2026-11-11T21:24:55.782341+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "src/lib/options.ts",
+      "sha256": "28900a13b6ac7aeaaf0ee3e95816ebe796abdba902ab060ab70c378d3ef6f48b",
+      "bytes": 4574,
+      "modifiedUtc": "2026-11-11T09:50:27.815154+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/profile-draft.ts",
+      "sha256": "6157e2bb3adef4ddf5b09fd461c0cced118ba0596984b6b65d251191034d2d80",
+      "bytes": 9307,
+      "modifiedUtc": "2026-11-11T09:52:13.138737+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/profile.ts",
+      "sha256": "a470b17367532bee55537455437524cb06cd6abc130aa339888cbd0e8150b014",
+      "bytes": 7360,
+      "modifiedUtc": "2026-11-11T09:50:28.649733+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/questionnaire.ts",
+      "sha256": "ceb96210d230fb30548a32dbdef7a0091ad122af97f180dcaa6bfb080182f428",
+      "bytes": 7119,
+      "modifiedUtc": "2026-11-11T09:52:13.933728+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/resumes.ts",
+      "sha256": "f2439db59ee7c3d0a891b4be9a37784521f91ff4d4222047baddfeede85ef6c2",
+      "bytes": 3529,
+      "modifiedUtc": "2026-11-11T09:35:08.366980+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/setup.ts",
+      "sha256": "1bb89e56e288f827c697412d289d538ebe0cdcf3cdc2cc29d5074b6a297d1eeb",
+      "bytes": 6827,
+      "modifiedUtc": "2026-11-11T09:53:01.729482+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/supabase.ts",
+      "sha256": "8e04470270ecb726f4a7d23e81d4fa1cb39c7845753291ae7dab0637334821d9",
+      "bytes": 190,
+      "modifiedUtc": "2026-11-10T07:42:02.294152+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/use-unsaved-guard.ts",
+      "sha256": "75617c4d92d44cd198489710834dd941b08d286afebf94b539eced4f1ecf0bf2",
+      "bytes": 1495,
+      "modifiedUtc": "2026-11-11T09:54:46.430229+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "sha256": "9bbabd735ae3ab55e7883e462ac1702c61e19e81bee472ab240178e61d7a772a",
+      "bytes": 170,
+      "modifiedUtc": "2026-11-10T08:22:21.643315+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "supabase/migrations/0001_profile_resume_questionnaire.sql",
+      "sha256": "351e1a7f16a5748d7a018cc883f9efba29414b44ecaea601d884fdeb00556b9b",
+      "bytes": 8055,
+      "modifiedUtc": "2026-11-10T09:24:10.658405+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "supabase/migrations/0002_onboarding_universal_questionnaire.sql",
+      "sha256": "93e13e23698599efa2c38e78caa5fa1276311dfe7eaff463ac723e931591badf",
+      "bytes": 8609,
+      "modifiedUtc": "2026-11-11T09:50:25.438546+00:00",
+      "trackedInGitAtReview": true
+    },
+    {
+      "path": "supabase/migrations/0003_internship_discovery.sql",
+      "sha256": "921a5e8dbe43c2848027d9bca15cfca38ee8c90a9e7a8a10f7ea898162ec4ebb",
+      "bytes": 9785,
+      "modifiedUtc": "2026-11-11T22:27:08.972648+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/migrations/0004_importer_safety.sql",
+      "sha256": "44b4ce0eb8a07893f84fb5c3ab0c653c89ff3dcd2f6a97e8461f501b951fb71a",
+      "bytes": 8530,
+      "modifiedUtc": "2026-11-11T22:28:56.353328+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/migrations/0005_automated_internship_pipeline.sql",
+      "sha256": "94ebf1cc51a9046fc2f2af84c96376e7c8b92cdb19eeb353f68e61385d1c0222",
+      "bytes": 29991,
+      "modifiedUtc": "2026-11-12T06:56:24.880598+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/migrations/0006_pipeline_operations.sql",
+      "sha256": "e91fb9cccc73550833870df444bdd2894654f6a9c3073a3002b8c3562f996265",
+      "bytes": 30844,
+      "modifiedUtc": "2026-11-12T18:58:55.392028+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/00_preflight.sql",
+      "sha256": "5cd2b4f6f8b219dda6d256502603c91059e085632e75df73c1cdd183237cdeed",
+      "bytes": 1886,
+      "modifiedUtc": "2026-11-12T21:44:06.814533+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/01_foundation.sql",
+      "sha256": "a2248031f01ba4bbbba8639e3d53c6c3e7bfc51f35d6c0ec01b198dd4e65d7fe",
+      "bytes": 5198,
+      "modifiedUtc": "2026-11-12T21:44:23.105125+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/02_seed_before_0006.sql",
+      "sha256": "3855d3be863755d2188789e9caf13a32b396176dff3a9164a1a48a21af924e0b",
+      "bytes": 8906,
+      "modifiedUtc": "2026-11-12T21:53:11.797122+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/03_verify_0006.sql",
+      "sha256": "fea98efc02e9c7e3755f2c7214c62f2af17b3bbdfec2cacf34472d2165188196",
+      "bytes": 46905,
+      "modifiedUtc": "2026-11-12T21:53:11.797423+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/04_disabled_board_batch.sql",
+      "sha256": "a3e204262558698fe66d4ec23f932c8a682c219afe1cc110bda566514a266a4f",
+      "bytes": 8387,
+      "modifiedUtc": "2026-11-12T21:49:49.343928+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05a_concurrency_prepare.sql",
+      "sha256": "0fb364d1b2d8f341fed15b3244c9c4d397f6d3ab63bfe5848f78ec19ebbe5888",
+      "bytes": 4459,
+      "modifiedUtc": "2026-11-12T21:50:48.826157+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05b_scenario1_tab_A_worker.sql",
+      "sha256": "62698c20d15cd9a33d910561266185dc71c374474324d7fb980fbb2a50453071",
+      "bytes": 1415,
+      "modifiedUtc": "2026-11-12T21:50:48.829007+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05c_scenario1_tab_B_pause.sql",
+      "sha256": "dfe32fb52a1038c16c03c8217a5fb537874d5e96fa1f79943aa2bb0c8d3d341c",
+      "bytes": 903,
+      "modifiedUtc": "2026-11-12T21:50:48.831272+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05d_scenario2_tab_B_pause_hold.sql",
+      "sha256": "c2df02d1ac2fa1d370bafdeb3b1156879391210daea4a7d50a0389feb114ce5e",
+      "bytes": 1171,
+      "modifiedUtc": "2026-11-12T21:50:48.833524+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05e_scenario2_tab_A_worker.sql",
+      "sha256": "1a41b254f48816ac707de6f8bb52897de2fdb18399d6714f43767489b1930be2",
+      "bytes": 1436,
+      "modifiedUtc": "2026-11-12T21:50:48.835982+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/05f_concurrency_results.sql",
+      "sha256": "ab705e7b70ac7c7bb57a840a0af559bcc58a83a48f7af09075d8d4fe98a42188",
+      "bytes": 4924,
+      "modifiedUtc": "2026-11-12T21:52:36.741389+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/06_final_state.sql",
+      "sha256": "f8df62b1da32c7deaa0e415b5338fa268fce2cb8c12e2b9a5fc5be82fcc1a14f",
+      "bytes": 4166,
+      "modifiedUtc": "2026-11-12T21:52:36.744367+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/99_teardown_test_project.sql",
+      "sha256": "4547bbfda7b510b2a47215e6aaac814d8023f9162be978f413e5589debf74ae0",
+      "bytes": 2707,
+      "modifiedUtc": "2026-11-12T21:51:56.211939+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/README.md",
+      "sha256": "ca5aaeb93583051778e9ff1759724710cabd98e516017e398390d0ead58390a9",
+      "bytes": 6456,
+      "modifiedUtc": "2026-11-12T21:54:25.722781+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "supabase/test-project/generate-board-batch.mjs",
+      "sha256": "c44b480c5de43eebe6310b222b2df45d2f7f438bf9b4cc459a8d01901135f1e2",
+      "bytes": 6798,
+      "modifiedUtc": "2026-11-12T21:49:48.410174+00:00",
+      "trackedInGitAtReview": false
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c",
+      "bytes": 670,
+      "modifiedUtc": "2026-11-10T06:38:48.056726+00:00",
+      "trackedInGitAtReview": true
+    }
+  ]
+}

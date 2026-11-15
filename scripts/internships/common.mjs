@@ -93,10 +93,16 @@ export function plainText(value) {
       return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : '';
     });
   }
-  return text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+  // Output is plain text only: every tag and attribute (event handlers, javascript: links,
+  // embedded frames) is removed, and the website renders it as text, never as HTML.
+  return text.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<(script|style|noscript|template|iframe|object|embed|svg|math|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
     .replace(/<\/(?:p|div|li|h[1-6])\s*>|<br\s*\/?\s*>/gi, '\n')
-    .replace(/<[^>]*>/g, '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‪-‮⁦-⁩]/g, '')
+    .replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
+
+export const MAX_DESCRIPTION_LENGTH = 100_000;
 
 export function opportunityType(title, commitment = '') {
   const text = `${title} ${commitment}`;
@@ -139,15 +145,33 @@ export function normalized({ externalId, title, location, mode, department, comm
   };
 }
 
-// The automatic pipeline publishes facts and employer links, never employer prose.
+const LISTING_FIELDS = ['external_id', 'title', 'location', 'work_mode', 'category', 'opportunity_type',
+  'source_url', 'application_url', 'published_at', 'application_deadline'];
+
+// By default the automatic pipeline publishes facts and employer links, never employer prose.
 // Explicitly select fields so adapter-only content cannot reach RPC payloads/audits.
 export function metadataSnapshot(snapshot) {
   if (!snapshot || !Array.isArray(snapshot.rows)) throw new ImporterError('Malformed metadata snapshot.');
-  const fields = ['external_id', 'title', 'location', 'work_mode', 'category', 'opportunity_type',
-    'source_url', 'application_url', 'published_at', 'application_deadline'];
   return { complete: snapshot.complete, total: snapshot.total, rows: snapshot.rows.map(row => ({
-    ...Object.fromEntries(fields.map(field => [field, row[field]])), description: '',
+    ...Object.fromEntries(LISTING_FIELDS.map(field => [field, row[field]])), description: '',
   })) };
+}
+
+/**
+ * The same explicit field selection, keeping the employer's description as plain text.
+ * Use ONLY for a board with a current description grant (description-permissions.mjs).
+ */
+export function descriptionSnapshot(snapshot) {
+  if (!snapshot || !Array.isArray(snapshot.rows)) throw new ImporterError('Malformed description snapshot.');
+  return { complete: snapshot.complete, total: snapshot.total, rows: snapshot.rows.map(row => {
+    let description = typeof row?.description === 'string' ? row.description : '';
+    // Adapters already return plain text; anything that still looks like markup is stripped again.
+    if (/<[a-z!/?]/i.test(description)) description = plainText(description);
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+      throw new ImporterError('An employer description exceeds the safety limit; board was not refreshed.');
+    }
+    return { ...Object.fromEntries(LISTING_FIELDS.map(field => [field, row?.[field]])), description };
+  }) };
 }
 
 export function uniqueRows(rows) {

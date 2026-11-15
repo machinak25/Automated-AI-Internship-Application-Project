@@ -1,0 +1,77 @@
+name: Verify employer directory (read-only)
+
+# Checks a bounded batch of LastRound AI directory boards against the public
+# Greenhouse/Lever/Ashby job-board APIs and saves progress between runs in the
+# Actions cache. It has NO database secrets and cannot register, approve or
+# publish anything. Its prepared (disabled) config is uploaded as an artifact for
+# you to review and commit yourself.
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Boards to check this run (1–500)
+        type: string
+        default: '200'
+      max_minutes:
+        description: Stop after this many minutes (1–55)
+        type: string
+        default: '20'
+  # Only after you approve unattended directory checks: uncomment BOTH lines.
+  # schedule:
+  #   - cron: '41 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: applyra-directory-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || vars.APPLYRA_DIRECTORY_VERIFY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run internships:test
+      - name: Restore verification progress
+        uses: actions/cache/restore@v4
+        with:
+          path: reports/directory-verification/state.json
+          key: directory-verification-${{ github.run_id }}
+          restore-keys: directory-verification-
+      - name: Download the pinned directory (SHA-256 checked)
+        run: npm run internships:directory:download
+      - name: Check the next batch of boards
+        env:
+          BATCH: ${{ inputs.batch || '200' }}
+          MAX_MINUTES: ${{ inputs.max_minutes || '20' }}
+        run: npm run internships:directory:verify -- --batch "$BATCH" --max-minutes "$MAX_MINUTES"
+      - name: Save verification progress
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: reports/directory-verification/state.json
+          key: directory-verification-${{ github.run_id }}
+      - name: Write run summary
+        if: always()
+        run: node scripts/internships/pipeline-summary.mjs "Directory verification=reports/directory-verification/summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload summary and prepared (disabled) config
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: directory-verification-${{ github.run_id }}
+          path: |
+            reports/directory-verification/summary.md
+            reports/directory-verification/summary.json
+            reports/directory-verification/pipeline-sources.json
+            reports/directory-verification/board-policies.json
+          if-no-files-found: ignore
+          retention-days: 30

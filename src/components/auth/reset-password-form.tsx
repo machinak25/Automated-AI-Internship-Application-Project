@@ -84,7 +84,7 @@ export function ResetPasswordForm() {
   if (phase === "invalid") {
     return (
       <div className="text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-navy-900">
+        <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">
           This link isn&apos;t valid
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -119,7 +119,7 @@ export function ResetPasswordForm() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold tracking-tight text-navy-900">Choose a new password</h1>
+      <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">Choose a new password</h1>
       <p className="mt-1.5 text-sm text-slate-500">You&apos;ll stay logged in after saving.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">

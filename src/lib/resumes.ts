@@ -23,6 +23,10 @@ const ACCEPTED: Record<string, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
+// Only definitive PostgreSQL validation/permission failures justify file cleanup.
+// HTTP/representation/network errors may arrive after a successful commit.
+const definitiveDbFailure = (code: string | undefined) => /^(22|23|42|44)[0-9A-Z]{3}$/.test(code ?? "");
+
 export const RESUME_ACCEPT = ".pdf,.docx";
 
 function extensionOf(name: string) {
@@ -32,7 +36,8 @@ function extensionOf(name: string) {
 /** Returns an error message, or null when the file is acceptable. */
 export function validateResumeFile(file: File): string | null {
   const ext = extensionOf(file.name);
-  if (!(ext in ACCEPTED)) return "Upload a PDF or Word (.docx) file.";
+  if (!Object.hasOwn(ACCEPTED, ext)) return "Upload a PDF or Word (.docx) file.";
+  if (file.type && file.type !== "application/octet-stream" && file.type !== ACCEPTED[ext]) return "The file type doesn’t match its extension. Export a PDF or DOCX and try again.";
   if (file.size === 0) return "That file is empty.";
   if (file.size > MAX_RESUME_BYTES) {
     return `Files must be ${formatBytes(MAX_RESUME_BYTES)} or smaller.`;
@@ -51,6 +56,8 @@ export function resumeKind(resume: Resume) {
 }
 
 export async function uploadResume(userId: string, file: File, isDefault: boolean) {
+  const problem = await validateResumeContents(file);
+  if (problem) return { resume: null, error: { message: problem } };
   const ext = extensionOf(file.name);
   const mime = ACCEPTED[ext];
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
@@ -59,24 +66,55 @@ export async function uploadResume(userId: string, file: File, isDefault: boolea
     .from(RESUME_BUCKET)
     .upload(path, file, { contentType: mime, upsert: false, cacheControl: "3600" });
 
-  if (uploadError) return { error: uploadError };
+  if (uploadError) return { resume: null, error: uploadError };
 
-  const { error: insertError } = await supabase.from("resumes").insert({
+  const { data, error: insertError } = await supabase.from("resumes").insert({
     user_id: userId,
     file_name: file.name,
     storage_path: path,
     file_size: file.size,
     mime_type: mime,
     is_default: isDefault,
-  });
+  }).select(RESUME_COLUMNS).single();
 
   if (insertError) {
-    // Don't leave an orphaned file behind if the record couldn't be written.
-    await supabase.storage.from(RESUME_BUCKET).remove([path]);
-    return { error: insertError };
+    if (definitiveDbFailure(insertError.code)) {
+      try { await supabase.storage.from(RESUME_BUCKET).remove([path]); } catch { /* original failure stays visible */ }
+    }
+    return { resume: null, error: insertError };
   }
 
-  return { error: null };
+  return { resume: data as Resume, error: null };
+}
+
+async function validateResumeContents(file: File) {
+  const problem = validateResumeFile(file);
+  if (problem) return problem;
+  const bytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+  const pdf = new TextDecoder().decode(bytes) === "%PDF-";
+  const zip = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
+  return extensionOf(file.name) === "pdf" ? (pdf ? null : "That file isn’t a valid PDF.") : (zip ? null : "That file isn’t a valid DOCX.");
+}
+
+/** Upload first, swap metadata conditionally, then retire the old object. Never delete first. */
+export async function replaceResume(userId: string, previous: Resume, file: File) {
+  const problem = await validateResumeContents(file);
+  if (problem) return { resume: null, error: { message: problem } };
+  const ext = extensionOf(file.name), mime = ACCEPTED[ext];
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage.from(RESUME_BUCKET).upload(path, file, { contentType: mime, upsert: false });
+  if (uploadError) return { resume: null, error: uploadError };
+  const { data, error } = await supabase.from("resumes").update({ storage_path: path, file_name: file.name, file_size: file.size, mime_type: mime })
+    .eq("id", previous.id).eq("user_id", userId).eq("storage_path", previous.storage_path).select(RESUME_COLUMNS).maybeSingle();
+  if (error || !data) {
+    // Unknown network outcomes retain both objects: a committed replacement must stay readable.
+    if (!error || definitiveDbFailure(error.code)) {
+      try { await supabase.storage.from(RESUME_BUCKET).remove([path]); } catch { /* retain original metadata */ }
+    }
+    return { resume: null, error: error ?? { message: "This resume changed in another tab. Reload and try again." } };
+  }
+  try { await supabase.storage.from(RESUME_BUCKET).remove([previous.storage_path]); } catch { /* replacement is already committed */ }
+  return { resume: data as Resume, error: null };
 }
 
 export async function deleteResume(resume: Resume) {
@@ -98,11 +136,15 @@ export async function setDefaultResume(userId: string, resumeId: string) {
   return { error: set.error };
 }
 
+export function isPdf(resume: Resume) {
+  return resume.mime_type === ACCEPTED.pdf;
+}
+
 /** A short-lived private link for viewing or downloading the file. */
-export async function getResumeUrl(resume: Resume) {
+export async function getResumeUrl(resume: Resume, expiresInSeconds = 600) {
   const { data, error } = await supabase.storage
     .from(RESUME_BUCKET)
-    .createSignedUrl(resume.storage_path, 60);
+    .createSignedUrl(resume.storage_path, expiresInSeconds);
   if (error) return { url: null, error };
   return { url: data.signedUrl, error: null };
 }

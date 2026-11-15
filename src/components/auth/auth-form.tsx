@@ -139,7 +139,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
         <div className="mx-auto flex size-11 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600">
           <MailCheck className="size-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight text-navy-900">
+        <h1 className="mt-5 text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">
           Check your email
         </h1>
         <p role="status" className="mt-2 text-sm leading-6 text-slate-500">
@@ -161,7 +161,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold tracking-tight text-navy-900">
+      <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">
         {isSignup ? "Create your account" : "Welcome back"}
       </h1>
       <p className="mt-1.5 text-sm text-slate-500">
@@ -173,7 +173,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
       <div
         role="tablist"
         aria-label="Authentication mode"
-        className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1"
+        className="mt-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1.5"
       >
         {(["login", "signup"] as const).map((option) => (
           <button
@@ -183,7 +183,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
             aria-selected={mode === option}
             onClick={() => switchMode(option)}
             className={cn(
-              "h-8 rounded-md text-[13px] font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
+              "h-10 rounded-xl text-[13px] font-semibold outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
               mode === option
                 ? "bg-white text-navy-900 shadow-xs"
                 : "text-slate-500 hover:text-navy-900"

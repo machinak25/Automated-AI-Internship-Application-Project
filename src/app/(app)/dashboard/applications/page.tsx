@@ -9,6 +9,7 @@ export default function ApplicationsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Every next step, together"
         title="Applications"
         description="Track every application and its status in one list."
       />

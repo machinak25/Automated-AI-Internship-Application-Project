@@ -71,6 +71,9 @@ test('test-project scripts: guarded, preserve data, verify 0006, register disabl
     assert.match(verify.summary, / 0 failed$/, verify.report?.split('\n').filter(l => l.startsWith('FAIL')).join('\n'));
     assert.ok(Number(verify.summary.split(' ')[0]) >= 90);
 
+    const descriptions = await run(await sql('test-project/07_full_descriptions.sql'));
+    assert.equal(descriptions.summary, '9 passed, 0 failed', descriptions.report);
+
     for (let i = 0; i < 2; i++) {
       const batch = await run(await sql('test-project/04_disabled_board_batch.sql'));
       assert.match(batch.verdict, /^STEP 7 PASSED/);
@@ -104,7 +107,7 @@ test('teardown refuses a project with real-looking accounts, and every step refu
     assert.ok(await refused(await sql('test-project/99_teardown_test_project.sql')));
     assert.equal((await run('select count(*)::int n from public.profiles')).n, 3, 'nothing removed');
     await db.exec('drop schema applyra_test cascade');
-    for (const f of ['02_seed_before_0006', '03_verify_0006', '04_disabled_board_batch', '05a_concurrency_prepare', '06_final_state', '99_teardown_test_project']) {
+    for (const f of ['02_seed_before_0006', '03_verify_0006', '04_disabled_board_batch', '05a_concurrency_prepare', '06_final_state', '07_full_descriptions', '99_teardown_test_project']) {
       assert.ok(await refused(await sql(`test-project/${f}.sql`)), `${f} refuses outside the test project`);
     }
   } finally { await db.close(); }

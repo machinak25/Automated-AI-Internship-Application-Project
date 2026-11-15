@@ -1,6 +1,6 @@
 # Activate the existing pipeline as a metadata-only batch
 
-Implemented locally; nothing here has been activated in production. Migrations
+The existing metadata-only pipeline has been activated in production. Migrations
 0001–0006 are sufficient. **Do not reinstall 0006.** No new migration, database
 permission, paid dependency, dashboard or hosting service was added.
 
@@ -24,8 +24,21 @@ counts unchanged at 2 and 1. See Git-ignored
 The owner separately approved storing the existing Supabase credentials as
 encrypted GitHub Actions secrets. The `internship-imports` environment has been
 created with a main-branch-only deployment policy, and both required secrets are
-configured. Values were not printed or committed. Cloud opt-in variables stay
-disabled/paused until the reviewed workflow is tested. No new SQL was applied.
+configured. Values were not printed or committed. Cloud opt-in variables were enabled only after the reviewed workflow passed its
+cloud tests. No new SQL was applied.
+
+Publication was enabled only after all checks passed. A read using the public
+credentials shipped by the live Firebase website confirmed **382 visible rows**:
+361 new listings plus Stripe’s original 21. The pipeline commit `f99c5e2` was
+pushed to the private repository’s `main` branch after the owner explicitly
+approved that exact push and hourly activation. Both GitHub-hosted status and bounded-worker runs passed. Recurring imports and
+publication are enabled. The workflow runs hourly at minute 23 UTC and refreshes
+boards when due (currently every 24 hours). Cloud worker run:
+https://github.com/machinak25/applyra/actions/runs/43348041228
+
+The first cloud worker run correctly found no boards due immediately after the
+initial import. No laptop process is required for future scheduled checks.
+Final verification: `reports/production-activation-complete.json`.
 
 The earlier checkpoint below is retained as history; its pending-authorization
 and zero-board counts describe the state BEFORE this activation.

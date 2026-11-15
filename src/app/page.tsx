@@ -16,24 +16,35 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { ButtonLink } from "@/components/ui/button";
 
-const OPPORTUNITIES: Array<{ title: string; description: string; icon: LucideIcon }> = [
+const OPPORTUNITIES: Array<{
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  soon?: boolean;
+  color: string;
+}> = [
   {
     title: "Internships",
     description:
       "Summer and semester roles that line up with your major and when you graduate.",
     icon: Briefcase,
+    color: "bg-[#eaf0de]",
   },
   {
     title: "Research opportunities",
     description:
       "Faculty labs, undergraduate research programs, and projects in your field.",
     icon: FlaskConical,
+    color: "bg-[#eee9fa]",
+    soon: true,
   },
   {
     title: "Fellowships",
     description:
       "Funded programs, scholarships, and academic awards worth applying for.",
     icon: Award,
+    color: "bg-[#f8ecdb]",
+    soon: true,
   },
 ];
 
@@ -41,17 +52,17 @@ const STEPS = [
   {
     title: "Build your profile once",
     description:
-      "Add your university, major, and graduation year. It takes a couple of minutes and you never retype it.",
+      "Add your university, major, experience, and preferences. Come back and update it whenever you need to.",
   },
   {
-    title: "See what fits",
+    title: "Find your next possibility",
     description:
-      "Applyra organizes internships, research, and fellowships around your profile instead of making you search site by site.",
+      "Browse published internships, filter by what matters to you, and save the ones that catch your eye.",
   },
   {
-    title: "Apply with less repetition",
+    title: "Take the next step",
     description:
-      "Reuse what you've already entered and keep every application in one place from start to decision.",
+      "Open the employer's application when you're ready. Your profile, resume, and shortlist stay together in Applyra.",
   },
 ];
 
@@ -112,8 +123,8 @@ function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-[13px] font-medium text-brand-600">{eyebrow}</p>
-      <h2 className="mt-2 text-balance text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">{eyebrow}</p>
+      <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.04em] text-navy-900 sm:text-4xl">
         {title}
       </h2>
       <p className="mt-3 text-[15px] leading-7 text-slate-600">{description}</p>
@@ -129,33 +140,32 @@ export default function Home() {
       <main className="flex-1">
         {/* Hero */}
         <section className="relative overflow-hidden">
-          <div aria-hidden="true" className="bg-grid absolute inset-0 -z-10 h-[560px]" />
-          <div className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
+          <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
             <div className="mx-auto max-w-3xl animate-fade-up text-center">
-              <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-medium text-slate-600 shadow-xs">
-                <span className="size-1.5 rounded-full bg-brand-600" />
-                The career platform for college students
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand-200/70 bg-brand-50 px-4 py-2 text-[12px] font-semibold text-brand-700">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Big plans. A brighter place to start.
               </p>
-              <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-navy-900 sm:text-6xl">
-                Your next opportunity, without the busywork.
+              <h1 className="mt-7 text-balance text-[42px] font-extrabold leading-[1.08] tracking-[-0.055em] text-navy-900 sm:text-[68px]">
+                Your next chapter.<br /><span className="text-brand-600">A world of possibility.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-7 text-slate-600 sm:text-lg">
-                Applyra brings internships, research opportunities, and fellowships
-                into one place. Build your profile once and spend your time on the
-                applications that matter.
+                Find internships worth getting excited about. Build one student
+                profile, save your favorites, and take your next step with a little more clarity.
               </p>
-              <div className="mt-8 flex items-center justify-center gap-3">
-                <ButtonLink href="/login?mode=signup" className="group">
-                  Get started
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <ButtonLink href="/internships" className="group h-12 px-6">
+                  Explore internships
                   <ArrowRight
                     className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </ButtonLink>
-                <ButtonLink href="/login" variant="secondary">
-                  Log in
+                <ButtonLink href="/login?mode=signup" variant="secondary" className="h-12 px-6">
+                  Create your profile
                 </ButtonLink>
               </div>
+              <p className="mt-4 text-[12px] text-slate-500">Browse freely. Create an account to keep your shortlist.</p>
             </div>
 
             <div className="mt-14 animate-fade-up [animation-delay:120ms] sm:mt-16">
@@ -165,7 +175,7 @@ export default function Home() {
         </section>
 
         {/* Opportunity types */}
-        <section id="opportunities" className="scroll-mt-14 border-t border-slate-200 bg-white">
+        <section id="opportunities" className="scroll-mt-24 border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
             <SectionHeading
               eyebrow="What you'll find"
@@ -176,13 +186,22 @@ export default function Home() {
               {OPPORTUNITIES.map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-slate-200 bg-canvas p-6 transition-colors duration-150 hover:border-slate-300"
+                  className={`rounded-[28px] border border-slate-200/60 p-7 sm:p-8 ${item.color}`}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-navy-800 shadow-xs">
-                    <item.icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 text-[15px] font-semibold text-navy-900">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{item.description}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-white/80 text-navy-800">
+                      <item.icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">{item.soon ? "Coming soon" : "Explore now"}</span>
+                  </div>
+                  <h3 className="mt-7 text-xl font-extrabold tracking-tight text-navy-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-slate-600">{item.description}</p>
+                  {!item.soon && (
+                    <ButtonLink href="/internships" variant="ghost" size="sm" className="mt-4 -ml-3 text-brand-700">
+                      Find your internship
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </ButtonLink>
+                  )}
                 </div>
               ))}
             </div>
@@ -190,21 +209,20 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-14 border-t border-slate-200">
+        <section id="how-it-works" className="scroll-mt-24 border-t border-slate-200">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
             <SectionHeading
               eyebrow="How it works"
-              title="From profile to application in three steps"
+              title="Small steps. Big possibilities."
               description="No long onboarding. Start with the basics and build from there."
             />
             <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="relative border-t border-slate-200 pt-6">
-                  <span className="absolute -top-px left-0 h-px w-10 bg-brand-600" />
-                  <span className="font-mono text-[12px] font-medium text-brand-600">
+                <li key={step.title} className="rounded-3xl border border-slate-200 bg-white p-7">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-brand-50 text-sm font-extrabold text-brand-700">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 text-[15px] font-semibold text-navy-900">{step.title}</h3>
+                  <h3 className="mt-5 text-lg font-extrabold tracking-tight text-navy-900">{step.title}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">{step.description}</p>
                 </li>
               ))}
@@ -213,25 +231,25 @@ export default function Home() {
         </section>
 
         {/* Features */}
-        <section id="features" className="scroll-mt-14 border-t border-slate-200 bg-white">
+        <section id="features" className="scroll-mt-24 border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
             <SectionHeading
               eyebrow="Features"
               title="Built to remove the repetitive parts"
               description="Applyra is early. Here is what's available today and what's on the way."
             />
-            <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((feature) => (
-                <div key={feature.title} className="bg-white p-6">
+                <div key={feature.title} className="rounded-3xl border border-slate-200 bg-canvas/60 p-6">
                   <div className="flex items-center justify-between">
-                    <feature.icon className="size-5 text-brand-600" aria-hidden="true" />
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-white text-brand-600"><feature.icon className="size-5" aria-hidden="true" /></span>
                     {feature.soon && (
                       <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                         Coming soon
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-4 text-[15px] font-semibold text-navy-900">
+                  <h3 className="mt-5 text-base font-extrabold tracking-tight text-navy-900">
                     {feature.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">
@@ -239,23 +257,24 @@ export default function Home() {
                   </p>
                 </div>
               ))}
-              <div className="flex flex-col justify-between bg-navy-900 p-6">
-                <p className="text-[15px] font-semibold leading-6 text-white">
-                  Set up your profile now and be ready as new features arrive.
-                </p>
-                <ButtonLink
-                  href="/login?mode=signup"
-                  variant="secondary"
-                  size="sm"
-                  className="group mt-6 self-start border-transparent"
-                >
-                  Create your account
-                  <ArrowRight
-                    className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </ButtonLink>
+            </div>
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-[32px] bg-navy-900 p-8 sm:flex-row sm:items-center sm:p-10">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#d8e8ba]">Make room for what&apos;s next</p>
+                <p className="mt-3 max-w-lg text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">Your future has a starting point.<br />Let&apos;s find yours.</p>
               </div>
+              <ButtonLink
+                href="/login?mode=signup"
+                variant="secondary"
+                size="sm"
+                className="group shrink-0 border-transparent bg-[#eaf0de] px-5 text-navy-900 hover:bg-white"
+              >
+                Create your account
+                <ArrowRight
+                  className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </ButtonLink>
             </div>
           </div>
         </section>

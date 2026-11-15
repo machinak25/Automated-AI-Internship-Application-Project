@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
         <div className="mx-auto flex size-11 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600">
           <MailCheck className="size-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight text-navy-900">Check your email</h1>
+        <h1 className="mt-5 text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">Check your email</h1>
         <p role="status" className="mt-2 text-sm leading-6 text-slate-500">
           If an account exists for{" "}
           <span className="font-medium text-slate-700">{sentTo}</span>, we sent a link to
@@ -63,7 +63,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold tracking-tight text-navy-900">Reset your password</h1>
+      <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-navy-900">Reset your password</h1>
       <p className="mt-1.5 text-sm text-slate-500">
         Enter the email you signed up with and we&apos;ll send you a reset link.
       </p>

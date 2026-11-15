@@ -8,8 +8,14 @@ import { directoryRows, DIRECTORY_ATTRIBUTION } from './directory.mjs';
 import { displayNameOf, eligibleBoards, nameKey } from './directory-verify.mjs';
 import { policyAllows, validateConfig, validatePolicy } from './source-policy.mjs';
 
+/** provider:boardid (lowercase) for every board in an existing batch config's allowlists. */
+export function batchBoardKeys(config) {
+  return new Set((config?.sources || []).flatMap(s => (s.boardAllowlist || []).map(b => `${b.provider}:${String(b.boardId).toLowerCase()}`)));
+}
+
 export function prepareBatch({ state, csv, sourceManifest, permissions, resolutions = { version: 1, resolutions: [] },
-  perProvider = 1000, maxAgeDays = 14, now = Date.now() }) {
+  perProvider = 1000, maxAgeDays = 14, now = Date.now(), maxNew = null, current = new Set() }) {
+  if (maxNew !== null && (!Number.isInteger(maxNew) || maxNew < 0 || maxNew > 3000)) throw new ImporterError('--max-new must be 0..3000.');
   const csvFile = sourceManifest?.files?.find(f => f.file.endsWith('.csv'));
   const digest = createHash('sha256').update(csv).digest('hex');
   if (state?.version !== 1 || sourceManifest?.version !== 1 || !csvFile ||
@@ -42,7 +48,35 @@ export function prepareBatch({ state, csv, sourceManifest, permissions, resoluti
       now - Date.parse(b.checkedAt) > maxAgeDays * 86400000) reason = 'verification_stale';
     else if (seen.has(identity)) reason = 'duplicate_board';
     if (reason) { report.held.push({ key, reason }); continue; }
-    seen.add(identity); selected.push({ ...b, key });
+    seen.add(identity); selected.push({ ...b, key, identity });
+  }
+  if (maxNew !== null) {
+    // Boards already in the live batch always stay. New boards are added best-first:
+    // most current internship/co-op/student matches, then the largest boards.
+    const kept = selected.filter(b => current.has(b.identity));
+    const slots = Object.fromEntries(PROVIDERS.map(provider => {
+      const remaining = perProvider - kept.filter(b => b.provider === provider).length;
+      if (remaining < 0) throw new ImporterError('Provider cap would drop existing boards; increase the cap or prepare a separate incremental cohort.');
+      return [provider, remaining];
+    }));
+    const fresh = selected.filter(b => !current.has(b.identity))
+      .sort((a, b) => (b.opportunityMatches || 0) - (a.opportunityMatches || 0) || (b.publishedJobs || 0) - (a.publishedJobs || 0) || a.key.localeCompare(b.key));
+    // Apply provider capacity before the global new-board cap. Otherwise a full
+    // provider can consume the cap and silently displace existing boards or starve
+    // additions from the other providers.
+    const added = [];
+    for (const board of fresh) {
+      const excluded = permissions.providers?.[board.provider]?.excludeBoards || [];
+      if (added.length >= maxNew) break;
+      if (slots[board.provider] <= 0 || excluded.some(id => id.toLowerCase() === board.boardId.toLowerCase())) continue;
+      added.push(board); slots[board.provider]--;
+    }
+    report.currentBoards = kept.length; report.newBoards = added.length;
+    report.newBoardsWithMatches = added.filter(b => b.opportunityMatches > 0).length;
+    report.newBoardTitleMatches = added.reduce((n, b) => n + (b.opportunityMatches || 0), 0);
+    report.notSelectedForBatchCap = fresh.length - added.length;
+    report.newBoardKeys = added.map(b => b.key);
+    selected.splice(0, selected.length, ...kept, ...added);
   }
   const sources = [];
   for (const provider of PROVIDERS) {
@@ -84,12 +118,13 @@ export async function main(args = process.argv.slice(2)) {
   const options = { state: 'reports/directory-verification/state.json', csv: 'reports/ats-directory-source/lastroundai-ats-company-directory-2026-08.csv',
     manifest: 'config/internship-directory-source.json', permissions: 'config/internship-metadata-permissions.json',
     resolutions: 'config/internship-directory-resolutions.json', out: 'config/internship-pipeline.batch.json',
-    report: 'reports/internship-batch-preparation.json', perProvider: 1000, maxAgeDays: 14 };
+    report: 'reports/internship-batch-preparation.json', perProvider: 1000, maxAgeDays: 14,
+    maxNew: '', current: 'config/internship-pipeline.batch.json' };
   try {
     for (let i = 0; i < args.length; i++) {
       const key = args[i].slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
       if (!args[i].startsWith('--') || !Object.hasOwn(options, key) || !args[i + 1] || args[i + 1].startsWith('--')) {
-        throw new ImporterError('Use internships:batch [--per-provider N] [--max-age-days N] [--permissions FILE] [--out FILE] [--report FILE]. No writes to Supabase are supported.');
+        throw new ImporterError('Use internships:batch [--per-provider N] [--max-age-days N] [--max-new N [--current FILE]] [--permissions FILE] [--out FILE] [--report FILE]. No writes to Supabase are supported.');
       }
       options[key] = args[++i];
     }
@@ -100,8 +135,10 @@ export async function main(args = process.argv.slice(2)) {
     const json = async file => JSON.parse(await readFile(resolve(file), 'utf8'));
     const [state, csv, sourceManifest, permissions, resolutions] = await Promise.all([
       json(options.state), readFile(resolve(options.csv), 'utf8'), json(options.manifest), json(options.permissions), json(options.resolutions)]);
+    const maxNew = options.maxNew === '' ? null : Number(options.maxNew);
+    const current = maxNew === null ? new Set() : batchBoardKeys(await json(options.current));
     const result = prepareBatch({ state, csv, sourceManifest, permissions, resolutions,
-      perProvider: Number(options.perProvider), maxAgeDays: Number(options.maxAgeDays) });
+      perProvider: Number(options.perProvider), maxAgeDays: Number(options.maxAgeDays), maxNew, current });
     await writeFile(resolve(options.out), JSON.stringify(result.config, null, 2) + '\n');
     await writeFile(resolve(options.report), JSON.stringify(result.report, null, 2) + '\n', { mode: 0o600 });
     console.log(JSON.stringify(result.report));

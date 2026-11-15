@@ -5,6 +5,9 @@ type YesNoProps = {
   label: string;
   value: boolean | null;
   onChange: (value: boolean) => void;
+  /** When provided, a third "Prefer not to answer" option is shown. */
+  onDecline?: () => void;
+  declined?: boolean;
   hint?: string;
   error?: string;
   optional?: boolean;
@@ -13,12 +16,14 @@ type YesNoProps = {
   className?: string;
 };
 
-/** A two-option segmented control for boolean questions. */
+/** A segmented control for yes/no questions, optionally with "Prefer not to answer". */
 export function YesNo({
   id,
   label,
   value,
   onChange,
+  onDecline,
+  declined = false,
   hint,
   error,
   optional,
@@ -26,45 +31,51 @@ export function YesNo({
   noLabel = "No",
   className,
 }: YesNoProps) {
-  const options: Array<{ value: boolean; label: string }> = [
-    { value: true, label: yesLabel },
-    { value: false, label: noLabel },
+  const options: Array<{ key: string; label: string; selected: boolean; select: () => void }> = [
+    { key: "yes", label: yesLabel, selected: !declined && value === true, select: () => onChange(true) },
+    { key: "no", label: noLabel, selected: !declined && value === false, select: () => onChange(false) },
   ];
+  if (onDecline) {
+    options.push({
+      key: "declined",
+      label: "Prefer not to answer",
+      selected: declined,
+      select: onDecline,
+    });
+  }
 
   return (
     <div id={id} className={cn("scroll-mt-24", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[13px] font-medium text-navy-900">{label}</p>
-        {optional && <span className="text-[12px] text-slate-400">Optional</span>}
+        <p className="text-[13px] font-semibold text-navy-900">{label}</p>
+        {optional && <span className="shrink-0 text-[12px] text-slate-400">Optional</span>}
       </div>
       <div
         role="radiogroup"
         aria-label={label}
         className={cn(
-          "mt-2 grid w-full max-w-xs grid-cols-2 rounded-lg border p-1",
+          "mt-2 inline-grid w-full gap-1 rounded-2xl border p-1",
+          onDecline ? "max-w-md grid-cols-[1fr_1fr_1.6fr]" : "max-w-xs grid-cols-2",
           error ? "border-red-300" : "border-slate-200 bg-white"
         )}
       >
-        {options.map((option) => {
-          const selected = value === option.value;
-          return (
-            <button
-              key={option.label}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(option.value)}
-              className={cn(
-                "h-8 rounded-md text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
-                selected
-                  ? "bg-navy-900 text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-navy-900"
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
+        {options.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            role="radio"
+            aria-checked={option.selected}
+            onClick={option.select}
+            className={cn(
+              "min-h-10 rounded-xl px-2 py-1 text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
+              option.selected
+                ? "bg-navy-900 text-white"
+                : "text-slate-600 hover:bg-slate-100 hover:text-navy-900"
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
       {error ? (
         <p className="mt-1.5 text-[13px] text-red-600">{error}</p>

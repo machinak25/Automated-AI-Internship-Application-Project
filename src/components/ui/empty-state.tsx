@@ -22,11 +22,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center",
+        "flex flex-col items-center rounded-3xl border border-slate-200 bg-white px-5 py-16 text-center shadow-[0_3px_16px_-10px_rgb(36_59_43/0.14)]",
         className
       )}
     >
-      <div className="flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 [&_svg]:size-5">
+      <div className="flex size-16 -rotate-6 items-center justify-center rounded-[22px] bg-[#eee9fa] text-[#6b5891] [&_svg]:size-7">
         {icon}
       </div>
       {badge && (
@@ -34,10 +34,10 @@ export function EmptyState({
           {badge}
         </span>
       )}
-      <h2 className={cn("text-[15px] font-semibold text-navy-900", badge ? "mt-3" : "mt-5")}>
+      <h2 className={cn("text-xl font-extrabold tracking-tight text-navy-900", badge ? "mt-4" : "mt-6")}>
         {title}
       </h2>
-      <p className="mt-1.5 max-w-sm text-sm leading-6 text-slate-500">{description}</p>
+      <p className="mt-3 max-w-md text-sm leading-7 text-slate-500">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
