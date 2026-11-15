@@ -10,7 +10,7 @@ export function inputStyles({
   className?: string;
 } = {}) {
   return cn(
-    "block w-full rounded-lg border bg-white px-3 text-sm text-navy-900 shadow-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400",
+    "block w-full rounded-xl border bg-white px-3.5 text-sm text-navy-900 shadow-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400",
     "focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15",
     "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none",
     error
@@ -35,7 +35,7 @@ export function FieldShell({ id, label, error, hint, optional, className, childr
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-[13px] font-medium text-navy-900">
+        <label htmlFor={id} className="block text-[13px] font-semibold text-navy-900">
           {label}
         </label>
         {optional && <span className="text-[12px] text-slate-400">Optional</span>}
@@ -93,7 +93,7 @@ export function Field({
         aria-describedby={describedBy(id, error, hint)}
         className={inputStyles({
           error: Boolean(error),
-          className: cn("h-10", trailing ? "pr-10" : undefined),
+          className: cn("h-11", trailing ? "pr-10" : undefined),
         })}
         {...props}
       />

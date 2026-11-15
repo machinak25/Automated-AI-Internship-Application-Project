@@ -1,0 +1,44 @@
+name: Import internships
+
+on:
+  workflow_dispatch:
+    inputs:
+      write:
+        description: Write to Supabase (leave unchecked for a dry run)
+        required: true
+        type: boolean
+        default: false
+  # Legacy manual importer. Use automated-internships.yml for the reviewed pipeline.
+  # No active schedule is shipped.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: applyra-internship-pipeline
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.event_name == 'workflow_dispatch' || vars.INTERNSHIP_IMPORTS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: internship-imports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Import enabled reviewed boards
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WRITE_IMPORT: ${{ github.event_name == 'schedule' || inputs.write }}
+        run: |
+          if [ "$WRITE_IMPORT" = "true" ]; then
+            npm run internships:import -- --write
+          else
+            npm run internships:import
+          fi

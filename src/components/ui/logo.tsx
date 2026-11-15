@@ -7,7 +7,7 @@ export function LogoMark({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className={cn("size-6", className)}
+      className={className ?? "size-8"}
     >
       <rect width="24" height="24" rx="6.5" className="fill-navy-900" />
       <path
@@ -39,7 +39,7 @@ export function Logo({
       href={href}
       aria-label="Applyra"
       className={cn(
-        "inline-flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight text-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
+        "inline-flex items-center gap-2.5 rounded-md text-[20px] font-extrabold tracking-[-0.04em] text-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
         className
       )}
     >

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "lastround-initial-reviewed-10",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": true,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Pinned LastRound AI directory LICENSE permits commercial sharing/adaptation under CC BY 4.0 with attribution and study link. Attribution retained in this source config. Review covers directory company/board metadata only; no employer job-content rights granted. https://github.com/fyrosofttech/lastroundai-hiring-data/blob/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE",
+        "reviewedBy": "Codex: directory metadata licence review only",
+        "expiresAt": "2027-02-12T00:00:00Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected eight API-verified boards with matching provider-reported company names from the LastRound AI directory; normalized field names, board URLs and company capitalization. Unresolved identities excluded. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "greenhouse",
+          "boardId": "mongodb",
+          "displayName": "MongoDB"
+        }
+      ]
+    }
+  ],
+  "boards": []
+}

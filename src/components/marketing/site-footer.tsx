@@ -7,7 +7,7 @@ const linkClass =
 export function SiteFooter() {
   return (
     <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-start md:justify-between">
         <div className="max-w-xs">
           <Logo />
           <p className="mt-3 text-[13px] leading-5 text-slate-500">
@@ -18,7 +18,7 @@ export function SiteFooter() {
 
         <div className="flex gap-16">
           <div>
-            <p className="text-[12px] font-medium uppercase tracking-wider text-slate-400">
+            <p className="text-[12px] font-bold uppercase tracking-wider text-slate-500">
               Product
             </p>
             <ul className="mt-3 space-y-2">
@@ -40,7 +40,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <p className="text-[12px] font-medium uppercase tracking-wider text-slate-400">
+            <p className="text-[12px] font-bold uppercase tracking-wider text-slate-500">
               Account
             </p>
             <ul className="mt-3 space-y-2">

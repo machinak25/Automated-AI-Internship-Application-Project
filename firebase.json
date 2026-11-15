@@ -1,6 +1,7 @@
 {
   "hosting": {
     "public": "out",
+    "predeploy": ["node \"$PROJECT_DIR/scripts/check-export.mjs\""],
     "ignore": [
       "firebase.json",
       "**/.*",

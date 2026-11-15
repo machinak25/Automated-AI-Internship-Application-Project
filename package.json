@@ -6,24 +6,41 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "resumes:test": "node --experimental-strip-types --test scripts/tests/*resume*.test.mjs",
+    "resumes:check": "deno check --config supabase/functions/resume-prefill/deno.json supabase/functions/resume-prefill/index.ts",
+    "resumes:test:edge": "deno test --config supabase/functions/resume-prefill/deno.json supabase/functions/resume-prefill/extract_test.ts",
+    "internships:import": "node --env-file-if-exists=.env.importers.local scripts/internships/import.mjs",
+    "internships:test": "node --test scripts/internships/tests/*.test.mjs",
+    "internships:pipeline": "node --env-file-if-exists=.env.importers.local scripts/internships/pipeline.mjs",
+    "internships:wikidata": "node scripts/internships/wikidata.mjs",
+    "internships:directory": "node scripts/internships/directory-pilot.mjs",
+    "internships:directory:verify": "node scripts/internships/directory-verify.mjs",
+    "internships:directory:download": "node scripts/internships/directory-source.mjs",
+    "internships:batch": "node scripts/internships/batch.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
     "lucide-react": "^1.71.0",
     "next": "16.4.6",
+    "playwright-core": "^1.65.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@xmldom/xmldom": "0.9.12",
+    "deno": "2.9.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fflate": "0.8.3",
     "firebase-tools": "^15.35.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "unpdf": "2.1.0"
   }
 }

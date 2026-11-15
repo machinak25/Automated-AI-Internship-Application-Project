@@ -15,7 +15,7 @@ export function SetupNotice({ className }: { className?: string }) {
 
   if (loadError.schema) {
     return (
-      <div role="alert" className={cn("rounded-xl border border-amber-200 bg-amber-50 p-5", className)}>
+      <div role="alert" className={cn("rounded-3xl border border-amber-200 bg-amber-50 p-5", className)}>
         <div className="flex items-start gap-3">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-white text-amber-700">
             <Database className="size-4" aria-hidden="true" />

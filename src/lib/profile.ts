@@ -12,6 +12,7 @@ export type Profile = {
   age: number | null;
 
   // Contact
+  contact_email: string | null;
   phone_type: string | null;
   phone_country_code: string | null;
   phone: string | null;
@@ -96,8 +97,10 @@ const COLUMNS_V2 = [
   "onboarding_step",
 ];
 
-export const PROFILE_COLUMNS = COLUMNS_V2.join(", ");
-const PROFILE_COLUMN_FALLBACKS = [COLUMNS_V2, COLUMNS_V1, COLUMNS_V0].map((c) => c.join(", "));
+const PARSING_ENABLED = process.env.NEXT_PUBLIC_RESUME_PREFILL_ENABLED === "true";
+const CURRENT_COLUMNS = PARSING_ENABLED ? [...COLUMNS_V2, "contact_email"] : COLUMNS_V2;
+export const PROFILE_COLUMNS = CURRENT_COLUMNS.join(", ");
+const PROFILE_COLUMN_FALLBACKS = [CURRENT_COLUMNS, COLUMNS_V1, COLUMNS_V0].map((c) => c.join(", "));
 
 function text(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -145,6 +148,7 @@ export function normalizeProfile(row: Record<string, unknown>): Profile {
     last_name: lastName,
     preferred_name: text(row.preferred_name),
     age: num(row.age),
+    contact_email: text(row.contact_email),
     phone_type: text(row.phone_type),
     phone_country_code: text(row.phone_country_code),
     phone: text(row.phone),

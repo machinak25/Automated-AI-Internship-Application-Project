@@ -1,5 +1,7 @@
 "use client";
 
+import { RESUME_PREFILL_ENABLED } from "@/lib/resume-prefill";
+
 import { LinksFields } from "@/components/app/profile-fields";
 import { useSession } from "@/components/app/session-provider";
 import { Field } from "@/components/ui/field";
@@ -81,6 +83,9 @@ export function PersonalSection({ onDirtyChange, onSaved, onCancel, submitLabel 
         />
 
         <Subheading>Contact</Subheading>
+        {RESUME_PREFILL_ENABLED && <Field id="contact_email" label="Resume contact email" type="email" optional
+          value={draft.contact_email} onChange={e => update({ contact_email: e.target.value })}
+          error={errors.contact_email} hint="Optional application contact. This never changes your login email." className="sm:col-span-2" />}
         <Field
           id="email"
           label="Email"
@@ -88,7 +93,7 @@ export function PersonalSection({ onDirtyChange, onSaved, onCancel, submitLabel 
           value={email}
           disabled
           readOnly
-          hint="Your login email. It's used on applications too."
+          hint={RESUME_PREFILL_ENABLED ? "Your sign-in email. Your resume contact email is separate." : "Your login email. It's used on applications too."}
           className="sm:col-span-2"
         />
         <Select

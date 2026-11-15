@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Engineering Intern - Application (TEST FORM)</title>
+<style>
+  :root { --ink: #1f2430; --muted: #5d6475; --line: #d9dce3; --accent: #4f46e5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f6f8; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 32px auto; padding: 28px 32px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .banner { margin: 0 0 20px; padding: 8px 12px; background: #fff7e6; border: 1px solid #f2d39b; border-radius: 6px; font-size: 13px; }
+  h1 { margin: 0 0 4px; font-size: 22px; } .sub { margin: 0 0 24px; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 16px; } label, legend { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type=text], input[type=email], input[type=tel], select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 0 0 16px; }
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; } .skills label { font-weight: 400; margin: 0; }
+  .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+  button { padding: 10px 18px; background: var(--accent); color: #fff; border: 0; border-radius: 6px; font: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <p class="banner">Isolated Applyra autofill TEST form. Synthetic data only; nothing here is sent anywhere.</p>
+  <h1>Software Engineering Intern</h1>
+  <p class="sub">Example Company &middot; Summer 2027 &middot; Test application</p>
+
+  <form id="application" action="/submit" method="post" enctype="multipart/form-data">
+    <div class="row">
+      <div class="field"><label for="first_name">Legal first name *</label>
+        <input type="text" id="first_name" name="first_name" autocomplete="off" required></div>
+      <div class="field"><label for="last_name">Legal last name *</label>
+        <input type="text" id="last_name" name="last_name" autocomplete="off" required></div>
+    </div>
+    <div class="field"><label for="email">Email address *</label>
+      <input type="email" id="email" name="email" autocomplete="off" required></div>
+    <div class="field"><label for="phone">Mobile phone number *</label>
+      <input type="tel" id="phone" name="phone" autocomplete="off" required></div>
+    <div class="field"><label for="school">School / University *</label>
+      <input type="text" id="school" name="school" autocomplete="off" required></div>
+    <div class="field"><label for="grad_year">Expected graduation year *</label>
+      <select id="grad_year" name="grad_year" required>
+        <option value="">Select a year</option>
+        <option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option>
+      </select></div>
+
+    <fieldset id="skills">
+      <legend>Skills <span class="hint">(select all that apply)</span></legend>
+      <div class="skills">
+        <label><input type="checkbox" name="skills" value="python"> Python</label>
+        <label><input type="checkbox" name="skills" value="javascript"> JavaScript</label>
+        <label><input type="checkbox" name="skills" value="sql"> SQL</label>
+        <label><input type="checkbox" name="skills" value="react"> React</label>
+        <label><input type="checkbox" name="skills" value="data-analysis"> Data analysis</label>
+        <label><input type="checkbox" name="skills" value="ml"> Machine learning</label>
+        <label><input type="checkbox" name="skills" value="excel"> Excel</label>
+        <label><input type="checkbox" name="skills" value="figma"> Figma</label>
+      </div>
+    </fieldset>
+    <div class="field"><label for="other_skills">Other skills <span class="hint">(comma separated)</span></label>
+      <input type="text" id="other_skills" name="other_skills" autocomplete="off"></div>
+
+    <div class="field"><label for="resume">Resume / CV (PDF) *</label>
+      <input type="file" id="resume" name="resume" accept=".pdf,application/pdf" required></div>
+
+    <button type="submit" id="submit">Submit application</button>
+  </form>
+</main>
+</body>
+</html>

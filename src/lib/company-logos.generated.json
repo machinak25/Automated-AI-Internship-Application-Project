@@ -1,0 +1,2383 @@
+{
+  "boards": {
+    "1password": {
+      "file": "ashby-1password-f8d6c14b78.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "abundant": {
+      "file": "ashby-abundant-290e2e178c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "acceldata": {
+      "file": "lever-acceldata-393a3ace49.webp",
+      "accent": "#2060b4",
+      "wash": "#f0f5f1"
+    },
+    "accuweather": {
+      "file": "greenhouse-accuweather-9625f2bf1f.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "addepar1": {
+      "file": "greenhouse-addepar1-4b7ea7c30a.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "addi": {
+      "file": "ashby-addi-b24b17493f.webp",
+      "accent": "#2060b4",
+      "wash": "#f0f5f1"
+    },
+    "advancedspace": {
+      "file": "greenhouse-advancedspace-39f4227f05.webp",
+      "accent": "#2080b4",
+      "wash": "#f0f5f1"
+    },
+    "aegworldwide": {
+      "file": "greenhouse-aegworldwide-73d1900ed4.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "aevexaerospace": {
+      "file": "greenhouse-aevexaerospace-621bfb8dac.webp",
+      "accent": "#6060a0",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "affirm": {
+      "file": "affirm-employer.webp",
+      "accent": "#6552d8",
+      "wash": "#f2efff"
+    },
+    "airbnb": {
+      "file": "airbnb-full.svg",
+      "accent": "#ff385c",
+      "wash": "#fff0ef"
+    },
+    "airwallex": {
+      "file": "ashby-airwallex-5e63562d06.webp",
+      "accent": "#b46040",
+      "wash": "#f0f5f1"
+    },
+    "alan": {
+      "file": "alan-employer.webp",
+      "accent": "#6358e9",
+      "wash": "#f2f0ff"
+    },
+    "alayacare": {
+      "file": "greenhouse-alayacare-323054857e.webp",
+      "accent": "#142080",
+      "wash": "#f0f5f1"
+    },
+    "alixpartners": {
+      "file": "greenhouse-alixpartners-e90d6f14dc.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "allium": {
+      "file": "ashby-allium-7252eb5239.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "alphasights": {
+      "file": "greenhouse-alphasights-d3dca05bd1.webp",
+      "accent": "#b44014",
+      "wash": "#f0f5f1"
+    },
+    "altis": {
+      "file": "ashby-altis-26c0d22212.webp",
+      "accent": "#14a0b4",
+      "wash": "#f0f5f1"
+    },
+    "amarok": {
+      "file": "greenhouse-amarok-21c4ea7c04.webp",
+      "accent": "#b48080",
+      "wash": "#f0f5f1"
+    },
+    "ammobia": {
+      "file": "lever-ammobia-be40e22125.webp",
+      "accent": "#144040",
+      "wash": "#f0f5f1"
+    },
+    "amplify": {
+      "file": "ashby-amplify-9094bc8083.webp",
+      "accent": "#b48020",
+      "wash": "#f0f5f1"
+    },
+    "amtengineering": {
+      "file": "lever-amtengineering-0a9056fdec.webp",
+      "accent": "#14a0a0",
+      "wash": "#f0f5f1"
+    },
+    "analyticpartners": {
+      "file": "lever-analyticpartners-13c184f474.webp",
+      "accent": "#b44020",
+      "wash": "#f0f5f1"
+    },
+    "anavationllc": {
+      "file": "lever-anavationllc-88b7a98947.webp",
+      "accent": "#802020",
+      "wash": "#f0f5f1"
+    },
+    "andercore": {
+      "file": "ashby-andercore-b511032bdc.webp",
+      "accent": "#b46060",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "andurilindustries": {
+      "file": "andurilindustries-employer.svg",
+      "accent": "#262d28",
+      "wash": "#f0f3ef"
+    },
+    "aninebing": {
+      "file": "greenhouse-aninebing-ec7a08f481.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "anybotics": {
+      "file": "lever-anybotics-95cb9399db.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "applied": {
+      "file": "applied-employer.webp",
+      "accent": "#252c29",
+      "wash": "#f0f3ef"
+    },
+    "applovin": {
+      "file": "greenhouse-applovin-11b83117ea.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "aptura": {
+      "file": "ashby-aptura-3957f5e6d5.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "arcboatcompany": {
+      "file": "greenhouse-arcboatcompany-3fed48204c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "arcade-ai": {
+      "file": "ashby-arcade-ai-a5dbad40d8.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "ashoka": {
+      "file": "lever-ashoka-f3fc1120bb.webp",
+      "accent": "#144060",
+      "wash": "#f0f5f1"
+    },
+    "astera": {
+      "file": "ashby-astera-42dc0886b1.webp",
+      "accent": "#142060",
+      "wash": "#f0f5f1"
+    },
+    "astranis": {
+      "file": "astranis-employer.webp",
+      "accent": "#1726a8",
+      "wash": "#eef0ff"
+    },
+    "atolls": {
+      "file": "greenhouse-atolls-4e59ef3531.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "atoms": {
+      "file": "greenhouse-atoms-4c83cc4839.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "atwellinternships": {
+      "file": "greenhouse-atwellinternships-9ede76628b.webp",
+      "accent": "#a02020",
+      "wash": "#f0f5f1"
+    },
+    "auctor": {
+      "file": "ashby-auctor-583a606315.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "australianenergymarketoperator": {
+      "file": "greenhouse-australianenergymarketoperator-8627f6f57b.webp",
+      "accent": "#b4a0b4",
+      "wash": "#f0f5f1"
+    },
+    "autotradercanada": {
+      "file": "greenhouse-autotradercanada-626eb706f0.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "axq": {
+      "file": "greenhouse-axq-f9d392bd09.webp",
+      "accent": "#2060b4",
+      "wash": "#f0f5f1"
+    },
+    "baidu": {
+      "file": "greenhouse-baidu-f0a5404264.webp",
+      "accent": "#2040b4",
+      "wash": "#f0f5f1"
+    },
+    "beamy": {
+      "file": "lever-beamy-d09df6ee9d.webp",
+      "accent": "#b4b4a0",
+      "wash": "#f0f5f1"
+    },
+    "bhvr": {
+      "file": "lever-bhvr-148612b0f9.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "belvederetrading": {
+      "file": "lever-belvederetrading-ac2028526d.webp",
+      "accent": "#144080",
+      "wash": "#f0f5f1"
+    },
+    "alfredbeneschco": {
+      "file": "greenhouse-alfredbeneschco-2c2275a144.webp",
+      "accent": "#40a040",
+      "wash": "#f0f5f1"
+    },
+    "biggergames": {
+      "file": "ashby-biggergames-11bc2c5754.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "biggie": {
+      "file": "lever-biggie-d5fa485f3d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "bitpanda": {
+      "file": "greenhouse-bitpanda-827813f37a.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "bitstack": {
+      "file": "ashby-bitstack-6d566ccb03.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "botauto": {
+      "file": "greenhouse-botauto-cdf38d71d1.webp",
+      "accent": "#b4a014",
+      "wash": "#f0f5f1"
+    },
+    "bounce": {
+      "file": "ashby-bounce-b864f49735.webp",
+      "accent": "#4060b4",
+      "wash": "#f0f5f1"
+    },
+    "braze": {
+      "file": "greenhouse-braze-1923ea1092.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "bree": {
+      "file": "ashby-bree-bdc342e6cf.webp",
+      "accent": "#4080b4",
+      "wash": "#f0f5f1"
+    },
+    "bridgewater89": {
+      "file": "greenhouse-bridgewater89-8f7025e082.webp",
+      "accent": "#806020",
+      "wash": "#f0f5f1"
+    },
+    "brightmachines": {
+      "file": "lever-brightmachines-eb45a9e1d9.webp",
+      "accent": "#b41414",
+      "wash": "#f0f5f1"
+    },
+    "brightonjones": {
+      "file": "lever-brightonjones-7b0e7a4f36.webp",
+      "accent": "#206060",
+      "wash": "#f0f5f1"
+    },
+    "brightstar-ai": {
+      "file": "ashby-brightstar-ai-8dc376ed5c.webp",
+      "accent": "#20a0b4",
+      "wash": "#f0f5f1"
+    },
+    "brooksrunning": {
+      "file": "lever-brooksrunning-9fe0f0ff39.webp",
+      "accent": "#144080",
+      "wash": "#f0f5f1"
+    },
+    "buckmason": {
+      "file": "buckmason-employer.webp",
+      "accent": "#514b40",
+      "wash": "#f6f2eb"
+    },
+    "bursonglobalcareers": {
+      "file": "greenhouse-bursonglobalcareers-b8294ded11.webp",
+      "accent": "#b4b414",
+      "wash": "#f0f5f1"
+    },
+    "c3iot": {
+      "file": "greenhouse-c3iot-6f9151a5e5.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "c3ascend": {
+      "file": "greenhouse-c3ascend-6aa58db063.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "campfire": {
+      "file": "ashby-campfire-ac2a836bde.webp",
+      "accent": "#b48040",
+      "wash": "#f0f5f1"
+    },
+    "capstoneinvestmentadvisors": {
+      "file": "greenhouse-capstoneinvestmentadvisors-9fdafe0b23.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "captiveaire": {
+      "file": "greenhouse-captiveaire-1b80387b2a.webp",
+      "accent": "#b44020",
+      "wash": "#f0f5f1"
+    },
+    "carta": {
+      "file": "greenhouse-carta-644fb35da1.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "castlery": {
+      "file": "greenhouse-castlery-7fbfd6c936.webp",
+      "accent": "#a06040",
+      "wash": "#f0f5f1"
+    },
+    "catawiki": {
+      "file": "greenhouse-catawiki-3f873be86a.webp",
+      "accent": "#1440b4",
+      "wash": "#f0f5f1"
+    },
+    "csit": {
+      "file": "lever-csit-332595610a.webp",
+      "accent": "#b46014",
+      "wash": "#f0f5f1"
+    },
+    "certik": {
+      "file": "certik-employer.webp",
+      "accent": "#3a424e",
+      "wash": "#f0f3f7"
+    },
+    "ceso": {
+      "file": "lever-ceso-38a5db46bd.webp",
+      "accent": "#14b4b4",
+      "wash": "#f0f5f1"
+    },
+    "cfoinsights": {
+      "file": "greenhouse-cfoinsights-8e907cbde1.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "chargepoint": {
+      "file": "greenhouse-chargepoint-3a4f6e9945.webp",
+      "accent": "#b48040",
+      "wash": "#f0f5f1"
+    },
+    "civitech": {
+      "file": "lever-civitech-2a090093e0.webp",
+      "accent": "#1460b4",
+      "wash": "#f0f5f1"
+    },
+    "clearstreet": {
+      "file": "greenhouse-clearstreet-13a9246ea0.webp",
+      "accent": "#2020b4",
+      "wash": "#f0f5f1"
+    },
+    "clickstop": {
+      "file": "greenhouse-clickstop-e782a8da05.webp",
+      "accent": "#b4a0a0",
+      "wash": "#f0f5f1"
+    },
+    "cloudflare": {
+      "file": "cloudflare-site.png",
+      "accent": "#f48120",
+      "wash": "#fff4e8"
+    },
+    "cloudsek": {
+      "file": "greenhouse-cloudsek-3995761185.webp",
+      "accent": "#206080",
+      "wash": "#f0f5f1"
+    },
+    "nyisocoops": {
+      "file": "greenhouse-nyisocoops-3523f93275.webp",
+      "accent": "#60b4b4",
+      "wash": "#f0f5f1"
+    },
+    "coderpad": {
+      "file": "lever-coderpad-a08317a9f0.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "cofraholding": {
+      "file": "greenhouse-cofraholding-ba9505e98a.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "cogentanalytics": {
+      "file": "lever-cogentanalytics-3441a6b94b.webp",
+      "accent": "#a0a040",
+      "wash": "#f0f5f1"
+    },
+    "cogstateinc": {
+      "file": "greenhouse-cogstateinc-3e36ff79a5.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "cohere": {
+      "file": "cohere-employer.webp",
+      "accent": "#39594b",
+      "wash": "#eef4ed"
+    },
+    "colossalbiosciences": {
+      "file": "greenhouse-colossalbiosciences-a50ba24e85.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "cfsenergy": {
+      "file": "cfsenergy-employer.webp",
+      "accent": "#d9653f",
+      "wash": "#fff1e9",
+      "symbolOnly": true
+    },
+    "complex": {
+      "file": "lever-complex-00aa0c0388.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "composio": {
+      "file": "ashby-composio-09cc90c8f1.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "comstruct": {
+      "file": "ashby-comstruct-a8ce9683e2.webp",
+      "accent": "#206080",
+      "wash": "#f0f5f1"
+    },
+    "contoro": {
+      "file": "ashby-contoro-8155e9d879.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "conveo": {
+      "file": "ashby-conveo-e8dd946c17.webp",
+      "accent": "#b48040",
+      "wash": "#f0f5f1"
+    },
+    "coveoen": {
+      "file": "greenhouse-coveoen-e1c1e2ac9f.webp",
+      "accent": "#20b4b4",
+      "wash": "#f0f5f1"
+    },
+    "creatify": {
+      "file": "ashby-creatify-3f83316857.webp",
+      "accent": "#6060b4",
+      "wash": "#f0f5f1"
+    },
+    "creatordeck": {
+      "file": "lever-creatordeck-44b85160e5.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "crossroadshealth": {
+      "file": "greenhouse-crossroadshealth-9413ddb5e4.webp",
+      "accent": "#4080b4",
+      "wash": "#f0f5f1"
+    },
+    "ctgt": {
+      "file": "ashby-ctgt-d530e37f3b.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "cura": {
+      "file": "cura-employer.webp",
+      "accent": "#bd6948",
+      "wash": "#fff2e9"
+    },
+    "cuspai": {
+      "file": "ashby-cuspai-88c19fd6ce.webp",
+      "accent": "#80b480",
+      "wash": "#f0f5f1"
+    },
+    "darkwolfsolutions": {
+      "file": "greenhouse-darkwolfsolutions-2a47e01d87.webp",
+      "accent": "#80b440",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "databricks": {
+      "file": "databricks-site.png",
+      "accent": "#ff3621",
+      "wash": "#fff1ec"
+    },
+    "datadog": {
+      "file": "datadog-employer.webp",
+      "accent": "#7240b6",
+      "wash": "#f3edfd"
+    },
+    "davidzwirnergallery": {
+      "file": "greenhouse-davidzwirnergallery-92fbd75996.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "decagon": {
+      "file": "ashby-decagon-b956c7da13.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "dedale-intelligence": {
+      "file": "ashby-dedale-intelligence-0dba64eca2.webp",
+      "accent": "#1440b4",
+      "wash": "#f0f5f1"
+    },
+    "deeplocal": {
+      "file": "greenhouse-deeplocal-c7f371def4.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "deliverect": {
+      "file": "lever-deliverect-1cf152c1c8.webp",
+      "accent": "#14b480",
+      "wash": "#f0f5f1"
+    },
+    "dept": {
+      "file": "greenhouse-dept-1db72fc813.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "dexmate": {
+      "file": "ashby-dexmate-1550565fa7.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "digitalbridge": {
+      "file": "greenhouse-digitalbridge-e7ee234112.webp",
+      "accent": "#144040",
+      "wash": "#f0f5f1"
+    },
+    "divergent": {
+      "file": "greenhouse-divergent-9811df7eee.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "dti": {
+      "file": "greenhouse-dti-9811df7eee.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "dlrgroup": {
+      "file": "greenhouse-dlrgroup-0b6a3cb2f1.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "doordashcanada": {
+      "file": "greenhouse-doordashcanada-f83dbbda94.webp",
+      "accent": "#b44014",
+      "wash": "#f0f5f1"
+    },
+    "dreamgolf": {
+      "file": "lever-dreamgolf-1ca43b11de.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "dnb": {
+      "file": "dnb-employer.webp",
+      "accent": "#006483",
+      "wash": "#ecf5f8"
+    },
+    "duolingo": {
+      "file": "duolingo-employer.png",
+      "accent": "#55a700",
+      "wash": "#f0f8e5"
+    },
+    "dynamiccatholic": {
+      "file": "lever-dynamiccatholic-470a77f69d.webp",
+      "accent": "#204080",
+      "wash": "#f0f5f1"
+    },
+    "espace": {
+      "file": "lever-espace-7d46e9c498.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "eastwoodcleef": {
+      "file": "ashby-eastwoodcleef-8c173c9b34.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "eightsleep": {
+      "file": "ashby-eightsleep-c838f31339.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "ellipsislabs": {
+      "file": "ashby-ellipsislabs-212724de79.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "emma-sleep": {
+      "file": "lever-emma-sleep-06ddcfda4d.webp",
+      "accent": "#b48014",
+      "wash": "#f0f5f1"
+    },
+    "endpointclinical": {
+      "file": "lever-endpointclinical-2ca64bae19.webp",
+      "accent": "#202060",
+      "wash": "#f0f5f1"
+    },
+    "ethree": {
+      "file": "lever-ethree-30ea5a569f.webp",
+      "accent": "#80a0b4",
+      "wash": "#f0f5f1"
+    },
+    "enhesa": {
+      "file": "greenhouse-enhesa-f084ea37cd.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "enterpret": {
+      "file": "greenhouse-enterpret-1e08b7e1f5.webp",
+      "accent": "#204040",
+      "wash": "#f0f5f1"
+    },
+    "eqbank": {
+      "file": "lever-eqbank-e785b846f3.webp",
+      "accent": "#a08020",
+      "wash": "#f0f5f1"
+    },
+    "eqtcorporation": {
+      "file": "greenhouse-eqtcorporation-b7fb9446ca.webp",
+      "accent": "#b41460",
+      "wash": "#f0f5f1"
+    },
+    "equativ": {
+      "file": "lever-equativ-6741765d2e.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "escape": {
+      "file": "ashby-escape-2cea749cd3.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "etched": {
+      "file": "ashby-etched-0f48525798.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "eventsandinterns": {
+      "file": "greenhouse-eventsandinterns-b014b94f11.webp",
+      "accent": "#20b4b4",
+      "wash": "#f0f5f1"
+    },
+    "exa": {
+      "file": "ashby-exa-437e301f49.webp",
+      "accent": "#2040b4",
+      "wash": "#f0f5f1"
+    },
+    "exowatt": {
+      "file": "lever-exowatt-b9feba73b1.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "extremenetworks": {
+      "file": "extremenetworks-employer.webp",
+      "accent": "#5a3498",
+      "wash": "#f4effb"
+    },
+    "eye-security": {
+      "file": "ashby-eye-security-113722accd.webp",
+      "accent": "#b4a020",
+      "wash": "#f0f5f1"
+    },
+    "faire": {
+      "file": "greenhouse-faire-8fee2bcd19.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "fgsglobal": {
+      "file": "greenhouse-fgsglobal-25d22fc475.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "figma": {
+      "file": "figma-full.svg",
+      "accent": "#a259ff",
+      "wash": "#f6efff"
+    },
+    "figureai": {
+      "file": "greenhouse-figureai-efc5cc8a9a.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "financialtechnologypartners": {
+      "file": "greenhouse-financialtechnologypartners-0f63c2b12c.webp",
+      "accent": "#202060",
+      "wash": "#f0f5f1"
+    },
+    "financialtimes33": {
+      "file": "greenhouse-financialtimes33-d39ddf34c5.webp",
+      "accent": "#b4b4b4",
+      "wash": "#f0f5f1"
+    },
+    "finary": {
+      "file": "ashby-finary-bc2e9617dc.webp",
+      "accent": "#b4b480",
+      "wash": "#f0f5f1"
+    },
+    "finn": {
+      "file": "lever-finn-e2899f20c9.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "fizz": {
+      "file": "ashby-fizz-0283678a81.webp",
+      "accent": "#a014b4",
+      "wash": "#f0f5f1"
+    },
+    "bestpass": {
+      "file": "greenhouse-bestpass-f88305d551.webp",
+      "accent": "#b44040",
+      "wash": "#f0f5f1"
+    },
+    "forbrightbank": {
+      "file": "lever-forbrightbank-c83979cd60.webp",
+      "accent": "#206060",
+      "wash": "#f0f5f1"
+    },
+    "fourhands": {
+      "file": "greenhouse-fourhands-cbf8a9e17e.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "fourkites": {
+      "file": "greenhouse-fourkites-73d8417109.webp",
+      "accent": "#b4b420",
+      "wash": "#f0f5f1"
+    },
+    "freeformfuturecorp": {
+      "file": "greenhouse-freeformfuturecorp-a2d666a3d6.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "galaxydigitalservices": {
+      "file": "greenhouse-galaxydigitalservices-bc0a9d4bfe.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "gecko-robotics": {
+      "file": "ashby-gecko-robotics-fb8db6b7ab.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "gelberhandshake": {
+      "file": "greenhouse-gelberhandshake-b1680aee6b.webp",
+      "accent": "#144060",
+      "wash": "#f0f5f1"
+    },
+    "gemini": {
+      "file": "greenhouse-gemini-4f577c6deb.webp",
+      "accent": "#b44014",
+      "wash": "#f0f5f1"
+    },
+    "gensyn": {
+      "file": "greenhouse-gensyn-b247a1103d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "geotab": {
+      "file": "greenhouse-geotab-c59e4a8033.webp",
+      "accent": "#6080a0",
+      "wash": "#f0f5f1"
+    },
+    "gess": {
+      "file": "lever-gess-4767153c70.webp",
+      "accent": "#148040",
+      "wash": "#f0f5f1"
+    },
+    "ginkgobioworks": {
+      "file": "greenhouse-ginkgobioworks-3a628e1f30.webp",
+      "accent": "#146040",
+      "wash": "#f0f5f1"
+    },
+    "gofundme": {
+      "file": "greenhouse-gofundme-6793e38f0d.webp",
+      "accent": "#80b480",
+      "wash": "#f0f5f1"
+    },
+    "goldenhippo": {
+      "file": "greenhouse-goldenhippo-3c27f29d8e.webp",
+      "accent": "#b4b420",
+      "wash": "#f0f5f1"
+    },
+    "goldenpetbrands": {
+      "file": "greenhouse-goldenpetbrands-95074c28f1.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "gomaterials": {
+      "file": "lever-gomaterials-d8bbac810c.webp",
+      "accent": "#14b480",
+      "wash": "#f0f5f1"
+    },
+    "goodr": {
+      "file": "greenhouse-goodr-3337afd88c.webp",
+      "accent": "#60b4a0",
+      "wash": "#f0f5f1"
+    },
+    "gotphoto": {
+      "file": "ashby-gotphoto-3bdf307c17.webp",
+      "accent": "#202060",
+      "wash": "#f0f5f1"
+    },
+    "graphcore": {
+      "file": "greenhouse-graphcore-d6b27d4ac8.webp",
+      "accent": "#b46080",
+      "wash": "#f0f5f1"
+    },
+    "gravitonresearchcapital": {
+      "file": "greenhouse-gravitonresearchcapital-5c1fa192b2.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "graymatter-robotics": {
+      "file": "ashby-graymatter-robotics-c3c39ea9f7.webp",
+      "accent": "#b4b440",
+      "wash": "#f0f5f1"
+    },
+    "griffisresidential": {
+      "file": "greenhouse-griffisresidential-4f0b626bc9.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "grvty": {
+      "file": "greenhouse-grvty-c5c1d504ee.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hcompany": {
+      "file": "ashby-hcompany-2eabcd090e.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hackerrank": {
+      "file": "greenhouse-hackerrank-951f9bd7d3.webp",
+      "accent": "#14b480",
+      "wash": "#f0f5f1"
+    },
+    "hadrian-automation": {
+      "file": "ashby-hadrian-automation-6b6de6c6cc.webp",
+      "accent": "#204080",
+      "wash": "#f0f5f1"
+    },
+    "harrisonst": {
+      "file": "lever-harrisonst-efecb5cbe3.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "hasbro": {
+      "file": "greenhouse-hasbro-94d0664855.webp",
+      "accent": "#1480b4",
+      "wash": "#f0f5f1"
+    },
+    "hellofresh": {
+      "file": "greenhouse-hellofresh-ea277dd8ee.webp",
+      "accent": "#a0b420",
+      "wash": "#f0f5f1"
+    },
+    "hevodata": {
+      "file": "lever-hevodata-74b6fa8636.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hexa": {
+      "file": "ashby-hexa-0779a95414.webp",
+      "accent": "#20a0a0",
+      "wash": "#f0f5f1"
+    },
+    "heygen": {
+      "file": "greenhouse-heygen-362d7e237f.webp",
+      "accent": "#b4a0b4",
+      "wash": "#f0f5f1"
+    },
+    "hyannisportresearch": {
+      "file": "greenhouse-hyannisportresearch-fb1bbdbdda.webp",
+      "accent": "#202080",
+      "wash": "#f0f5f1"
+    },
+    "hugheshubbardreedllp": {
+      "file": "greenhouse-hugheshubbardreedllp-83838a11ef.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "humble-robotics": {
+      "file": "lever-humble-robotics-7aed2c0783.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hush": {
+      "file": "lever-hush-18274178d4.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hypebeast": {
+      "file": "lever-hypebeast-4f12a2ea54.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "hypersonica-prod": {
+      "file": "lever-hypersonica-prod-ecff875a71.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "iceye": {
+      "file": "ashby-iceye-c8b58e9646.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "illumio": {
+      "file": "ashby-illumio-7ecbd6ec11.webp",
+      "accent": "#b4b4a0",
+      "wash": "#f0f5f1"
+    },
+    "imc": {
+      "file": "greenhouse-imc-8e94c3e52d.webp",
+      "accent": "#1480b4",
+      "wash": "#f0f5f1"
+    },
+    "impiricus": {
+      "file": "greenhouse-impiricus-d9a071a616.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "impossiblecloud": {
+      "file": "lever-impossiblecloud-2942b13c04.webp",
+      "accent": "#80b4a0",
+      "wash": "#f0f5f1"
+    },
+    "industrialelectricmanufacturing": {
+      "file": "greenhouse-industrialelectricmanufacturing-645b97e3ad.webp",
+      "accent": "#20a0b4",
+      "wash": "#f0f5f1"
+    },
+    "injective": {
+      "file": "ashby-injective-c32c25e736.webp",
+      "accent": "#4040b4",
+      "wash": "#f0f5f1"
+    },
+    "insiderone": {
+      "file": "lever-insiderone-c44c23a9ea.webp",
+      "accent": "#602020",
+      "wash": "#f0f5f1"
+    },
+    "insify": {
+      "file": "lever-insify-8445021f98.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "instead": {
+      "file": "greenhouse-instead-e81cccea3c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "intersystems": {
+      "file": "greenhouse-intersystems-b35fd39ad3.webp",
+      "accent": "#8080b4",
+      "wash": "#f0f5f1"
+    },
+    "interworks": {
+      "file": "greenhouse-interworks-15fb7f4a93.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "inversionspace": {
+      "file": "greenhouse-inversionspace-54b68d1ba9.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "ircagroup": {
+      "file": "lever-ircagroup-54da9c1aca.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "jensenhughes": {
+      "file": "greenhouse-jensenhughes-181130362c.webp",
+      "accent": "#144060",
+      "wash": "#f0f5f1"
+    },
+    "jrmconstructionmanagementllc": {
+      "file": "greenhouse-jrmconstructionmanagementllc-713936bcea.webp",
+      "accent": "#802020",
+      "wash": "#f0f5f1"
+    },
+    "julius": {
+      "file": "ashby-julius-4d03b17741.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "jumpcrypto": {
+      "file": "greenhouse-jumpcrypto-b40de9ca41.webp",
+      "accent": "#142040",
+      "wash": "#f0f5f1"
+    },
+    "kairospower": {
+      "file": "kairospower-employer.webp",
+      "accent": "#127ba1",
+      "wash": "#edf6fa"
+    },
+    "kaizengaming": {
+      "file": "greenhouse-kaizengaming-f1bf03212d.webp",
+      "accent": "#b46014",
+      "wash": "#f0f5f1"
+    },
+    "kasa": {
+      "file": "greenhouse-kasa-b36f0a7aa6.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "keenfootwear": {
+      "file": "greenhouse-keenfootwear-a8b938db6f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "kellerpostman": {
+      "file": "greenhouse-kellerpostman-23318c16f1.webp",
+      "accent": "#142060",
+      "wash": "#f0f5f1"
+    },
+    "kinexon": {
+      "file": "greenhouse-kinexon-7be26201b8.webp",
+      "accent": "#20a0b4",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "kodiak": {
+      "file": "greenhouse-kodiak-e1d62285a1.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "kyowakirinusa90": {
+      "file": "greenhouse-kyowakirinusa90-26718503fb.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "landor": {
+      "file": "landor-employer.svg",
+      "accent": "#151261",
+      "wash": "#efeff9"
+    },
+    "laporteusa": {
+      "file": "greenhouse-laporteusa-73062b6042.webp",
+      "accent": "#b4b414",
+      "wash": "#f0f5f1"
+    },
+    "larian": {
+      "file": "lever-larian-78fe8c972a.webp",
+      "accent": "#b42014",
+      "wash": "#f0f5f1"
+    },
+    "layup": {
+      "file": "lever-layup-a8f90ca335.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "leavitt": {
+      "file": "ashby-leavitt-26aaa457a4.webp",
+      "accent": "#144080",
+      "wash": "#f0f5f1"
+    },
+    "legendcareerseu": {
+      "file": "greenhouse-legendcareerseu-d27eeb4b48.webp",
+      "accent": "#404060",
+      "wash": "#f0f5f1"
+    },
+    "leland": {
+      "file": "ashby-leland-f40ac40858.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "lilasciences": {
+      "file": "greenhouse-lilasciences-a2665d36b3.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "llrpartnersjobs": {
+      "file": "greenhouse-llrpartnersjobs-84fc81f9eb.webp",
+      "accent": "#4080a0",
+      "wash": "#f0f5f1"
+    },
+    "loenbro": {
+      "file": "greenhouse-loenbro-c40c087dee.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "loftorbital": {
+      "file": "lever-loftorbital-0ee94de5cd.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "lucidmotors": {
+      "file": "greenhouse-lucidmotors-37e916e46d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "lumosassociates": {
+      "file": "greenhouse-lumosassociates-abae0f65a7.webp",
+      "accent": "#b48020",
+      "wash": "#f0f5f1"
+    },
+    "mach9": {
+      "file": "ashby-mach9-429c9d1f72.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "mactores": {
+      "file": "lever-mactores-e6b1646bbe.webp",
+      "accent": "#b4b4a0",
+      "wash": "#f0f5f1"
+    },
+    "maddoxindustrialtransformer": {
+      "file": "greenhouse-maddoxindustrialtransformer-713d775d7b.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "malt": {
+      "file": "lever-malt-536c7b43c9.webp",
+      "accent": "#b46060",
+      "wash": "#f0f5f1"
+    },
+    "margo-group": {
+      "file": "lever-margo-group-95e7292111.webp",
+      "accent": "#141460",
+      "wash": "#f0f5f1"
+    },
+    "maticrobots": {
+      "file": "ashby-maticrobots-fb7c1d5800.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "mcadams": {
+      "file": "greenhouse-mcadams-f66bcb54d8.webp",
+      "accent": "#602020",
+      "wash": "#f0f5f1"
+    },
+    "mcft": {
+      "file": "greenhouse-mcft-3776dfc4e2.webp",
+      "accent": "#1440b4",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "msfcareers": {
+      "file": "greenhouse-msfcareers-bda2b4d045.webp",
+      "accent": "#b42040",
+      "wash": "#f0f5f1"
+    },
+    "mercor": {
+      "file": "ashby-mercor-65ce7d0911.webp",
+      "accent": "#6060b4",
+      "wash": "#f0f5f1"
+    },
+    "meshopticaltechnologies": {
+      "file": "greenhouse-meshopticaltechnologies-11013c6089.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "metalenz": {
+      "file": "metalenz-employer.webp",
+      "accent": "#b44d92",
+      "wash": "#faf0f7"
+    },
+    "meter": {
+      "file": "ashby-meter-3e93325b99.webp",
+      "accent": "#6060b4",
+      "wash": "#f0f5f1"
+    },
+    "metoxinternationalinc": {
+      "file": "greenhouse-metoxinternationalinc-0ac52bbadb.webp",
+      "accent": "#144060",
+      "wash": "#f0f5f1"
+    },
+    "metropolis": {
+      "file": "greenhouse-metropolis-21b467aa2e.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "moloco": {
+      "file": "greenhouse-moloco-4217112e93.webp",
+      "accent": "#b4b4a0",
+      "wash": "#f0f5f1"
+    },
+    "momentumcompany3": {
+      "file": "greenhouse-momentumcompany3-90d9f30fc4.webp",
+      "accent": "#b46040",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "mongodb": {
+      "file": "mongodb-employer.svg",
+      "accent": "#086849",
+      "wash": "#eaf7ed"
+    },
+    "morganmorganjobsapplynow": {
+      "file": "greenhouse-morganmorganjobsapplynow-39dc434694.webp",
+      "accent": "#a0a014",
+      "wash": "#f0f5f1"
+    },
+    "morganmorgansummer": {
+      "file": "greenhouse-morganmorgansummer-39dc434694.webp",
+      "accent": "#a0a014",
+      "wash": "#f0f5f1"
+    },
+    "motional": {
+      "file": "greenhouse-motional-b3f7a0f289.webp",
+      "accent": "#6040b4",
+      "wash": "#f0f5f1"
+    },
+    "mpn": {
+      "file": "greenhouse-mpn-f252cc3007.webp",
+      "accent": "#144060",
+      "wash": "#f0f5f1"
+    },
+    "mujininc": {
+      "file": "lever-mujininc-59450d7482.webp",
+      "accent": "#b48020",
+      "wash": "#f0f5f1"
+    },
+    "munich-electrification": {
+      "file": "ashby-munich-electrification-aff8455bb7.webp",
+      "accent": "#6060b4",
+      "wash": "#f0f5f1"
+    },
+    "muonspace": {
+      "file": "greenhouse-muonspace-14eae02f7f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "musixmatch": {
+      "file": "lever-musixmatch-787cf1ec30.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "n1": {
+      "file": "ashby-n1-72218d7f64.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "nainnorcal": {
+      "file": "lever-nainnorcal-aed5120d29.webp",
+      "accent": "#208080",
+      "wash": "#f0f5f1"
+    },
+    "nashvillezoo": {
+      "file": "greenhouse-nashvillezoo-a8b708f561.webp",
+      "accent": "#b4b420",
+      "wash": "#f0f5f1"
+    },
+    "navvis": {
+      "file": "greenhouse-navvis-2ad73041d9.webp",
+      "accent": "#2080b4",
+      "wash": "#f0f5f1"
+    },
+    "neowiz": {
+      "file": "lever-neowiz-928df19fc7.webp",
+      "accent": "#b4a0a0",
+      "wash": "#f0f5f1"
+    },
+    "neteasegames": {
+      "file": "greenhouse-neteasegames-2f1e808755.webp",
+      "accent": "#b42020",
+      "wash": "#f0f5f1"
+    },
+    "netic": {
+      "file": "ashby-netic-0cc87721c9.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "nex": {
+      "file": "greenhouse-nex-9a8657e26b.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "nextgenfed": {
+      "file": "lever-nextgenfed-f4d24165c3.webp",
+      "accent": "#2060a0",
+      "wash": "#f0f5f1"
+    },
+    "nibiru": {
+      "file": "lever-nibiru-cc296c7783.webp",
+      "accent": "#20b4b4",
+      "wash": "#f0f5f1"
+    },
+    "nintendo": {
+      "file": "greenhouse-nintendo-d414c5e19e.webp",
+      "accent": "#b41420",
+      "wash": "#f0f5f1"
+    },
+    "nmi": {
+      "file": "greenhouse-nmi-f14abe9ca2.webp",
+      "accent": "#80b4a0",
+      "wash": "#f0f5f1"
+    },
+    "notion": {
+      "file": "notion-site.png",
+      "accent": "#171717",
+      "wash": "#f2f2f0"
+    },
+    "novafounders": {
+      "file": "novafounders-employer.webp",
+      "accent": "#23465e",
+      "wash": "#edf4f8"
+    },
+    "noxgroup": {
+      "file": "greenhouse-noxgroup-9db28d90ca.webp",
+      "accent": "#b4b420",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "nubank": {
+      "file": "ashby-nubank-ba0ea25f87.webp",
+      "accent": "#8014b4",
+      "wash": "#f0f5f1"
+    },
+    "oakhilladvisors": {
+      "file": "greenhouse-oakhilladvisors-9657c4f620.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "oddin": {
+      "file": "lever-oddin-3e446a0070.webp",
+      "accent": "#b4b440",
+      "wash": "#f0f5f1"
+    },
+    "oklo": {
+      "file": "greenhouse-oklo-2bc33a2556.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "oliver": {
+      "file": "greenhouse-oliver-3644dc7a9b.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "omnidesigntech": {
+      "file": "lever-omnidesigntech-76facbd535.webp",
+      "accent": "#40b4b4",
+      "wash": "#f0f5f1"
+    },
+    "optiverprivate": {
+      "file": "greenhouse-optiverprivate-9df204012a.webp",
+      "accent": "#b44014",
+      "wash": "#f0f5f1"
+    },
+    "opusclip": {
+      "file": "ashby-opusclip-b26e0f827c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "orennia": {
+      "file": "greenhouse-orennia-276271ab96.webp",
+      "accent": "#14b4b4",
+      "wash": "#f0f5f1"
+    },
+    "ourgroup": {
+      "file": "greenhouse-ourgroup-f534a0d9d6.webp",
+      "accent": "#b46040",
+      "wash": "#f0f5f1"
+    },
+    "overview": {
+      "file": "ashby-overview-d87f598a99.webp",
+      "accent": "#8060b4",
+      "wash": "#f0f5f1"
+    },
+    "palantir": {
+      "file": "palantir-employer.webp",
+      "accent": "#25292c",
+      "wash": "#f0f2f3"
+    },
+    "parallelwireless": {
+      "file": "lever-parallelwireless-053770b837.webp",
+      "accent": "#b4a080",
+      "wash": "#f0f5f1"
+    },
+    "paytm": {
+      "file": "lever-paytm-ed3f8476eb.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "peakenergy": {
+      "file": "greenhouse-peakenergy-800859e8dc.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "pennylane": {
+      "file": "ashby-pennylane-2e832cb8db.webp",
+      "accent": "#146060",
+      "wash": "#f0f5f1"
+    },
+    "perscholashires": {
+      "file": "greenhouse-perscholashires-ce64319a9c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "perplexity": {
+      "file": "perplexity-employer.svg",
+      "accent": "#237b86",
+      "wash": "#eaf6f5"
+    },
+    "phoenixcontact": {
+      "file": "greenhouse-phoenixcontact-551bb19289.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "pinterest": {
+      "file": "pinterest-employer.png",
+      "accent": "#d90829",
+      "wash": "#fff0f1"
+    },
+    "pluralis-research": {
+      "file": "ashby-pluralis-research-9c5f0cc3d4.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "pmg": {
+      "file": "greenhouse-pmg-7e46617f00.webp",
+      "accent": "#60b4b4",
+      "wash": "#f0f5f1"
+    },
+    "polene-paris": {
+      "file": "ashby-polene-paris-6291c56d71.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "powerex": {
+      "file": "lever-powerex-899cd963b2.webp",
+      "accent": "#406080",
+      "wash": "#f0f5f1"
+    },
+    "precisionaq": {
+      "file": "greenhouse-precisionaq-25d7e7588d.webp",
+      "accent": "#b414a0",
+      "wash": "#f0f5f1"
+    },
+    "profoundresearch": {
+      "file": "profoundresearch-employer.webp",
+      "accent": "#306073",
+      "wash": "#edf5f6"
+    },
+    "questanalytics": {
+      "file": "lever-questanalytics-69ef3dee14.webp",
+      "accent": "#40b480",
+      "wash": "#f0f5f1"
+    },
+    "rackner": {
+      "file": "greenhouse-rackner-6445bfe932.webp",
+      "accent": "#1420a0",
+      "wash": "#f0f5f1"
+    },
+    "raine": {
+      "file": "lever-raine-251c5973a6.webp",
+      "accent": "#142060",
+      "wash": "#f0f5f1"
+    },
+    "raisin": {
+      "file": "greenhouse-raisin-f2c9a9b311.webp",
+      "accent": "#40a0b4",
+      "wash": "#f0f5f1"
+    },
+    "ramp": {
+      "file": "ramp-employer.webp",
+      "accent": "#667e34",
+      "wash": "#f3f6e7"
+    },
+    "rti": {
+      "file": "greenhouse-rti-4e072c223d.webp",
+      "accent": "#1440a0",
+      "wash": "#f0f5f1"
+    },
+    "redcellpartners": {
+      "file": "greenhouse-redcellpartners-b9815c1f9e.webp",
+      "accent": "#b44020",
+      "wash": "#f0f5f1"
+    },
+    "redventures": {
+      "file": "greenhouse-redventures-e3db886993.webp",
+      "accent": "#a02020",
+      "wash": "#f0f5f1"
+    },
+    "reflect-orbital": {
+      "file": "ashby-reflect-orbital-3e114f7674.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "regenxbio": {
+      "file": "lever-regenxbio-f7ec58e969.webp",
+      "accent": "#1460b4",
+      "wash": "#f0f5f1"
+    },
+    "remedyedgespain": {
+      "file": "greenhouse-remedyedgespain-13c5efe0a2.webp",
+      "accent": "#b4b4b4",
+      "wash": "#f0f5f1"
+    },
+    "reolink": {
+      "file": "greenhouse-reolink-81f7b10998.webp",
+      "accent": "#1460b4",
+      "wash": "#f0f5f1"
+    },
+    "reonic": {
+      "file": "ashby-reonic-c03abb5a3f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "reviserobotics": {
+      "file": "ashby-reviserobotics-2bd212d5a9.webp",
+      "accent": "#408040",
+      "wash": "#f0f5f1"
+    },
+    "revloncorporate": {
+      "file": "greenhouse-revloncorporate-684db40fdd.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "rilla": {
+      "file": "ashby-rilla-e6930db419.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "robinhood": {
+      "file": "robinhood-employer.svg",
+      "accent": "#08774f",
+      "wash": "#eaf6ec",
+      "surface": "#073c2c"
+    },
+    "roblox": {
+      "file": "roblox-employer.svg",
+      "accent": "#33373b",
+      "wash": "#f0f2f3",
+      "surface": "#202328"
+    },
+    "rocketship": {
+      "file": "lever-rocketship-18d5cdf82f.webp",
+      "accent": "#6040a0",
+      "wash": "#f0f5f1"
+    },
+    "rubrik": {
+      "file": "greenhouse-rubrik-fe224dba0b.webp",
+      "accent": "#141460",
+      "wash": "#f0f5f1"
+    },
+    "sailpeak": {
+      "file": "ashby-sailpeak-9591b4942f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "samsara": {
+      "file": "samsara-employer.png",
+      "accent": "#254f44",
+      "wash": "#eef5ef"
+    },
+    "samsungresearchamericainternship": {
+      "file": "samsungresearchamericainternship-employer.webp",
+      "accent": "#17202b",
+      "wash": "#eff2f6"
+    },
+    "samsungsemiconductor": {
+      "file": "greenhouse-samsungsemiconductor-dc7a7febd4.webp",
+      "accent": "#2020a0",
+      "wash": "#f0f5f1"
+    },
+    "saronic": {
+      "file": "ashby-saronic-0b94d5c623.webp",
+      "accent": "#a0b420",
+      "wash": "#f0f5f1"
+    },
+    "scaleai": {
+      "file": "greenhouse-scaleai-764cf5f8a9.webp",
+      "accent": "#14a014",
+      "wash": "#f0f5f1"
+    },
+    "schmidt-entities": {
+      "file": "lever-schmidt-entities-34a00128ac.webp",
+      "accent": "#20a0b4",
+      "wash": "#f0f5f1"
+    },
+    "scopely": {
+      "file": "greenhouse-scopely-b5caa2be9c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "scoutmotors": {
+      "file": "greenhouse-scoutmotors-ecd59021f5.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "seatgeek": {
+      "file": "greenhouse-seatgeek-dd9b1c3f6f.webp",
+      "accent": "#b46040",
+      "wash": "#f0f5f1"
+    },
+    "seattlesoundersfc": {
+      "file": "greenhouse-seattlesoundersfc-ce8f4736d3.webp",
+      "accent": "#20b440",
+      "wash": "#f0f5f1"
+    },
+    "selectmanagementgroup": {
+      "file": "greenhouse-selectmanagementgroup-95a1b0537d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "sensmore": {
+      "file": "ashby-sensmore-a96d3ed4f0.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "sentry": {
+      "file": "sentry-employer.svg",
+      "accent": "#6d4d87",
+      "wash": "#f5eff9"
+    },
+    "servicewire": {
+      "file": "lever-servicewire-6346da07d8.webp",
+      "accent": "#806040",
+      "wash": "#f0f5f1"
+    },
+    "sezzle": {
+      "file": "greenhouse-sezzle-860d08761c.webp",
+      "accent": "#6020a0",
+      "wash": "#f0f5f1"
+    },
+    "sfmoma": {
+      "file": "lever-sfmoma-30889f1282.webp",
+      "accent": "#b46060",
+      "wash": "#f0f5f1"
+    },
+    "sharkninjaoperatingllc": {
+      "file": "greenhouse-sharkninjaoperatingllc-538f51b89c.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "shieldai": {
+      "file": "shieldai-employer.webp",
+      "accent": "#323536",
+      "wash": "#f0f3f0"
+    },
+    "sierraclub": {
+      "file": "lever-sierraclub-52047a9082.webp",
+      "accent": "#608040",
+      "wash": "#f0f5f1"
+    },
+    "snappr": {
+      "file": "lever-snappr-aec28e5a65.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "snowflake": {
+      "file": "snowflake-employer.svg",
+      "accent": "#238eae",
+      "wash": "#eaf7fc"
+    },
+    "solarwinds": {
+      "file": "greenhouse-solarwinds-ef306ffe24.webp",
+      "accent": "#b46020",
+      "wash": "#f0f5f1"
+    },
+    "southernpovertylawcenter": {
+      "file": "greenhouse-southernpovertylawcenter-324c62a7bd.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "spacial": {
+      "file": "ashby-spacial-94823e34b1.webp",
+      "accent": "#2014a0",
+      "wash": "#f0f5f1"
+    },
+    "springboard": {
+      "file": "greenhouse-springboard-b2848a5fa7.webp",
+      "accent": "#20a014",
+      "wash": "#f0f5f1"
+    },
+    "sprinto": {
+      "file": "lever-sprinto-88904778e4.webp",
+      "accent": "#601440",
+      "wash": "#f0f5f1"
+    },
+    "squarepointcapital": {
+      "file": "greenhouse-squarepointcapital-9ef47f2b9c.webp",
+      "accent": "#a0b4b4",
+      "wash": "#f0f5f1"
+    },
+    "stable-money1": {
+      "file": "lever-stable-money1-5e8f2f060f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "steadily": {
+      "file": "ashby-steadily-32b276d261.webp",
+      "accent": "#602080",
+      "wash": "#f0f5f1"
+    },
+    "stratolaunch": {
+      "file": "greenhouse-stratolaunch-b708794910.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "stripe": {
+      "file": "stripe-wordmark.svg",
+      "accent": "#635bff",
+      "wash": "#f1efff"
+    },
+    "swarmaero": {
+      "file": "ashby-swarmaero-548326b9ce.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "talos-trading": {
+      "file": "ashby-talos-trading-8e819e3879.webp",
+      "accent": "#40b4a0",
+      "wash": "#f0f5f1"
+    },
+    "teneolinkedin": {
+      "file": "greenhouse-teneolinkedin-115627b3c2.webp",
+      "accent": "#60a0b4",
+      "wash": "#f0f5f1"
+    },
+    "tenex": {
+      "file": "ashby-tenex-3e91f82103.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "teya": {
+      "file": "ashby-teya-1470e21d2d.webp",
+      "accent": "#b4b440",
+      "wash": "#f0f5f1"
+    },
+    "thealleninstitute": {
+      "file": "greenhouse-thealleninstitute-e3fb8056e6.webp",
+      "accent": "#b460a0",
+      "wash": "#f0f5f1"
+    },
+    "theathletic": {
+      "file": "lever-theathletic-c6faf91c1d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "thebrattlegroup": {
+      "file": "greenhouse-thebrattlegroup-8c02898027.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "the-exploration-company": {
+      "file": "ashby-the-exploration-company-246cb5f137.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "the-global-talent-co": {
+      "file": "ashby-the-global-talent-co-a852b97917.webp",
+      "accent": "#202040",
+      "wash": "#f0f5f1"
+    },
+    "metopera": {
+      "file": "lever-metopera-9ece636e4b.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "tkda": {
+      "file": "lever-tkda-f07539b083.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "tomofunfurbo": {
+      "file": "greenhouse-tomofunfurbo-dcd76e9081.webp",
+      "accent": "#b4b440",
+      "wash": "#f0f5f1"
+    },
+    "tri": {
+      "file": "lever-tri-fa30e90ea1.webp",
+      "accent": "#b4a0a0",
+      "wash": "#f0f5f1"
+    },
+    "travix": {
+      "file": "greenhouse-travix-cc9904a9b9.webp",
+      "accent": "#20a0b4",
+      "wash": "#f0f5f1"
+    },
+    "trivago": {
+      "file": "greenhouse-trivago-20216773ae.webp",
+      "accent": "#1480b4",
+      "wash": "#f0f5f1"
+    },
+    "tudorgroup": {
+      "file": "greenhouse-tudorgroup-96d250767b.webp",
+      "accent": "#a0b4b4",
+      "wash": "#f0f5f1"
+    },
+    "twosixtechnologies": {
+      "file": "greenhouse-twosixtechnologies-f809a02486.webp",
+      "accent": "#204060",
+      "wash": "#f0f5f1"
+    },
+    "uplane": {
+      "file": "ashby-uplane-77ea7c8f41.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "ursamajor": {
+      "file": "greenhouse-ursamajor-30b592365d.webp",
+      "accent": "#b44020",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "vast": {
+      "file": "greenhouse-vast-5a3f2668a2.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "veeamsoftware": {
+      "file": "greenhouse-veeamsoftware-bcf1405285.webp",
+      "accent": "#14b460",
+      "wash": "#f0f5f1"
+    },
+    "veepee": {
+      "file": "lever-veepee-b0e334e8ac.webp",
+      "accent": "#b41480",
+      "wash": "#f0f5f1"
+    },
+    "vendelux": {
+      "file": "ashby-vendelux-8d0551f710.webp",
+      "accent": "#b46080",
+      "wash": "#f0f5f1"
+    },
+    "goventi": {
+      "file": "goventi-employer.webp",
+      "accent": "#b82835",
+      "wash": "#fff0f0"
+    },
+    "vercel": {
+      "file": "vercel-employer.png",
+      "accent": "#242424",
+      "wash": "#f1f2f1"
+    },
+    "vestwell": {
+      "file": "greenhouse-vestwell-9cfa14b894.webp",
+      "accent": "#1440b4",
+      "wash": "#f0f5f1"
+    },
+    "via": {
+      "file": "greenhouse-via-764d552474.webp",
+      "accent": "#14a0b4",
+      "wash": "#f0f5f1"
+    },
+    "viamrobotics": {
+      "file": "greenhouse-viamrobotics-5161d7f89d.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "vikingglobalinvestors": {
+      "file": "greenhouse-vikingglobalinvestors-bf62aa1710.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1",
+      "surface": "#18312a"
+    },
+    "virtu": {
+      "file": "greenhouse-virtu-d64bcabdb6.webp",
+      "accent": "#40b4a0",
+      "wash": "#f0f5f1"
+    },
+    "waabi": {
+      "file": "lever-waabi-303a849a70.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wadetrim": {
+      "file": "lever-wadetrim-35745da8b4.webp",
+      "accent": "#40a020",
+      "wash": "#f0f5f1"
+    },
+    "waldensecurity": {
+      "file": "greenhouse-waldensecurity-324cbfd49d.webp",
+      "accent": "#204080",
+      "wash": "#f0f5f1"
+    },
+    "gympass": {
+      "file": "greenhouse-gympass-cd184503a5.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wepclinical": {
+      "file": "lever-wepclinical-792ea6aa3a.webp",
+      "accent": "#144080",
+      "wash": "#f0f5f1"
+    },
+    "whiterabbit": {
+      "file": "lever-whiterabbit-6b4bce57b3.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wikimedia": {
+      "file": "greenhouse-wikimedia-6e9197e84f.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wing": {
+      "file": "greenhouse-wing-8f66e9cbb1.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wingtra-2": {
+      "file": "lever-wingtra-2-05ecc8b8d4.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "wr": {
+      "file": "lever-wr-8abb766f59.webp",
+      "accent": "#14a0b4",
+      "wash": "#f0f5f1"
+    },
+    "xairatherapeutics": {
+      "file": "greenhouse-xairatherapeutics-62e4900610.webp",
+      "accent": "#142060",
+      "wash": "#f0f5f1"
+    },
+    "xpengmotors": {
+      "file": "greenhouse-xpengmotors-fea06e1ea8.webp",
+      "accent": "#3e6655",
+      "wash": "#f0f5f1"
+    },
+    "zippi": {
+      "file": "lever-zippi-a604f6d9c9.webp",
+      "accent": "#146020",
+      "wash": "#f0f5f1"
+    },
+    "zoox": {
+      "file": "zoox-employer.png",
+      "accent": "#4d796c",
+      "wash": "#edf5f1"
+    },
+    "zuru": {
+      "file": "ashby-zuru-d22ca3aa88.webp",
+      "accent": "#b41420",
+      "wash": "#f0f5f1"
+    },
+    "horizon3ai": {
+      "file": "ashby-horizon3ai-3b7a3ba9cd.webp",
+      "accent": "#b41440",
+      "wash": "#f0f5f1"
+    }
+  },
+  "names": {
+    "1password": "1password",
+    "abundant": "abundant",
+    "acceldata": "acceldata",
+    "accuweather careers": "accuweather",
+    "addepar": "addepar1",
+    "addi": "addi",
+    "advanced space": "advancedspace",
+    "aeg worldwide": "aegworldwide",
+    "aevex": "aevexaerospace",
+    "affirm": "affirm",
+    "airbnb": "airbnb",
+    "airwallex": "airwallex",
+    "alan": "alan",
+    "alayacare": "alayacare",
+    "alixpartners": "alixpartners",
+    "allium": "allium",
+    "alphasights": "alphasights",
+    "altis": "altis",
+    "amarok": "amarok",
+    "ammobia": "ammobia",
+    "amplify": "amplify",
+    "amt engineering": "amtengineering",
+    "analytic partners": "analyticpartners",
+    "anavation": "anavationllc",
+    "andercore": "andercore",
+    "anduril industries": "andurilindustries",
+    "anine bing": "aninebing",
+    "anybotics": "anybotics",
+    "applied intuition": "applied",
+    "applovin": "applovin",
+    "aptura": "aptura",
+    "arc boat company": "arcboatcompany",
+    "arcade": "arcade-ai",
+    "ashoka": "ashoka",
+    "astera institute": "astera",
+    "astranis": "astranis",
+    "atolls": "atolls",
+    "atoms": "atoms",
+    "atwell internships": "atwellinternships",
+    "auctor": "auctor",
+    "australian energy market operator": "australianenergymarketoperator",
+    "autotrader.ca": "autotradercanada",
+    "axq capital": "axq",
+    "baidu usa": "baidu",
+    "beamy": "beamy",
+    "behaviour interactive": "bhvr",
+    "belvedere trading": "belvederetrading",
+    "benesch": "alfredbeneschco",
+    "bigger games": "biggergames",
+    "biggie group": "biggie",
+    "bitpanda": "bitpanda",
+    "bitstack": "bitstack",
+    "bot auto": "botauto",
+    "bounce": "bounce",
+    "braze": "braze",
+    "bree": "bree",
+    "bridgewater associates": "bridgewater89",
+    "bright machines": "brightmachines",
+    "brighton jones": "brightonjones",
+    "brightstar.ai": "brightstar-ai",
+    "brooks running": "brooksrunning",
+    "buck mason": "buckmason",
+    "burson": "bursonglobalcareers",
+    "c3 ai": "c3iot",
+    "c3 ai ascend internship program: summer 2026": "c3ascend",
+    "campfire": "campfire",
+    "capstone investment advisors": "capstoneinvestmentadvisors",
+    "captiveaire": "captiveaire",
+    "carta": "carta",
+    "castlery": "castlery",
+    "catawiki": "catawiki",
+    "centre for strategic infocomm technologies": "csit",
+    "certik": "certik",
+    "ceso, inc.": "ceso",
+    "cfo insights": "cfoinsights",
+    "chargepoint": "chargepoint",
+    "civitech": "civitech",
+    "clear street": "clearstreet",
+    "clickstop": "clickstop",
+    "cloudflare": "cloudflare",
+    "cloudsek": "cloudsek",
+    "co-ops at new york iso": "nyisocoops",
+    "coderpad": "coderpad",
+    "cofra holding": "cofraholding",
+    "cogent talent solutions": "cogentanalytics",
+    "cogstate": "cogstateinc",
+    "cohere": "cohere",
+    "colossal biosciences": "colossalbiosciences",
+    "commonwealth fusion systems": "cfsenergy",
+    "complex": "complex",
+    "composio": "composio",
+    "comstruct ict": "comstruct",
+    "contoro inc.": "contoro",
+    "conveo.ai": "conveo",
+    "coveo": "coveoen",
+    "creatify lab inc": "creatify",
+    "creator deck": "creatordeck",
+    "crossroads health": "crossroadshealth",
+    "ctgt": "ctgt",
+    "cura": "cura",
+    "cuspai": "cuspai",
+    "dark wolf solutions": "darkwolfsolutions",
+    "databricks": "databricks",
+    "datadog": "datadog",
+    "david zwirner": "davidzwirnergallery",
+    "decagon": "decagon",
+    "dedale intelligence": "dedale-intelligence",
+    "deeplocal": "deeplocal",
+    "deliverect": "deliverect",
+    "dept®": "dept",
+    "dexmate": "dexmate",
+    "digitalbridge": "digitalbridge",
+    "divergent": "divergent",
+    "divergent (confidential)": "dti",
+    "dlr group": "dlrgroup",
+    "doordash canada": "doordashcanada",
+    "dreamgolf": "dreamgolf",
+    "dun & bradstreet": "dnb",
+    "duolingo": "duolingo",
+    "dynamic catholic": "dynamiccatholic",
+    "e-space": "espace",
+    "eastwood & cleef": "eastwoodcleef",
+    "eight sleep": "eightsleep",
+    "ellipsis labs": "ellipsislabs",
+    "emma – the sleep company": "emma-sleep",
+    "endpoint clinical": "endpointclinical",
+    "energy and environmental economics": "ethree",
+    "enhesa": "enhesa",
+    "enterpret": "enterpret",
+    "eq bank | equitable bank": "eqbank",
+    "eqt corporation": "eqtcorporation",
+    "equativ": "equativ",
+    "escape technologies": "escape",
+    "etched": "etched",
+    "events/university recruiting": "eventsandinterns",
+    "exa": "exa",
+    "exowatt": "exowatt",
+    "extreme networks": "extremenetworks",
+    "eye security": "eye-security",
+    "faire": "faire",
+    "fgs global": "fgsglobal",
+    "figma": "figma",
+    "figure": "figureai",
+    "financial technology partners": "financialtechnologypartners",
+    "financial times": "financialtimes33",
+    "finary": "finary",
+    "finn": "finn",
+    "fizz": "fizz",
+    "fleetworthy": "bestpass",
+    "forbright bank": "forbrightbank",
+    "four hands": "fourhands",
+    "fourkites": "fourkites",
+    "freeform": "freeformfuturecorp",
+    "galaxy": "galaxydigitalservices",
+    "gecko robotics": "gecko-robotics",
+    "gelber group handshake": "gelberhandshake",
+    "gemini": "gemini",
+    "gensyn": "gensyn",
+    "geotab": "geotab",
+    "gess": "gess",
+    "ginkgo bioworks inc.": "ginkgobioworks",
+    "gofundme": "gofundme",
+    "golden hippo": "goldenhippo",
+    "golden pet brands": "goldenpetbrands",
+    "gomaterials": "gomaterials",
+    "goodr": "goodr",
+    "gotphoto": "gotphoto",
+    "graphcore": "graphcore",
+    "graviton research capital llp": "gravitonresearchcapital",
+    "graymatter robotics": "graymatter-robotics",
+    "griffis residential": "griffisresidential",
+    "grvty": "grvty",
+    "h company": "hcompany",
+    "hackerrank careers": "hackerrank",
+    "hadrian automation": "hadrian-automation",
+    "harrison street": "harrisonst",
+    "hasbro": "hasbro",
+    "hellofresh": "hellofresh",
+    "hevo data": "hevodata",
+    "hexa": "hexa",
+    "heygen": "heygen",
+    "hpr": "hyannisportresearch",
+    "hughes hubbard & reed llp": "hugheshubbardreedllp",
+    "humble robotics": "humble-robotics",
+    "hush": "hush",
+    "hypebeast": "hypebeast",
+    "hypersonica": "hypersonica-prod",
+    "iceye": "iceye",
+    "illumio": "illumio",
+    "imc": "imc",
+    "impiricus": "impiricus",
+    "impossible cloud": "impossiblecloud",
+    "industrial electric manufacturing": "industrialelectricmanufacturing",
+    "injective": "injective",
+    "insider one": "insiderone",
+    "insify": "insify",
+    "instead": "instead",
+    "intersystems": "intersystems",
+    "interworks": "interworks",
+    "inversion": "inversionspace",
+    "irca group": "ircagroup",
+    "jensen hughes": "jensenhughes",
+    "jrm construction management, llc": "jrmconstructionmanagementllc",
+    "julius ai": "julius",
+    "jump crypto": "jumpcrypto",
+    "kairos power": "kairospower",
+    "kaizen gaming": "kaizengaming",
+    "kasa": "kasa",
+    "keen footwear": "keenfootwear",
+    "keller postman": "kellerpostman",
+    "kinexon": "kinexon",
+    "kodiak": "kodiak",
+    "kyowa kirin north america": "kyowakirinusa90",
+    "landor": "landor",
+    "laporte usa": "laporteusa",
+    "larian studios": "larian",
+    "layup parts": "layup",
+    "leavitt group": "leavitt",
+    "legend biotech eu": "legendcareerseu",
+    "leland": "leland",
+    "lila sciences": "lilasciences",
+    "llr partners": "llrpartnersjobs",
+    "loenbro": "loenbro",
+    "loft orbital solutions": "loftorbital",
+    "lucid motors": "lucidmotors",
+    "lumos & associates": "lumosassociates",
+    "mach9": "mach9",
+    "mactores": "mactores",
+    "maddox industrial transformer": "maddoxindustrialtransformer",
+    "malt": "malt",
+    "margo": "margo-group",
+    "matic": "maticrobots",
+    "mcadams": "mcadams",
+    "mcft": "mcft",
+    "medecins sans frontieres (doctors without borders) - united states": "msfcareers",
+    "mercor": "mercor",
+    "mesh optical technologies": "meshopticaltechnologies",
+    "metalenz": "metalenz",
+    "meter": "meter",
+    "metox international, inc.": "metoxinternationalinc",
+    "metropolis": "metropolis",
+    "moloco": "moloco",
+    "momentum": "momentumcompany3",
+    "mongodb": "mongodb",
+    "morgan & morgan, p.a.": "morganmorganjobsapplynow",
+    "morgan & morgan, p.a. summer associates": "morganmorgansummer",
+    "motional": "motional",
+    "mpn": "mpn",
+    "mujin": "mujininc",
+    "munich electrification": "munich-electrification",
+    "muon space": "muonspace",
+    "musixmatch s.p.a": "musixmatch",
+    "n1": "n1",
+    "nai northern california": "nainnorcal",
+    "nashville zoo": "nashvillezoo",
+    "navvis": "navvis",
+    "neowiz": "neowiz",
+    "netease games": "neteasegames",
+    "netic": "netic",
+    "nex": "nex",
+    "nextgen federal systems": "nextgenfed",
+    "nibiru": "nibiru",
+    "nintendo": "nintendo",
+    "nmi": "nmi",
+    "notion": "notion",
+    "nova founders capital": "novafounders",
+    "nox group": "noxgroup",
+    "nubank": "nubank",
+    "oak hill advisors": "oakhilladvisors",
+    "oddin": "oddin",
+    "oklo": "oklo",
+    "oliver agency": "oliver",
+    "omni design technologies": "omnidesigntech",
+    "optiver private jobs": "optiverprivate",
+    "opusclip": "opusclip",
+    "orennia": "orennia",
+    "our group": "ourgroup",
+    "overview corporation": "overview",
+    "palantir technologies": "palantir",
+    "parallel wireless": "parallelwireless",
+    "paytm": "paytm",
+    "peak energy": "peakenergy",
+    "pennylane sas": "pennylane",
+    "per scholas": "perscholashires",
+    "perplexity": "perplexity",
+    "phoenix contact": "phoenixcontact",
+    "pinterest": "pinterest",
+    "pluralis research": "pluralis-research",
+    "pmg": "pmg",
+    "polène paris": "polene-paris",
+    "powerex corp.": "powerex",
+    "precision aq": "precisionaq",
+    "profound research": "profoundresearch",
+    "quest analytics": "questanalytics",
+    "rackner": "rackner",
+    "raine group": "raine",
+    "raisin": "raisin",
+    "ramp": "ramp",
+    "real-time innovations": "rti",
+    "red cell partners": "redcellpartners",
+    "red ventures": "redventures",
+    "reflect orbital": "reflect-orbital",
+    "regenxbio": "regenxbio",
+    "remedy edge spain": "remedyedgespain",
+    "reolink": "reolink",
+    "reonic": "reonic",
+    "revise robotics": "reviserobotics",
+    "revlon corporate": "revloncorporate",
+    "rilla": "rilla",
+    "robinhood": "robinhood",
+    "roblox": "roblox",
+    "rocketship public schools": "rocketship",
+    "rubrik job board": "rubrik",
+    "sailpeak": "sailpeak",
+    "samsara": "samsara",
+    "samsung research america internship": "samsungresearchamericainternship",
+    "samsung semiconductor": "samsungsemiconductor",
+    "saronic technologies": "saronic",
+    "scale ai": "scaleai",
+    "schmidt entities": "schmidt-entities",
+    "scopely": "scopely",
+    "scout motors": "scoutmotors",
+    "seatgeek": "seatgeek",
+    "seattle sounders fc & seattle reign fc": "seattlesoundersfc",
+    "select management group": "selectmanagementgroup",
+    "sensmore": "sensmore",
+    "sentry": "sentry",
+    "service wire": "servicewire",
+    "sezzle": "sezzle",
+    "sfmoma": "sfmoma",
+    "sharkninja": "sharkninjaoperatingllc",
+    "shield ai": "shieldai",
+    "sierra club": "sierraclub",
+    "snappr": "snappr",
+    "snowflake": "snowflake",
+    "solarwinds": "solarwinds",
+    "southern poverty law center": "southernpovertylawcenter",
+    "spacial ai": "spacial",
+    "springboard roles": "springboard",
+    "sprinto": "sprinto",
+    "squarepoint capital": "squarepointcapital",
+    "stable money": "stable-money1",
+    "steadily": "steadily",
+    "stratolaunch": "stratolaunch",
+    "stripe": "stripe",
+    "swarm aero": "swarmaero",
+    "talos": "talos-trading",
+    "teneo external feed for linkedin": "teneolinkedin",
+    "tenex.ai": "tenex",
+    "teya": "teya",
+    "the allen institute for artificial intelligence": "thealleninstitute",
+    "the athletic media company": "theathletic",
+    "the brattle group": "thebrattlegroup",
+    "the exploration company": "the-exploration-company",
+    "the global talent co.": "the-global-talent-co",
+    "the metropolitan opera": "metopera",
+    "tkda": "tkda",
+    "tomofun | furbo pet camera": "tomofunfurbo",
+    "toyota research institute": "tri",
+    "travix": "travix",
+    "trivago": "trivago",
+    "tudor investment corporation": "tudorgroup",
+    "two six technologies": "twosixtechnologies",
+    "uplane": "uplane",
+    "ursa major": "ursamajor",
+    "vast": "vast",
+    "veeam software": "veeamsoftware",
+    "veepee": "veepee",
+    "vendelux": "vendelux",
+    "venti technologies": "goventi",
+    "vercel": "vercel",
+    "vestwell": "vestwell",
+    "via": "via",
+    "viam": "viamrobotics",
+    "viking global investors": "vikingglobalinvestors",
+    "virtu financial": "virtu",
+    "waabi": "waabi",
+    "wade trim": "wadetrim",
+    "walden security": "waldensecurity",
+    "wellhub": "gympass",
+    "wep clinical": "wepclinical",
+    "whiterabbit.ai": "whiterabbit",
+    "wikimedia foundation": "wikimedia",
+    "wing": "wing",
+    "wingtra ag": "wingtra-2",
+    "world relief": "wr",
+    "xaira therapeutics": "xairatherapeutics",
+    "xpeng": "xpengmotors",
+    "zippi": "zippi",
+    "zoox": "zoox",
+    "zuru": "zuru",
+    "horizon3 ai": "horizon3ai"
+  }
+}

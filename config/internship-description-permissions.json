@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "description": "Per-employer permission to store and display FULL job descriptions from Greenhouse, Lever and Ashby. Metadata-only is the default: a board gets full descriptions only while it has an approved grant here with documented rights. A posting being publicly visible is not evidence. Removing a grant, or letting it expire, makes the next refresh store metadata only, which clears that board's descriptions. Stripe is maintained by the manual importer and cannot be listed here.",
+  "rules": [
+    "boardId and company must match the board exactly as the pipeline knows it (see the admin pipeline page or config/internship-pipeline*.json).",
+    "evidenceType is one of: employer_written_permission, employer_api_agreement, content_license, owner_attestation.",
+    "evidence says what the permission is and where the record is kept (for example: 'Email from Jane Doe, Head of Talent, 2026-11-20, filed in Drive/Applyra/Permissions/zoox.pdf').",
+    "expiresAt is the date the grant must be re-reviewed. After it, the board reverts to metadata only automatically."
+  ],
+  "example": {
+    "provider": "greenhouse",
+    "boardId": "example-board",
+    "company": "Example Company",
+    "status": "approved",
+    "descriptions": true,
+    "evidenceType": "employer_written_permission",
+    "evidence": "Describe the written permission and where it is filed.",
+    "reviewedBy": "Name of the person who checked it",
+    "reviewedAt": "2026-11-20T00:00:00Z",
+    "expiresAt": "2027-11-20T00:00:00Z"
+  },
+  "grants": []
+}

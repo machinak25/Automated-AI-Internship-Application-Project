@@ -10,6 +10,7 @@ export default function ResearchPage() {
   return (
     <>
       <PageHeader
+        eyebrow="For the endlessly curious"
         title="Research"
         description="Labs, faculty-led projects, and research programs relevant to your field."
       />

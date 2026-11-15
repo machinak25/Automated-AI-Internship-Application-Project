@@ -1,0 +1,917 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "lastround-directory-01",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "finout"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ontic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "radai"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "antora"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "duolingo"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "methodco",
+          "displayName": "Method Co."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "psibufet"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bentoboxent"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cfsenergy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "imentor"
+        },
+        {
+          "provider": "lever",
+          "boardId": "lucidworks"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-02",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "applied"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "crusoe"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "sentry"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "supabase"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "affirm"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "airtable"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "cloudflare"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ethoslife"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ukmed"
+        },
+        {
+          "provider": "lever",
+          "boardId": "extremenetworks"
+        },
+        {
+          "provider": "lever",
+          "boardId": "rigetti"
+        },
+        {
+          "provider": "lever",
+          "boardId": "royalambulance"
+        },
+        {
+          "provider": "lever",
+          "boardId": "zoox"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-03",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "notion"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "solidgate"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "blackedgecapital"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "interstellarlab"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "robinhood"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "stepstone"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "waterloocoop"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alluxio"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cura"
+        },
+        {
+          "provider": "lever",
+          "boardId": "prometheanworld"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-04",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "anyscale"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "blossom-health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "wistia"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "astranis"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "figma"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "grover"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mcs"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "opportunities"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pacnyc"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "roblox",
+          "displayName": "Roblox"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "samsara",
+          "displayName": "Samsara"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sanmar"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "straightarrownews"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "svetness"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "whogivesacrap"
+        },
+        {
+          "provider": "lever",
+          "boardId": "qwoted"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-05",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "openai"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ramp"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "snowflake"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "andurilindustries"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "groupon"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "landor"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sandstonebaltimore"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sitrepsllc"
+        },
+        {
+          "provider": "lever",
+          "boardId": "dexterity"
+        },
+        {
+          "provider": "lever",
+          "boardId": "patchmypc"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-06",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "acquisition"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "pursuit"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "liftoff",
+          "displayName": "Liftoff"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "nmcareers"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "vercel"
+        },
+        {
+          "provider": "lever",
+          "boardId": "certik"
+        },
+        {
+          "provider": "lever",
+          "boardId": "dnb"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-07",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "cerve"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "plaid"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "pluralfinance"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "airbnb"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "asana"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "looneyrickskiss"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "urschellaboratoriesinc"
+        },
+        {
+          "provider": "lever",
+          "boardId": "recordpoint"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-08",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "bland"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "salonkee"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "acutechgroupinc"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "dlhcorporation"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "forgebiologics"
+        },
+        {
+          "provider": "lever",
+          "boardId": "buckmason"
+        },
+        {
+          "provider": "lever",
+          "boardId": "myob-2"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-09",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "doctronic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "goventi"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "influxdata"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "linear"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "neuralconcept"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "onhires"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "t1energy"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "workerbase"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "dropbox"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "netbrain",
+          "displayName": "NetBrain"
+        },
+        {
+          "provider": "lever",
+          "boardId": "KeloniaTX"
+        },
+        {
+          "provider": "lever",
+          "boardId": "fullscript"
+        },
+        {
+          "provider": "lever",
+          "boardId": "shieldai"
+        },
+        {
+          "provider": "lever",
+          "boardId": "spotify"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-10",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "alan"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "backflip"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "metalenz"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "withclutch"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "bluemoonmetals"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "databricks"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "kairospower"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mongodb",
+          "displayName": "MongoDB"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "neuehealth"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "saucelabs"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "xebiausa"
+        },
+        {
+          "provider": "lever",
+          "boardId": "profoundresearch"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-11",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "barkbus"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "cohere"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "elevenlabs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "noise-labs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "perplexity"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "constantcontact"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "datadog"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "discord"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fasthosts"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "oddball"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cargo-partner"
+        },
+        {
+          "provider": "lever",
+          "boardId": "mashgin"
+        },
+        {
+          "provider": "lever",
+          "boardId": "wealthfront"
+        }
+      ]
+    },
+    {
+      "id": "lastround-directory-12",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Directory metadata is CC BY 4.0. Employer listing storage/republication must be reviewed separately.",
+        "reviewedBy": "",
+        "expiresAt": null
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "benchling"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "mindvalley"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "primer"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "novafounders"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pinterest",
+          "displayName": "Pinterest"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "samsungresearchamericainternship"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "thoughtworksreferral"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zscaler"
+        },
+        {
+          "provider": "lever",
+          "boardId": "palantir"
+        }
+      ]
+    }
+  ],
+  "boards": []
+}

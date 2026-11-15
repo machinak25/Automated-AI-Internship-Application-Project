@@ -37,7 +37,7 @@ export function Select({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className={inputStyles({ error: Boolean(error), className: "h-10 appearance-none pr-9" })}
+        className={inputStyles({ error: Boolean(error), className: "h-11 appearance-none pr-9" })}
         {...props}
       >
         <option value="">{placeholder}</option>

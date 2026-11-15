@@ -9,6 +9,7 @@ export type ProfileDraft = {
   age: string;
 
   phone_type: string;
+  contact_email: string;
   phone_country_code: string;
   phone: string;
   address_line1: string;
@@ -74,6 +75,7 @@ export function toDraft(profile: Profile | null): ProfileDraft {
     preferred_name: profile?.preferred_name ?? "",
     age: profile?.age?.toString() ?? "",
     phone_type: profile?.phone_type ?? "",
+    contact_email: profile?.contact_email ?? "",
     phone_country_code: profile?.phone_country_code ?? "+1",
     phone: profile?.phone ?? "",
     address_line1: profile?.address_line1 ?? "",
@@ -156,6 +158,7 @@ export function validateDraft(
       errors.phone = "Enter a valid phone number.";
     }
   }
+  if (has("contact") && draft.contact_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.contact_email.trim())) errors.contact_email = "Enter a valid email address.";
 
   if (has("education_core") || has("education_full")) {
     if (!draft.school.trim()) errors.school = "Enter your university or college.";
@@ -228,6 +231,7 @@ export function draftToProfile(draft: ProfileDraft, groups: ProfileGroup[]): Par
   if (has("age")) patch.age = toNumber(draft.age);
 
   if (has("contact")) {
+    if (process.env.NEXT_PUBLIC_RESUME_PREFILL_ENABLED === "true") patch.contact_email = clean(draft.contact_email);
     patch.phone_type = clean(draft.phone_type);
     patch.phone_country_code = clean(draft.phone) ? clean(draft.phone_country_code) : null;
     patch.phone = clean(draft.phone);

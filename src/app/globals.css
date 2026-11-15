@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @theme {
-  /* Navy ink for headings and primary actions */
-  --color-navy-950: #071124;
-  --color-navy-900: #0b1a33;
-  --color-navy-800: #15284b;
-  --color-navy-700: #223a66;
+  /* Keep existing semantic utilities, with forest ink across every route. */
+  --color-navy-950: #10231b;
+  --color-navy-900: #243b2b;
+  --color-navy-800: #344d37;
+  --color-navy-700: #486046;
 
-  /* Restrained blue accent */
-  --color-brand-50: #f1f5ff;
-  --color-brand-100: #e1eaff;
-  --color-brand-200: #c5d5ff;
-  --color-brand-500: #3d6cf5;
-  --color-brand-600: #2755e4;
-  --color-brand-700: #1e45c2;
+  --color-brand-50: #edf7ef;
+  --color-brand-100: #d7ecdf;
+  --color-brand-200: #b4d7c4;
+  --color-brand-500: #34916b;
+  --color-brand-600: #23764f;
+  --color-brand-700: #195c3b;
 
-  /* Muted, cool-gray surfaces instead of bright white.
-     `white` is the card/sidebar surface; `canvas` is the page behind it. */
-  --color-canvas: #e9edf2;
-  --color-white: #f6f8fa;
-  --color-slate-50: #eef1f5;
-  --color-slate-100: #e3e8ee;
-  --color-slate-200: #d5dce5;
-  --color-slate-300: #c0cad6;
+  /* Warm paper, white cards, and soft sage neutrals. */
+  --color-canvas: #f6f7f2;
+  --color-white: #ffffff;
+  --color-slate-50: #f6f7f2;
+  --color-slate-100: #edf0e7;
+  --color-slate-200: #e3e8dc;
+  --color-slate-300: #ced7c5;
+  --color-slate-400: #7b8878;
+  --color-slate-500: #657260;
+  --color-slate-600: #51604d;
+  --color-slate-700: #3f4d3b;
+  --color-slate-800: #2e3e2b;
+  --color-slate-900: #243b2b;
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
@@ -61,8 +65,12 @@ html {
 body {
   background: var(--color-canvas);
   color: var(--color-slate-700);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 ::selection {

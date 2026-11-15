@@ -17,6 +17,7 @@ import { confirmDiscard, useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import { cn } from "@/lib/utils";
 import { SECTION_FORMS } from "./sections";
 import { StatusDot } from "./status-badge";
+import { AnswerSources } from "@/components/resume/answer-sources";
 
 function sectionFromHash(): SectionKey | null {
   if (typeof window === "undefined") return null;
@@ -84,10 +85,12 @@ export function QuestionnaireEditor() {
   return (
     <>
       <PageHeader
+        eyebrow="A little less repetition"
         title="Universal questionnaire"
         description="Everything applications ask over and over, entered once. Each section saves on its own, so you can stop any time and pick up later. Applyra only ever uses the answers you give here."
       />
 
+      <AnswerSources />
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
         {/* Section navigation */}
         {/* min-w-0 lets the pill row scroll inside the column instead of widening the page. */}
@@ -95,7 +98,7 @@ export function QuestionnaireEditor() {
           aria-label="Questionnaire sections"
           className="min-w-0 lg:sticky lg:top-6 lg:self-start"
         >
-          <Card className="p-4">
+          <Card tone="sage" className="p-5">
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-medium text-navy-900">Essentials complete</span>
               <span className="tabular-nums text-slate-500">{completion.percent}%</span>
@@ -114,9 +117,9 @@ export function QuestionnaireEditor() {
                     onClick={() => goTo(key)}
                     aria-current={current ? "step" : undefined}
                     className={cn(
-                      "flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 lg:border-transparent",
+                      "flex w-full items-center gap-2.5 rounded-xl border px-3 py-3 text-left text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 lg:border-transparent",
                       current
-                        ? "border-slate-300 bg-white text-navy-900 shadow-xs lg:border-slate-200"
+                        ? "border-brand-200 bg-brand-50 font-semibold text-brand-700 lg:border-brand-200"
                         : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white hover:text-navy-900 lg:bg-transparent"
                     )}
                   >
@@ -136,7 +139,7 @@ export function QuestionnaireEditor() {
           {flash && (
             <div
               role="status"
-              className="mb-4 flex animate-fade-in items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-800"
+              className="mb-4 flex animate-fade-in items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-800"
             >
               <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
               {flash}
@@ -144,15 +147,15 @@ export function QuestionnaireEditor() {
           )}
 
           <Card>
-            <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+            <div className="rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
               <p className="text-[12px] font-medium text-brand-600">
                 Section {index + 1} of {SECTION_ORDER.length}
                 {meta.optional && " · Optional"}
               </p>
-              <h2 className="mt-1 text-lg font-semibold tracking-tight text-navy-900">
+              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-navy-900">
                 {meta.title}
               </h2>
-              <p className="mt-0.5 text-[13px] text-slate-500">{meta.description}</p>
+              <p className="mt-1 text-[13px] leading-6 text-slate-500">{meta.description}</p>
             </div>
             <div className="p-5 sm:p-6">
               <Form

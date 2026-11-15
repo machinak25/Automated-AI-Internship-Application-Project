@@ -45,7 +45,7 @@ export function DashboardPreview() {
     <figure className="mx-auto max-w-5xl">
       <div
         aria-hidden="true"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgb(11_26_51/0.28)]"
+        className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_60px_-28px_rgb(36_59_43/0.20)]"
       >
         {/* Window bar */}
         <div className="flex h-9 items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-3.5">
@@ -70,7 +70,7 @@ export function DashboardPreview() {
                   key={item.label}
                   className={cn(
                     "flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] font-medium",
-                    item.active ? "bg-slate-100 text-navy-900" : "text-slate-500"
+                    item.active ? "bg-brand-50 text-brand-700" : "text-slate-500"
                   )}
                 >
                   <item.icon
@@ -87,7 +87,7 @@ export function DashboardPreview() {
 
           {/* Main */}
           <div className="min-w-0 flex-1 bg-canvas p-4 sm:p-6">
-            <p className="text-[15px] font-semibold tracking-tight text-navy-900">
+            <p className="text-lg font-extrabold tracking-tight text-navy-900">
               Welcome back
             </p>
             <p className="mt-0.5 text-[11.5px] text-slate-500">
@@ -95,7 +95,7 @@ export function DashboardPreview() {
             </p>
 
             <div className="mt-4 grid gap-3 md:grid-cols-5">
-              <div className="rounded-lg border border-slate-200 bg-white p-4 md:col-span-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 md:col-span-3">
                 <div className="flex items-center justify-between">
                   <p className="text-[12px] font-semibold text-navy-900">
                     Profile completion
@@ -128,7 +128,7 @@ export function DashboardPreview() {
                 {CATEGORIES.map((category) => (
                   <div
                     key={category.label}
-                    className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5"
+                    className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"
                   >
                     <span className="hidden size-6 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-500 min-[420px]:flex">
                       <category.icon className="size-3" />
@@ -141,7 +141,7 @@ export function DashboardPreview() {
               </div>
             </div>
 
-            <div className="mt-3 rounded-lg border border-slate-200 bg-white">
+            <div className="mt-3 rounded-2xl border border-slate-200 bg-white">
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
                 <p className="text-[12px] font-semibold text-navy-900">Applications</p>
                 <Line className="w-10" />

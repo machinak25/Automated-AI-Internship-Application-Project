@@ -42,7 +42,7 @@ export function EmployerAnswersEditor() {
       )}
 
       {employerAnswers.length > 0 && (
-        <ul className="mb-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <ul className="mb-3 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {employerAnswers.map((answer) => {
             if (editing === answer.id) {
               return (
@@ -128,7 +128,7 @@ export function EmployerAnswersEditor() {
       )}
 
       {editing === "new" ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <EmployerAnswerForm
             answer={null}
             existing={employerAnswers}

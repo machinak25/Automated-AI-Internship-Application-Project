@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "sourceCommit": "2816bfadd65b7bbec23701dd036bcc7496c729db",
+  "selectionMethod": "Targeted software, AI, hardware and robotics employers; fixed before testing. 17 Greenhouse, 17 Lever, 16 Ashby; all identifiers looked up in the pinned directory, Stripe excluded. No replacements after API failures.",
+  "attribution": {
+    "creator": "LastRound AI",
+    "title": "ATS Company Directory: 9,935 Companies",
+    "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+    "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected a 50-company pilot, normalized field names and board URLs, and added live API verification metadata. No endorsement implied."
+  },
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "boardId": "airbnb",
+      "company": "Airbnb"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "databricks",
+      "company": "Databricks"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "figma",
+      "company": "Figma"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "cloudflare",
+      "company": "Cloudflare"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "duolingo",
+      "company": "Duolingo"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "asana",
+      "company": "Asana"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "datadog",
+      "company": "Datadog"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "discord",
+      "company": "Discord"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "dropbox",
+      "company": "Dropbox"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "robinhood",
+      "company": "Robinhood"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "roblox",
+      "company": "roblox"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "samsara",
+      "company": "samsara"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "astranis",
+      "company": "Astranis"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "affirm",
+      "company": "Affirm"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "mongodb",
+      "company": "mongodb"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "pinterest",
+      "company": "pinterest"
+    },
+    {
+      "provider": "greenhouse",
+      "boardId": "andurilindustries",
+      "company": "Anduril Industries"
+    },
+    {
+      "provider": "lever",
+      "boardId": "palantir",
+      "company": "Palantir Technologies"
+    },
+    {
+      "provider": "lever",
+      "boardId": "spotify",
+      "company": "Spotify"
+    },
+    {
+      "provider": "lever",
+      "boardId": "zoox",
+      "company": "Zoox"
+    },
+    {
+      "provider": "lever",
+      "boardId": "wealthsimple",
+      "company": "Wealthsimple"
+    },
+    {
+      "provider": "lever",
+      "boardId": "wealthfront",
+      "company": "Wealthfront"
+    },
+    {
+      "provider": "lever",
+      "boardId": "anyscale",
+      "company": "Anyscale"
+    },
+    {
+      "provider": "lever",
+      "boardId": "mistral",
+      "company": "Mistral AI"
+    },
+    {
+      "provider": "lever",
+      "boardId": "dexterity",
+      "company": "Dexterity"
+    },
+    {
+      "provider": "lever",
+      "boardId": "reliable",
+      "company": "Reliable Robotics"
+    },
+    {
+      "provider": "lever",
+      "boardId": "saronic",
+      "company": "Saronic"
+    },
+    {
+      "provider": "lever",
+      "boardId": "shieldai",
+      "company": "Shield AI"
+    },
+    {
+      "provider": "lever",
+      "boardId": "hive",
+      "company": "Hive"
+    },
+    {
+      "provider": "lever",
+      "boardId": "cfsenergy",
+      "company": "Commonwealth Fusion Systems"
+    },
+    {
+      "provider": "lever",
+      "boardId": "rigetti",
+      "company": "Rigetti Computing"
+    },
+    {
+      "provider": "lever",
+      "boardId": "extremenetworks",
+      "company": "Extreme Networks"
+    },
+    {
+      "provider": "lever",
+      "boardId": "lucidworks",
+      "company": "Lucidworks"
+    },
+    {
+      "provider": "lever",
+      "boardId": "certik",
+      "company": "CertiK"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "ramp",
+      "company": "Ramp"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "notion",
+      "company": "Notion"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "openai",
+      "company": "OpenAI"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "cohere",
+      "company": "Cohere"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "plaid",
+      "company": "Plaid"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "benchling",
+      "company": "Benchling"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "crusoe",
+      "company": "Crusoe"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "sentry",
+      "company": "Sentry"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "snowflake",
+      "company": "Snowflake"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "supabase",
+      "company": "Supabase"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "linear",
+      "company": "Linear"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "perplexity",
+      "company": "Perplexity"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "elevenlabs",
+      "company": "ElevenLabs"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "vercel",
+      "company": "Vercel"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "airtable",
+      "company": "Airtable"
+    },
+    {
+      "provider": "ashby",
+      "boardId": "applied",
+      "company": "Applied Intuition"
+    }
+  ]
+}

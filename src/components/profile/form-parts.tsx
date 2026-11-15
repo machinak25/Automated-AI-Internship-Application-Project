@@ -7,7 +7,7 @@ import type { FormStatus } from "./use-section-form";
 export function Subheading({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <div className="border-t border-slate-200 pt-5 first:border-t-0 first:pt-0 sm:col-span-2">
-      <h3 className="text-[13px] font-semibold uppercase tracking-wide text-slate-500">{children}</h3>
+      <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">{children}</h3>
       {hint && <p className="mt-1 text-[13px] text-slate-500">{hint}</p>}
     </div>
   );
@@ -24,7 +24,7 @@ export function ReferenceRow({
   source: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3">
       <p className="text-[13px] font-medium text-navy-900">{label}</p>
       <p className="mt-0.5 text-sm text-slate-700">
         {value || <span className="text-slate-400">Not provided yet</span>}

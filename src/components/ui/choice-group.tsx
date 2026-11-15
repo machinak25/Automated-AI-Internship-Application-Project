@@ -38,7 +38,7 @@ export function ChoiceGroup({
   return (
     <fieldset id={id} className={cn("scroll-mt-24", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <legend className="text-[13px] font-medium text-navy-900">{label}</legend>
+        <legend className="text-[13px] font-semibold text-navy-900">{label}</legend>
         {optional && <span className="shrink-0 text-[12px] text-slate-400">Optional</span>}
       </div>
       {hint && !error && <p className="mt-1 text-[13px] text-slate-500">{hint}</p>}
@@ -57,10 +57,10 @@ export function ChoiceGroup({
               aria-pressed={selected}
               onClick={() => toggle(option.value)}
               className={cn(
-                "group rounded-lg border text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
+                "group rounded-2xl border text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
                 cards
-                  ? "flex items-start gap-3 p-3.5"
-                  : "inline-flex min-h-9 items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium",
+                  ? "flex items-start gap-3 p-4"
+                  : "inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium",
                 selected
                   ? "border-brand-500 bg-brand-50 text-navy-900"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-navy-900"
@@ -84,7 +84,7 @@ export function ChoiceGroup({
                 )
               )}
               <span className="min-w-0">
-                <span className={cn("block", cards && "text-sm font-medium")}>
+                <span className={cn("block", cards && "text-sm font-semibold")}>
                   {option.label}
                 </span>
                 {cards && option.description && (

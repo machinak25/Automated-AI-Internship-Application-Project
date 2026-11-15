@@ -1,0 +1,820 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "lastround-metadata-greenhouse",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": true,
+      "autoOnboard": true,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": true,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Directory discovery: Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.\nMetadata listing use: Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:26:02.595Z",
+        "provider": "greenhouse",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "greenhouse",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "greenhouse",
+          "boardId": "astranis",
+          "displayName": "Astranis"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "andurilindustries",
+          "displayName": "Anduril Industries"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pinterest",
+          "displayName": "Pinterest"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "novafounders",
+          "displayName": "Nova Founders Capital"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "databricks",
+          "displayName": "Databricks"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "samsara",
+          "displayName": "Samsara"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "figma",
+          "displayName": "Figma"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "airbnb",
+          "displayName": "Airbnb"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "cloudflare",
+          "displayName": "Cloudflare"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "datadog",
+          "displayName": "Datadog"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "kairospower",
+          "displayName": "Kairos Power"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "landor",
+          "displayName": "Landor"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "duolingo",
+          "displayName": "Duolingo"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "affirm",
+          "displayName": "Affirm"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mongodb",
+          "displayName": "MongoDB"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "robinhood",
+          "displayName": "Robinhood"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "roblox",
+          "displayName": "Roblox"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "samsungresearchamericainternship",
+          "displayName": "Samsung Research America Internship"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "vercel",
+          "displayName": "Vercel"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "acutechgroupinc",
+          "displayName": "AcuTech Group, Inc."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "airtable",
+          "displayName": "Airtable"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "antora",
+          "displayName": "Antora Energy"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "asana",
+          "displayName": "Asana"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "blackedgecapital",
+          "displayName": "BlackEdge Capital"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "bluemoonmetals",
+          "displayName": "Blue Moon Metals"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "constantcontact",
+          "displayName": "Constant Contact"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "discord",
+          "displayName": "Discord"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "dlhcorporation",
+          "displayName": "DLH"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "dropbox",
+          "displayName": "Dropbox"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ethoslife",
+          "displayName": "Ethos Life"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fasthosts",
+          "displayName": "fasthosts"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "forgebiologics",
+          "displayName": "Forge Biologics"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "groupon",
+          "displayName": "Groupon"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "grover",
+          "displayName": "Grover"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "interstellarlab",
+          "displayName": "Interstellar Lab"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "liftoff",
+          "displayName": "Liftoff"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "methodco",
+          "displayName": "Method Co."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "netbrain",
+          "displayName": "NetBrain"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "neuehealth",
+          "displayName": "NeueHealth"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "nmcareers",
+          "displayName": "NaturalMotion"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "oddball",
+          "displayName": "Oddball"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "opportunities",
+          "displayName": "New Mountain Capital Opportunities"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pacnyc",
+          "displayName": "PAC NYC"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "psibufet",
+          "displayName": "PsiBufet"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "saucelabs",
+          "displayName": "Sauce Labs Inc."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "straightarrownews",
+          "displayName": "Straight Arrow"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "svetness",
+          "displayName": "Svetness Personal Training"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "thoughtworksreferral",
+          "displayName": "Referrals Only"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ukmed",
+          "displayName": "UK-Med"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "urschellaboratoriesinc",
+          "displayName": "Urschel Laboratories, Inc."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "whogivesacrap",
+          "displayName": "Who Gives A Crap"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "xebiausa",
+          "displayName": "North America"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zscaler",
+          "displayName": "Zscaler"
+        }
+      ]
+    },
+    {
+      "id": "lastround-metadata-lever",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": true,
+      "autoOnboard": true,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": true,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Directory discovery: Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.\nMetadata listing use: Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:26:02.595Z",
+        "provider": "lever",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "lever",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "lever",
+          "boardId": "palantir",
+          "displayName": "Palantir Technologies"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cfsenergy",
+          "displayName": "Commonwealth Fusion Systems"
+        },
+        {
+          "provider": "lever",
+          "boardId": "zoox",
+          "displayName": "Zoox"
+        },
+        {
+          "provider": "lever",
+          "boardId": "shieldai",
+          "displayName": "Shield AI"
+        },
+        {
+          "provider": "lever",
+          "boardId": "profoundresearch",
+          "displayName": "Profound Research"
+        },
+        {
+          "provider": "lever",
+          "boardId": "certik",
+          "displayName": "CertiK"
+        },
+        {
+          "provider": "lever",
+          "boardId": "buckmason",
+          "displayName": "Buck Mason"
+        },
+        {
+          "provider": "lever",
+          "boardId": "dnb",
+          "displayName": "Dun & Bradstreet"
+        },
+        {
+          "provider": "lever",
+          "boardId": "extremenetworks",
+          "displayName": "Extreme Networks"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cura",
+          "displayName": "Cura"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alluxio",
+          "displayName": "Alluxio"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bentoboxent",
+          "displayName": "Bento Box Entertainment"
+        },
+        {
+          "provider": "lever",
+          "boardId": "dexterity",
+          "displayName": "Dexterity"
+        },
+        {
+          "provider": "lever",
+          "boardId": "fullscript",
+          "displayName": "Fullscript"
+        },
+        {
+          "provider": "lever",
+          "boardId": "imentor",
+          "displayName": "iMentor"
+        },
+        {
+          "provider": "lever",
+          "boardId": "KeloniaTX",
+          "displayName": "Kelonia Therapeutics"
+        },
+        {
+          "provider": "lever",
+          "boardId": "lucidworks",
+          "displayName": "Lucidworks"
+        },
+        {
+          "provider": "lever",
+          "boardId": "mashgin",
+          "displayName": "Mashgin"
+        },
+        {
+          "provider": "lever",
+          "boardId": "myob-2",
+          "displayName": "MYOB"
+        },
+        {
+          "provider": "lever",
+          "boardId": "patchmypc",
+          "displayName": "Patch My PC"
+        },
+        {
+          "provider": "lever",
+          "boardId": "prometheanworld",
+          "displayName": "Promethean"
+        },
+        {
+          "provider": "lever",
+          "boardId": "qwoted",
+          "displayName": "Qwoted"
+        },
+        {
+          "provider": "lever",
+          "boardId": "recordpoint",
+          "displayName": "RecordPoint"
+        },
+        {
+          "provider": "lever",
+          "boardId": "rigetti",
+          "displayName": "Rigetti Computing"
+        },
+        {
+          "provider": "lever",
+          "boardId": "royalambulance",
+          "displayName": "Royal Ambulance"
+        },
+        {
+          "provider": "lever",
+          "boardId": "spotify",
+          "displayName": "Spotify"
+        },
+        {
+          "provider": "lever",
+          "boardId": "wealthfront",
+          "displayName": "Wealthfront"
+        }
+      ]
+    },
+    {
+      "id": "lastround-metadata-ashby",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": true,
+      "autoOnboard": true,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": true,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Directory discovery: Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.\nMetadata listing use: Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:26:02.595Z",
+        "provider": "ashby",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "ashby",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "goventi",
+          "displayName": "Venti Technologies"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "snowflake",
+          "displayName": "Snowflake"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alan",
+          "displayName": "Alan"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "applied",
+          "displayName": "Applied Intuition"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "notion",
+          "displayName": "Notion"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ramp",
+          "displayName": "Ramp"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "perplexity",
+          "displayName": "Perplexity"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "metalenz",
+          "displayName": "Metalenz"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "cohere",
+          "displayName": "Cohere"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "sentry",
+          "displayName": "Sentry"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "acquisition",
+          "displayName": "Acquisition.com"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "anyscale",
+          "displayName": "Anyscale"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "backflip",
+          "displayName": "Backflip"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "barkbus",
+          "displayName": "Barkbus"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "benchling",
+          "displayName": "Benchling"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "bland",
+          "displayName": "Bland"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "blossom-health",
+          "displayName": "Blossom Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "cerve",
+          "displayName": "Cerve Global Ltd"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "crusoe",
+          "displayName": "Crusoe"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "doctronic",
+          "displayName": "Doctronic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "elevenlabs",
+          "displayName": "ElevenLabs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "finout",
+          "displayName": "Finout"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "influxdata",
+          "displayName": "InfluxData"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "linear",
+          "displayName": "Linear"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "mindvalley",
+          "displayName": "Mindvalley"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "neuralconcept",
+          "displayName": "Neural Concept"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "noise-labs",
+          "displayName": "Noise Labs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "onhires",
+          "displayName": "OnHires"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ontic",
+          "displayName": "Ontic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "openai",
+          "displayName": "OpenAI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "plaid",
+          "displayName": "Plaid"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "pluralfinance",
+          "displayName": "Plural"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "primer",
+          "displayName": "Primer"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "pursuit",
+          "displayName": "Pursuit"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "radai",
+          "displayName": "Rad AI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "salonkee",
+          "displayName": "Salonkee"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "solidgate",
+          "displayName": "Solidgate"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "supabase",
+          "displayName": "Supabase"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "t1energy",
+          "displayName": "T1 Energy"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "wistia",
+          "displayName": "Wistia"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "withclutch",
+          "displayName": "Clutch"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "workerbase",
+          "displayName": "WORKERBASE"
+        }
+      ]
+    }
+  ],
+  "boards": []
+}

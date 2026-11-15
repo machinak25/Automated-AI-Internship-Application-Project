@@ -19,7 +19,7 @@ export type AccountData = {
 /* Onboarding                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export const ONBOARDING_STEP_COUNT = 5;
+export const ONBOARDING_STEP_COUNT = 6;
 
 export function isOnboardingComplete(profile: Profile | null) {
   return profile?.onboarding_completed_at != null;

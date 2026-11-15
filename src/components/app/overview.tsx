@@ -36,9 +36,9 @@ const SECTIONS: Array<{
 }> = [
   {
     key: "internship",
-    href: "/dashboard/explore",
+    href: "/internships",
     title: "Internships",
-    description: "Roles that fit your major and graduation timeline.",
+    description: "Search published roles and save your shortlist.",
     icon: Compass,
   },
   {
@@ -79,16 +79,23 @@ export function Overview() {
   return (
     <>
       <PageHeader
+        eyebrow="A little progress, every day"
         title={firstName ? `Welcome back, ${firstName}` : "Welcome to Applyra"}
         description={
           completion.next
             ? "Finish your profile so Applyra has everything it needs to work for you."
             : "Your profile has every essential in place. Opportunity matching is the next thing we're building."
         }
+        action={
+          <ButtonLink href="/internships">
+            Find internships
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </ButtonLink>
+        }
       />
 
       {!onboarded && (
-        <Card className="mb-5 flex flex-wrap items-center justify-between gap-4 border-brand-100 bg-brand-50 p-5">
+        <Card tone="sage" className="mb-5 flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-navy-900">Finish the quick setup</p>
             <p className="mt-0.5 text-[13px] text-slate-600">
@@ -105,17 +112,17 @@ export function Overview() {
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* Completion by section */}
-        <Card className="p-6 lg:col-span-3">
+        <Card className="p-5 sm:p-7 lg:col-span-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-[15px] font-semibold text-navy-900">Profile completion</h2>
+              <h2 className="text-lg font-extrabold tracking-tight text-navy-900">Profile completion</h2>
               <p className="mt-1 text-sm text-slate-500">
                 {completion.next
                   ? `${completion.completed} of ${completion.total} essentials done.`
                   : "Every essential is in place."}
               </p>
             </div>
-            <span className="text-2xl font-semibold tabular-nums tracking-tight text-navy-900">
+            <span className="text-3xl font-extrabold tabular-nums tracking-tight text-navy-900">
               {completion.percent}%
             </span>
           </div>
@@ -171,9 +178,9 @@ export function Overview() {
         </Card>
 
         {/* Profile snapshot */}
-        <Card className="p-6 lg:col-span-2">
+        <Card tone="sage" className="p-5 sm:p-7 lg:col-span-2">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-navy-900">Your profile</h2>
+            <h2 className="text-lg font-extrabold tracking-tight text-navy-900">Your profile</h2>
             <Link
               href="/profile"
               className="text-[13px] font-medium text-brand-600 hover:text-brand-700"
@@ -182,7 +189,7 @@ export function Overview() {
             </Link>
           </div>
 
-          <p className="mt-3 text-sm font-medium text-navy-900">
+          <p className="mt-5 text-xl font-extrabold tracking-tight text-navy-900">
             {fullNameOf(profile) || displayName(profile, email)}
           </p>
           {summary.length > 0 ? (
@@ -226,10 +233,10 @@ export function Overview() {
 
       {/* Opportunities */}
       <section className="mt-10">
-        <h2 className="text-[15px] font-semibold text-navy-900">Opportunities</h2>
+        <h2 className="text-lg font-extrabold tracking-tight text-navy-900">Opportunities</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Matching isn&apos;t live yet, so there&apos;s nothing to show here for now. Your profile
-          and preferences will drive these sections when it launches.
+          Browse published internships now. Personalized matching, research discovery,
+          and fellowship discovery are still being built.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {SECTIONS.map((section) => {
@@ -238,10 +245,10 @@ export function Overview() {
               <Link
                 key={section.href}
                 href={section.href}
-                className="group rounded-xl border border-slate-200 bg-white p-5 shadow-xs outline-none transition-colors duration-150 hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-xs outline-none transition-colors duration-150 hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500/40"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-[#eee9fa] text-[#6b5891]">
                     <section.icon className="size-4" aria-hidden="true" />
                   </span>
                   {selected && (
@@ -250,9 +257,9 @@ export function Overview() {
                     </span>
                   )}
                 </div>
-                <h3 className="mt-4 text-sm font-semibold text-navy-900">{section.title}</h3>
+                <h3 className="mt-5 text-lg font-extrabold tracking-tight text-navy-900">{section.title}</h3>
                 <p className="mt-1 text-[13px] leading-5 text-slate-500">{section.description}</p>
-                <p className="mt-4 text-[12px] font-medium text-slate-400">No matches yet</p>
+                <p className="mt-5 text-[12px] font-semibold text-brand-700">{section.key === "internship" ? "Browse internships" : "Matching coming soon"}</p>
               </Link>
             );
           })}
@@ -260,7 +267,7 @@ export function Overview() {
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-4 text-[15px] font-semibold text-navy-900">Applications</h2>
+        <h2 className="mb-4 text-lg font-extrabold tracking-tight text-navy-900">Applications</h2>
         <EmptyState
           icon={<ClipboardList aria-hidden="true" />}
           title="No applications yet"

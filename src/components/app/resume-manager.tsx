@@ -24,6 +24,7 @@ import {
   getResumeUrl,
   isPdf,
   resumeKind,
+  replaceResume,
   setDefaultResume,
   uploadResume,
   validateResumeFile,
@@ -44,9 +45,20 @@ function formatDate(iso: string) {
   });
 }
 
-export function ResumeManager({ compact = false }: { compact?: boolean }) {
+export function ResumeManager({
+  compact = false,
+  disabled = false,
+  onUploadingChange,
+  onUploaded,
+}: {
+  compact?: boolean;
+  disabled?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
+  onUploaded?: (resume: Resume) => void;
+}) {
   const { userId, resumes, reload } = useSession();
   const inputRef = useRef<HTMLInputElement>(null);
+  const replacementRef = useRef<HTMLInputElement>(null);
 
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -54,10 +66,12 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const [preview, setPreview] = useState<{ id: string; url: string; name: string } | null>(null);
+  const [replacing, setReplacing] = useState<Resume | null>(null);
 
   const atLimit = resumes.length >= MAX_RESUMES;
 
-  async function handleFiles(files: FileList | null) {
+  async function handleFiles(files: FileList | null, replacement: Resume | null = null) {
+    if (disabled || uploading) return;
     const file = files?.[0];
     if (!file) return;
 
@@ -66,28 +80,40 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
       setStatus({ tone: "error", text: problem });
       return;
     }
-    if (atLimit) {
+    if (atLimit && !replacement) {
       setStatus({ tone: "error", text: `You can keep up to ${MAX_RESUMES} resumes. Delete one first.` });
       return;
     }
 
     setUploading(true);
+    onUploadingChange?.(true);
     setStatus(null);
-    const { error } = await uploadResume(userId, file, resumes.length === 0);
-    if (error) {
-      setStatus({ tone: "error", text: describe(error) });
-    } else {
-      await reload();
-      setStatus({ tone: "success", text: `${file.name} uploaded.` });
+    try {
+      const result = replacement ? await replaceResume(userId, replacement, file) : await uploadResume(userId, file, resumes.length === 0);
+      const { error } = result;
+      if (error) {
+        setStatus({ tone: "error", text: describe(error) });
+      } else {
+        await reload();
+        if (preview?.id === replacement?.id) setPreview(null);
+        if (result.resume) onUploaded?.(result.resume);
+        setStatus({ tone: "success", text: `${file.name} ${replacement ? "replaced" : "uploaded"}.` });
+      }
+    } catch {
+      setStatus({ tone: "error", text: "Couldn't upload your resume. Please try again." });
+    } finally {
+      setUploading(false);
+      onUploadingChange?.(false);
+      if (inputRef.current) inputRef.current.value = "";
+      if (replacementRef.current) replacementRef.current.value = "";
+      setReplacing(null);
     }
-    setUploading(false);
-    if (inputRef.current) inputRef.current.value = "";
   }
 
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragging(false);
-    if (!uploading) void handleFiles(e.dataTransfer.files);
+    if (!disabled && !uploading) void handleFiles(e.dataTransfer.files);
   }
 
   /** Opens the file in a new tab. The tab is opened before the network call so popup blockers allow it. */
@@ -147,34 +173,37 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="space-y-4">
+      <input ref={replacementRef} type="file" accept={RESUME_ACCEPT} aria-label="Replace your resume" className="sr-only" disabled={disabled || uploading}
+        onChange={e => void handleFiles(e.target.files, replacing)} />
       {/* Drop zone */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          if (!uploading) setDragging(true);
+          if (!disabled && !uploading) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "flex flex-col items-center rounded-xl border border-dashed px-6 text-center transition-colors duration-150",
-          compact ? "py-8" : "py-10",
-          dragging ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-white",
-          atLimit && "opacity-60"
+          "flex flex-col items-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors duration-150",
+          compact ? "py-9" : "py-14",
+          dragging ? "border-brand-500 bg-brand-50" : "border-brand-200 bg-white",
+          (disabled || atLimit) && "opacity-60"
         )}
       >
-        <span className="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500">
-          <Upload className="size-4.5" aria-hidden="true" />
+        <span className="flex size-16 -rotate-6 items-center justify-center rounded-[22px] bg-[#eee9fa] text-[#6b5891]">
+          <Upload className="size-6" aria-hidden="true" />
         </span>
-        <p className="mt-4 text-sm font-medium text-navy-900">
+        <p className="mt-6 text-lg font-extrabold tracking-tight text-navy-900">
           {dragging ? "Drop to upload" : "Drag a file here, or"}
         </p>
         <input
           ref={inputRef}
           type="file"
+          aria-label="Upload your resume"
           accept={RESUME_ACCEPT}
           className="sr-only"
           id="resume-upload"
-          disabled={uploading || atLimit}
+          disabled={disabled || uploading || atLimit}
           onChange={(e) => void handleFiles(e.target.files)}
         />
         <Button
@@ -183,7 +212,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
           size="sm"
           className="mt-3"
           loading={uploading}
-          disabled={atLimit}
+          disabled={disabled || atLimit}
           onClick={() => inputRef.current?.click()}
         >
           {uploading ? "Uploading…" : "Choose a file"}
@@ -202,10 +231,11 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
           <ul className="divide-y divide-slate-200">
             {resumes.map((resume) => {
               const busy = busyId === resume.id;
+              const actionDisabled = disabled || uploading || busy;
               const confirming = confirmDeleteId === resume.id;
               return (
-                <li key={resume.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500">
+                <li key={resume.id} className="flex flex-wrap items-center gap-3 px-5 py-5">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                     <FileText className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -213,7 +243,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                       <button
                         type="button"
                         onClick={() => void (isPdf(resume) ? togglePreview(resume) : open(resume))}
-                        disabled={busy}
+                        disabled={actionDisabled}
                         title={isPdf(resume) ? "Preview" : "Open"}
                         className="truncate rounded text-left text-sm font-medium text-navy-900 outline-none hover:text-brand-700 hover:underline focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-60"
                       >
@@ -238,6 +268,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                         type="button"
                         size="sm"
                         loading={busy}
+                        disabled={disabled || uploading}
                         onClick={() => void remove(resume)}
                         className="bg-red-600 hover:bg-red-700"
                       >
@@ -247,7 +278,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                         type="button"
                         size="sm"
                         variant="ghost"
-                        disabled={busy}
+                        disabled={actionDisabled}
                         onClick={() => setConfirmDeleteId(null)}
                       >
                         Cancel
@@ -255,6 +286,10 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1">
+                      <Button type="button" variant="secondary" size="sm" disabled={actionDisabled}
+                        onClick={() => { setReplacing(resume); replacementRef.current?.click(); }}>
+                        Replace
+                      </Button>
                       {busy && (
                         <LoaderCircle
                           className="mr-1 size-4 animate-spin text-slate-400"
@@ -266,7 +301,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                           type="button"
                           variant="secondary"
                           size="sm"
-                          disabled={busy}
+                          disabled={actionDisabled}
                           aria-expanded={preview?.id === resume.id}
                           onClick={() => void togglePreview(resume)}
                         >
@@ -278,7 +313,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                         type="button"
                         variant="secondary"
                         size="sm"
-                        disabled={busy}
+                        disabled={actionDisabled}
                         onClick={() => void open(resume)}
                       >
                         <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -287,7 +322,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                       {!resume.is_default && (
                         <IconButton
                           label="Make default"
-                          disabled={busy}
+                          disabled={actionDisabled}
                           onClick={() => void makeDefault(resume)}
                         >
                           <Star className="size-4" aria-hidden="true" />
@@ -295,7 +330,7 @@ export function ResumeManager({ compact = false }: { compact?: boolean }) {
                       )}
                       <IconButton
                         label="Delete"
-                        disabled={busy}
+                        disabled={actionDisabled}
                         onClick={() => setConfirmDeleteId(resume.id)}
                         danger
                       >

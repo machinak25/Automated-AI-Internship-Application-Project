@@ -1,0 +1,11 @@
+{
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "boardId": "stripe",
+      "company": "Stripe",
+      "enabled": true,
+      "accessReviewed": true
+    }
+  ]
+}

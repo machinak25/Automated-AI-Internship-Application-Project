@@ -55,6 +55,7 @@ function rowsFor(key: SectionKey, data: AccountData, email: string): Row[] {
         { label: "Legal name", value: fullNameOf(p) },
         { label: "Preferred name", value: p?.preferred_name ?? "" },
         { label: "Email", value: email },
+        ...(p?.contact_email ? [{ label: "Resume contact email", value: p.contact_email }] : []),
         {
           label: "Phone",
           value: p?.phone
@@ -246,11 +247,11 @@ export function SectionSummary({ sectionKey }: { sectionKey: SectionKey }) {
   return (
     <div className="space-y-5">
       {rows.length > 0 && (
-        <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {rows.map((row) => (
             <div key={row.label} className={row.wide ? "sm:col-span-2" : undefined}>
-              <dt className="text-[12px] font-medium text-slate-500">{row.label}</dt>
-              <dd className="mt-0.5 whitespace-pre-line break-words text-sm text-navy-900">
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{row.label}</dt>
+              <dd className="mt-1.5 whitespace-pre-line break-words text-sm text-navy-900">
                 {row.value || <span className="text-slate-400">Not provided</span>}
               </dd>
             </div>

@@ -162,7 +162,7 @@ export function EntriesEditor({ types, onEditingChange }: EntriesEditorProps) {
             )}
 
             {items.length > 0 && (
-              <ul className="mb-3 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+              <ul className="mb-3 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
                 {items.map((entry) => {
                   if (editing?.entry?.id === entry.id) {
                     return (
@@ -254,7 +254,7 @@ export function EntriesEditor({ types, onEditingChange }: EntriesEditorProps) {
             )}
 
             {addingHere ? (
-              <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4">
                 <EntryForm type={type} entry={null} onDone={() => setEditing(null)} />
               </div>
             ) : (

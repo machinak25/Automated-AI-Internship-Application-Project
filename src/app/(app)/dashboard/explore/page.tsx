@@ -11,16 +11,16 @@ export default function ExplorePage() {
     <>
       <PageHeader
         title="Explore Opportunities"
-        description="Internships and other openings matched to your major, university, and graduation year."
+        description="Browse published internships while personalized opportunity matching is being built."
       />
       <EmptyState
         icon={<Compass aria-hidden="true" />}
-        badge="Coming soon"
-        title="No opportunities to show yet"
-        description="Opportunity matching is still being built. Keep your profile up to date so your matches are ready when it launches."
+        badge="Internship discovery"
+        title="Start with internships"
+        description="Internship discovery is available now. Search employer listings and save the roles you want to pursue. Personalized matching is coming later."
         action={
-          <ButtonLink href="/profile" variant="secondary" size="sm">
-            Review profile
+          <ButtonLink href="/internships" variant="secondary" size="sm">
+            Browse internships
           </ButtonLink>
         }
       />

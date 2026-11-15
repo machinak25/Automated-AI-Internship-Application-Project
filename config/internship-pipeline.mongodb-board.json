@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "sources": [],
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "boardId": "mongodb",
+      "enabled": false,
+      "blocked": false,
+      "policy": {
+        "status": "pending",
+        "scope": "discovery_only",
+        "discover": false,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Identity matched only. Employer job API access, storage and publication have not been authorized.",
+        "reviewedBy": "",
+        "expiresAt": null
+      }
+    }
+  ]
+}

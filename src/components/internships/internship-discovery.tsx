@@ -1,0 +1,739 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
+import { Bookmark, BriefcaseBusiness, LoaderCircle } from "lucide-react";
+import { AppSidebar, ShellFrame } from "@/components/app/app-sidebar";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Notice } from "@/components/ui/notice";
+import { isSchemaError, type DbError } from "@/lib/db-errors";
+import {
+  INTERNSHIPS_PATH,
+  INTERNSHIP_ID,
+  SAVED_INTERNSHIPS_HREF,
+  hasActiveFilters,
+  type DiscoveryState,
+} from "@/lib/internship-view";
+import {
+  INTERNSHIP_COLUMNS,
+  INTERNSHIP_PAGE_SIZE,
+  queryInternships,
+  type Internship,
+  type InternshipFilters,
+} from "@/lib/internships";
+import { displayName, fetchProfile } from "@/lib/profile";
+import { supabase } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import { DiscoveryRail, type Shortlist, type ShortlistItem } from "./discovery-rail";
+import { FilterToolbar } from "./filter-toolbar";
+import { InternshipCard, InternshipCardSkeleton } from "./internship-card";
+import { InternshipDetails } from "./internship-details";
+import type { SaveState } from "./listing-parts";
+import { isPlainClick, useDiscoveryUrl, useUrlText } from "./use-discovery-url";
+
+const CLEARED: Partial<DiscoveryState> = {
+  search: "",
+  location: "",
+  workMode: "",
+  category: "",
+  sort: "newest",
+  savedOnly: false,
+  page: 0,
+};
+
+/** The details panel sits beside the feed from this width up; below it, it covers the page. */
+const SPLIT_VIEW = "(min-width: 1280px)";
+
+function subscribeToSplitView(onChange: () => void) {
+  const media = window.matchMedia(SPLIT_VIEW);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function errorMessage(error: DbError) {
+  return isSchemaError(error)
+    ? "Internship discovery is being set up. Please check back soon."
+    : "We couldn’t load internships. Please check your connection and try again.";
+}
+
+type Auth = { loading: boolean; userId: string | null; email: string };
+type Results = { key: string; jobs: Internship[]; count: number; error: string | null };
+type Detail = { key: string; job: Internship | null; error: string | null };
+type Bookmarks = { key: string; ids: string[]; error: string | null };
+
+export function InternshipDiscovery() {
+  const { state, hrefFor, push, replace } = useDiscoveryUrl();
+  const selectedId = state.job;
+  const validSelection = INTERNSHIP_ID.test(selectedId);
+
+  // ---- Session -------------------------------------------------------------
+  // The page is public, so it tracks the session itself instead of using the
+  // signed-in SessionProvider (which redirects visitors to /login).
+  const [auth, setAuth] = useState<Auth>({ loading: true, userId: null, email: "" });
+  const authUser = useRef<string | null>(null);
+  const userId = auth.userId;
+  const [profileName, setProfileName] = useState<{ userId: string; name: string } | null>(null);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      authUser.current = session?.user.id ?? null;
+      setAuth({ loading: false, userId: authUser.current, email: session?.user.email ?? "" });
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    fetchProfile(userId)
+      .then(({ profile }) => {
+        if (active) setProfileName({ userId, name: displayName(profile, "") });
+      })
+      .catch(() => {
+        /* The sidebar falls back to the account email. */
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  // ---- Filters -------------------------------------------------------------
+  const commitSearch = useCallback((search: string) => replace({ search, page: 0 }), [replace]);
+  const commitLocation = useCallback(
+    (location: string) => replace({ location, page: 0 }),
+    [replace]
+  );
+  const [searchText, setSearchText] = useUrlText(state.search, commitSearch);
+  const [locationText, setLocationText] = useUrlText(state.location, commitLocation);
+
+  const savedOnly = state.savedOnly && Boolean(userId);
+  /** "Saved only" needs an account: wait for the session, then ask the visitor to sign in. */
+  const needsAccount = state.savedOnly && !userId;
+  const resultsKey = JSON.stringify({
+    search: state.search,
+    location: state.location,
+    workMode: state.workMode,
+    category: state.category,
+    sort: state.sort,
+    page: state.page,
+    savedOnly,
+    userId: savedOnly ? userId : null,
+  });
+
+  // ---- Listings ------------------------------------------------------------
+  const [results, setResults] = useState<Results>({ key: "", jobs: [], count: 0, error: null });
+  const [detail, setDetail] = useState<Detail>({ key: "", job: null, error: null });
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    if (needsAccount) return;
+    const controller = new AbortController();
+    const parsed = JSON.parse(resultsKey) as InternshipFilters & { userId: string | null };
+    async function load() {
+      try {
+        const { data, count, error } = await queryInternships(parsed, parsed.userId).abortSignal(
+          controller.signal
+        );
+        if (controller.signal.aborted) return;
+        const jobs = (data ?? []) as unknown as Internship[];
+        // A page past the end (for example after un-saving its last listing)
+        // falls back to the first page instead of showing an empty list.
+        if (!error && jobs.length === 0 && (count ?? 0) > 0 && parsed.page > 0) {
+          replace({ page: 0 });
+          return;
+        }
+        setResults({
+          key: resultsKey,
+          jobs,
+          count: count ?? 0,
+          error: error ? errorMessage(error) : null,
+        });
+      } catch {
+        if (!controller.signal.aborted) {
+          setResults({
+            key: resultsKey,
+            jobs: [],
+            count: 0,
+            error: "We couldn’t load internships. Please try again.",
+          });
+        }
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [resultsKey, needsAccount, retry, replace]);
+
+  const fresh = results.key === resultsKey;
+  // While new results load, the previous ones stay on screen (dimmed) so the
+  // feed doesn't flash empty on every keystroke.
+  const shown = needsAccount ? null : fresh || (results.key && !results.error) ? results : null;
+  const updating = !needsAccount && !fresh;
+  const listJob = (validSelection && shown?.jobs.find((job) => job.id === selectedId)) || null;
+  const needsDetailFetch = validSelection && !listJob;
+
+  useEffect(() => {
+    if (!needsDetailFetch) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await supabase
+          .from("internships")
+          .select(INTERNSHIP_COLUMNS)
+          .eq("id", selectedId)
+          .eq("is_active", true)
+          .eq("is_approved", true)
+          .abortSignal(controller.signal)
+          .maybeSingle();
+        if (!controller.signal.aborted) {
+          setDetail({
+            key: selectedId,
+            job: data as Internship | null,
+            error: error ? errorMessage(error) : null,
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setDetail({
+            key: selectedId,
+            job: null,
+            error: "We couldn’t load this internship. Please try again.",
+          });
+        }
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [needsDetailFetch, selectedId, retry]);
+
+  const fetched = detail.key === selectedId ? detail : null;
+  const detailJob = listJob ?? fetched?.job ?? null;
+  const detailLoading = needsDetailFetch && !fetched;
+  const detailError = !selectedId
+    ? null
+    : !validSelection
+      ? "This internship link is invalid."
+      : listJob
+        ? null
+        : (fetched?.error ?? null);
+
+  // ---- Bookmarks -----------------------------------------------------------
+  const [bookmarkState, setBookmarkState] = useState<Bookmarks>({ key: "", ids: [], error: null });
+  const [pending, setPending] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState("");
+  const [shortlistVersion, setShortlistVersion] = useState(0);
+  const [shortlistState, setShortlistState] = useState<{
+    userId: string;
+    data: Shortlist;
+  } | null>(null);
+
+  const visibleIds = Array.from(
+    new Set([...(shown?.jobs ?? []), ...(detailJob ? [detailJob] : [])].map((job) => job.id))
+  )
+    .sort()
+    .join(",");
+  const bookmarksKey = userId ? `${userId}:${visibleIds}` : "";
+  const bookmarksLoading = Boolean(userId && bookmarkState.key !== bookmarksKey);
+  const savedIds = bookmarkState.key === bookmarksKey ? bookmarkState.ids : [];
+  const bookmarkError = userId && bookmarkState.key === bookmarksKey ? bookmarkState.error : null;
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    const ids = visibleIds ? visibleIds.split(",") : [];
+    const failed = "We couldn’t load your saved internships. Please try again.";
+    async function load() {
+      try {
+        const response = ids.length
+          ? await supabase
+              .from("saved_internships")
+              .select("internship_id")
+              .eq("user_id", userId!)
+              .in("internship_id", ids)
+              .abortSignal(controller.signal)
+          : { data: [], error: null };
+        if (!controller.signal.aborted) {
+          setBookmarkState({
+            key: bookmarksKey,
+            ids: (response.data ?? []).map((row) => row.internship_id),
+            error: response.error ? failed : null,
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) setBookmarkState({ key: bookmarksKey, ids: [], error: failed });
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [bookmarksKey, visibleIds, userId, retry]);
+
+  // The visitor's most recent saves, for the right-hand column.
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, count, error } = await supabase
+          .from("saved_internships")
+          .select("internship_id,created_at,internships!inner(id,title,company)", { count: "exact" })
+          .eq("user_id", userId!)
+          .order("created_at", { ascending: false })
+          .limit(4)
+          .abortSignal(controller.signal);
+        if (controller.signal.aborted) return;
+        if (error) {
+          setShortlistState({ userId: userId!, data: { status: "error" } });
+          return;
+        }
+        const rows = (data ?? []) as unknown as Array<{
+          internships: ShortlistItem | ShortlistItem[] | null;
+        }>;
+        const items = rows.flatMap((row) => row.internships ?? []);
+        setShortlistState({
+          userId: userId!,
+          data: { status: "ready", count: count ?? items.length, items },
+        });
+      } catch {
+        if (!controller.signal.aborted) {
+          setShortlistState({ userId: userId!, data: { status: "error" } });
+        }
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [userId, shortlistVersion, retry]);
+
+  const shortlist: Shortlist =
+    userId && shortlistState?.userId === userId ? shortlistState.data : { status: "loading" };
+
+  async function toggleSaved(job: Internship) {
+    if (!userId || pending.includes(job.id) || bookmarksLoading || bookmarkError) return;
+    const account = userId;
+    const wasSaved = savedIds.includes(job.id);
+    setPending((current) => [...current, job.id]);
+    setSaveError("");
+    try {
+      const { error } = wasSaved
+        ? await supabase
+            .from("saved_internships")
+            .delete()
+            .eq("user_id", account)
+            .eq("internship_id", job.id)
+        : await supabase.from("saved_internships").insert({ user_id: account, internship_id: job.id });
+      if (error && error.code !== "23505") throw error;
+      if (authUser.current !== account) return;
+      setBookmarkState((current) =>
+        current.key === bookmarksKey
+          ? {
+              ...current,
+              ids: wasSaved
+                ? current.ids.filter((id) => id !== job.id)
+                : [...new Set([...current.ids, job.id])],
+            }
+          : current
+      );
+      setShortlistVersion((current) => current + 1);
+      // Removing a bookmark while viewing only saved listings refreshes the list.
+      if (savedOnly && wasSaved) setRetry((current) => current + 1);
+    } catch {
+      if (authUser.current === account) {
+        setSaveError(
+          "We couldn’t update your saved internships. The listing may no longer be available. Please try again."
+        );
+      }
+    } finally {
+      setPending((current) => current.filter((id) => id !== job.id));
+    }
+  }
+
+  function saveStateFor(job: Internship): SaveState {
+    return {
+      signedIn: Boolean(userId),
+      saved: savedIds.includes(job.id),
+      busy: pending.includes(job.id),
+      unavailable: bookmarksLoading || Boolean(bookmarkError),
+    };
+  }
+
+  // ---- Details panel -------------------------------------------------------
+  const splitView = useSyncExternalStore(
+    subscribeToSplitView,
+    () => window.matchMedia(SPLIT_VIEW).matches,
+    () => false
+  );
+  const overlay = Boolean(selectedId) && !splitView;
+  const panelRef = useRef<HTMLElement>(null);
+  const feedRef = useRef<HTMLElement>(null);
+  /** True when this page added the history entry for the open listing. */
+  const openedHere = useRef(false);
+  const previousSelection = useRef(selectedId);
+
+  function openJob(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    if (id === selectedId) return;
+    if (selectedId) {
+      // Switching between listings keeps a single history entry, so Back
+      // returns to the feed rather than replaying every listing viewed.
+      replace({ job: id });
+    } else {
+      push({ job: id });
+      openedHere.current = true;
+    }
+  }
+
+  const closeJob = useCallback(() => {
+    if (openedHere.current) {
+      openedHere.current = false;
+      window.history.back();
+    } else {
+      replace({ job: "" });
+    }
+  }, [replace]);
+
+  useEffect(() => {
+    function onPopState() {
+      if (!new URLSearchParams(window.location.search).get("job")) openedHere.current = false;
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Escape closes the panel.
+  useEffect(() => {
+    if (!selectedId) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, select, textarea")) return;
+      closeJob();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selectedId, closeJob]);
+
+  // Move focus into the panel when a listing opens, and back to its card when it closes.
+  useEffect(() => {
+    const previous = previousSelection.current;
+    previousSelection.current = selectedId;
+    if (previous === selectedId) return;
+    if (selectedId) {
+      panelRef.current?.focus({ preventScroll: true });
+      document
+        .querySelector(`[data-job-card="${CSS.escape(selectedId)}"]`)
+        ?.scrollIntoView({ block: "nearest" });
+    } else if (previous) {
+      document
+        .querySelector<HTMLElement>(`[data-job-link="${CSS.escape(previous)}"]`)
+        ?.focus({ preventScroll: true });
+    }
+  }, [selectedId]);
+
+  // The page behind a full-screen panel shouldn't scroll.
+  useEffect(() => {
+    if (!overlay) return;
+    document.body.classList.add("overflow-hidden");
+    return () => document.body.classList.remove("overflow-hidden");
+  }, [overlay]);
+
+  // ---- Actions -------------------------------------------------------------
+  function changeFilters(change: Partial<DiscoveryState>) {
+    replace({ ...change, page: 0 });
+  }
+
+  function clearFilters() {
+    replace(CLEARED);
+  }
+
+  function goToPage(page: number) {
+    push({ page });
+    feedRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }
+
+  function showSaved(event: MouseEvent<HTMLAnchorElement>) {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    push({ ...CLEARED, savedOnly: true });
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+  }
+
+  const filtered = hasActiveFilters(state);
+  const count = shown?.count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(count / INTERNSHIP_PAGE_SIZE));
+  const noun = `${savedOnly ? "saved " : ""}${count === 1 ? "opportunity" : "opportunities"}`;
+  const account = auth.loading
+    ? "loading"
+    : userId
+      ? {
+          name: (profileName?.userId === userId && profileName.name) || auth.email,
+          email: auth.email,
+          signOut,
+        }
+      : null;
+
+  return (
+    <ShellFrame
+      logoHref={userId ? "/dashboard" : "/"}
+      navigationInert={overlay}
+      sidebar={(close) => (
+        <AppSidebar
+          activeHref={state.savedOnly ? SAVED_INTERNSHIPS_HREF : INTERNSHIPS_PATH}
+          account={account}
+          onNavigate={close}
+        />
+      )}
+    >
+      <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#f6f7f2] lg:min-h-dvh xl:h-dvh xl:min-h-0 xl:overflow-hidden">
+        <FilterToolbar
+          inert={overlay}
+          state={state}
+          searchText={searchText}
+          locationText={locationText}
+          filtered={filtered}
+          onSearchText={setSearchText}
+          onLocationText={setLocationText}
+          onChange={changeFilters}
+          onClear={clearFilters}
+        />
+
+        <div
+          className={cn(
+            "mx-auto w-full max-w-[1600px] flex-1 xl:grid xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]",
+            selectedId
+              ? "xl:grid-cols-[minmax(21rem,26rem)_minmax(0,1fr)]"
+              : "xl:grid-cols-[minmax(0,1fr)_18rem]"
+          )}
+        >
+          <section
+            ref={feedRef}
+            inert={overlay}
+            aria-label="Internship results"
+            className={cn(
+              "discovery-scrollbar relative min-w-0 px-4 py-6 sm:px-6 xl:overflow-y-auto",
+              selectedId && "xl:px-4"
+            )}
+          >
+            <div className="@container">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+                <div role="status" aria-live="polite">
+                  {needsAccount ? (
+                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                      Saved internships
+                    </p>
+                  ) : !shown ? (
+                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                      Finding internships…
+                    </p>
+                  ) : shown.error ? (
+                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                      Listings unavailable
+                    </p>
+                  ) : (
+                    <p className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-[#4d6046]">
+                      <span>
+                        <span className="tabular-nums">{count}</span> {noun}
+                      </span>
+                      {updating && (
+                        <LoaderCircle
+                          className="size-4 animate-spin text-slate-400"
+                          aria-label="Updating results"
+                        />
+                      )}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[11px] text-[#929c8b]">
+                    {state.sort === "deadline"
+                      ? "Sorted by application deadline"
+                      : "Newest first"}{" "}
+                    · Posted by employers · You apply on their site
+                  </p>
+                </div>
+                {shown && !shown.error && totalPages > 1 && (
+                  <p className="text-[13px] tabular-nums text-slate-500 @max-xl:hidden">
+                    Page {state.page + 1} of {totalPages}
+                  </p>
+                )}
+              </div>
+
+              {(saveError || bookmarkError) && (
+                <div className="mb-4">
+                  <Notice tone="error">{saveError || bookmarkError}</Notice>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => {
+                      setSaveError("");
+                      setRetry((current) => current + 1);
+                    }}
+                  >
+                    Retry saved internships
+                  </Button>
+                </div>
+              )}
+
+              {needsAccount ? (
+                auth.loading ? (
+                  <FeedSkeleton />
+                ) : (
+                  <EmptyState
+                    icon={<Bookmark aria-hidden="true" />}
+                    title="Sign in to see your saved internships"
+                    description="Your shortlist is kept with your account. Log in, or keep browsing every published internship."
+                    action={
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <ButtonLink href="/login" size="sm">
+                          Log in
+                        </ButtonLink>
+                        <Button variant="secondary" size="sm" onClick={clearFilters}>
+                          Browse all internships
+                        </Button>
+                      </div>
+                    }
+                  />
+                )
+              ) : !shown ? (
+                <FeedSkeleton />
+              ) : shown.error ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                  <Notice tone="error">{shown.error}</Notice>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="mt-4"
+                    onClick={() => setRetry((current) => current + 1)}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : shown.jobs.length === 0 ? (
+                <EmptyState
+                  icon={<BriefcaseBusiness aria-hidden="true" />}
+                  title={
+                    savedOnly
+                      ? "Your shortlist starts here"
+                      : filtered
+                        ? "No internships match these filters"
+                        : "New opportunities are on the way"
+                  }
+                  description={
+                    savedOnly
+                      ? "Save an internship to keep it here. Closed or unavailable listings are hidden."
+                      : filtered
+                        ? "Try a broader search or clear your filters."
+                        : "There are no approved active listings yet. Check back as employer boards are added."
+                  }
+                  action={
+                    filtered ? (
+                      <Button variant="secondary" size="sm" onClick={clearFilters}>
+                        {savedOnly ? "Browse all internships" : "Clear filters"}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <>
+                  <ul
+                    aria-busy={updating || undefined}
+                    className={cn(
+                      "space-y-4 transition-opacity duration-150 @xl:space-y-5",
+                      updating && "opacity-60"
+                    )}
+                  >
+                    {shown.jobs.map((job) => (
+                      <li key={job.id}>
+                        <InternshipCard
+                          job={job}
+                          href={hrefFor({ job: job.id })}
+                          selected={job.id === selectedId}
+                          save={saveStateFor(job)}
+                          onToggleSave={() => void toggleSaved(job)}
+                          onOpen={(event) => openJob(event, job.id)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                  {totalPages > 1 && (
+                    <nav
+                      aria-label="Internship result pages"
+                      className="mt-6 flex items-center justify-between gap-3"
+                    >
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={state.page === 0}
+                        onClick={() => goToPage(state.page - 1)}
+                      >
+                        Previous
+                      </Button>
+                      <span className="text-[13px] tabular-nums text-slate-500">
+                        Page {state.page + 1} of {totalPages}
+                      </span>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={state.page + 1 >= totalPages}
+                        onClick={() => goToPage(state.page + 1)}
+                      >
+                        Next
+                      </Button>
+                    </nav>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+
+          {selectedId ? (
+            <InternshipDetails
+              key={selectedId}
+              job={detailJob}
+              loading={detailLoading}
+              error={detailError}
+              save={detailJob ? saveStateFor(detailJob) : null}
+              onToggleSave={() => {
+                if (detailJob) void toggleSaved(detailJob);
+              }}
+              overlay={overlay}
+              closeHref={hrefFor({ job: "" })}
+              panelRef={panelRef}
+              onClose={closeJob}
+              onRetry={() => setRetry((current) => current + 1)}
+            />
+          ) : (
+            <DiscoveryRail
+              className="relative hidden py-5 pr-6 xl:block xl:overflow-y-auto"
+              signedIn={auth.loading ? null : Boolean(userId)}
+              shortlist={shortlist}
+              hrefForJob={(id) => hrefFor({ job: id })}
+              savedHref={SAVED_INTERNSHIPS_HREF}
+              onOpenJob={openJob}
+              onShowSaved={showSaved}
+            />
+          )}
+        </div>
+      </div>
+    </ShellFrame>
+  );
+}
+
+function FeedSkeleton() {
+  return (
+    <div role="status" className="space-y-3">
+      <span className="sr-only">Loading internships…</span>
+      {[0, 1, 2, 3].map((index) => (
+        <InternshipCardSkeleton key={index} />
+      ))}
+    </div>
+  );
+}

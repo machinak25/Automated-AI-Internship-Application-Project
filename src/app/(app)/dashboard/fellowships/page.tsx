@@ -10,6 +10,7 @@ export default function FellowshipsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Make space for bigger ideas"
         title="Fellowships"
         description="Funded programs, scholarships, and academic awards you may be eligible for."
       />

@@ -22,6 +22,7 @@ import { confirmDiscard, useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import { SectionSummary } from "./section-summary";
 import { SECTION_FORMS } from "./sections";
 import { StatusBadge } from "./status-badge";
+import { AnswerSources } from "@/components/resume/answer-sources";
 
 /**
  * The student's whole profile on one page: every saved answer, grouped into
@@ -71,28 +72,30 @@ export function ProfileOverview() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
+        eyebrow="Your story, all in one place"
         title="Profile"
         description="Everything Applyra knows about you, in one place. Edit any section; changes update the same record everywhere, so nothing is ever duplicated."
       />
 
+      <AnswerSources />
       {/* Identity and completion */}
-      <Card className="p-6">
+      <Card tone="sage" className="p-5 sm:p-7">
         <div className="flex flex-wrap items-start gap-4">
           <div
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white"
+            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-extrabold text-brand-700"
           >
             {name.charAt(0).toUpperCase() || "A"}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-semibold tracking-tight text-navy-900">{name}</p>
+            <p className="truncate text-xl font-extrabold tracking-tight text-navy-900">{name}</p>
             <p className="truncate text-sm text-slate-500">{email}</p>
             {subtitle.length > 0 && (
               <p className="mt-1 text-[13px] text-slate-500">{subtitle.join(" · ")}</p>
             )}
           </div>
           <div className="text-right">
-            <p className="text-2xl font-semibold tabular-nums tracking-tight text-navy-900">
+            <p className="text-3xl font-extrabold tabular-nums tracking-tight text-navy-900">
               {completion.percent}%
             </p>
             <p className="text-[12px] text-slate-500">
@@ -113,7 +116,7 @@ export function ProfileOverview() {
         </p>
 
         {!isOnboardingComplete(profile) && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-100 bg-brand-50 px-4 py-3">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3">
             <p className="text-[13px] text-navy-900">
               You haven&apos;t finished the quick setup yet. It takes about two minutes and uses
               what you&apos;ve already entered.
@@ -127,7 +130,7 @@ export function ProfileOverview() {
       </Card>
 
       {/* Sections */}
-      <div className="mt-5 space-y-5">
+      <div className="mt-6 space-y-6">
         {SECTION_ORDER.map((key) => {
           const meta = SECTION_META[key];
           const isEditing = editing === key;
@@ -135,10 +138,10 @@ export function ProfileOverview() {
 
           return (
             <Card key={key} id={key} className="scroll-mt-20">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[15px] font-semibold text-navy-900">{meta.title}</h2>
+                    <h2 className="text-base font-extrabold tracking-tight text-navy-900">{meta.title}</h2>
                     <StatusBadge
                       status={statusOf(completion.checks[key])}
                       optional={meta.optional}
@@ -153,7 +156,7 @@ export function ProfileOverview() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[13px] text-slate-500">{meta.description}</p>
+                  <p className="mt-1 text-[13px] leading-6 text-slate-500">{meta.description}</p>
                 </div>
                 {!isEditing && (
                   <Button
@@ -186,13 +189,13 @@ export function ProfileOverview() {
 
         {/* Resume */}
         <Card id="resume" className="scroll-mt-20">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[15px] font-semibold text-navy-900">Resume</h2>
+                <h2 className="text-base font-extrabold tracking-tight text-navy-900">Resume</h2>
                 <StatusBadge status={resumes.length > 0 ? "complete" : "empty"} />
               </div>
-              <p className="mt-0.5 text-[13px] text-slate-500">
+              <p className="mt-1 text-[13px] leading-6 text-slate-500">
                 Stored privately. Upload, preview, replace, or set a default.
               </p>
             </div>
@@ -225,7 +228,7 @@ export function ProfileOverview() {
         {/* Account */}
         <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold text-navy-900">Account</h2>
+            <h2 className="text-base font-extrabold tracking-tight text-navy-900">Account</h2>
             <p className="mt-1 truncate text-sm text-slate-500">
               Signed in as <span className="font-medium text-slate-700">{email}</span>
             </p>

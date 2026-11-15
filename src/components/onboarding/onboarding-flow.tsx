@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ResumeManager } from "@/components/app/resume-manager";
 import {
   InterestsFields,
   LinksFields,
@@ -34,7 +35,7 @@ import { ONBOARDING_STEP_COUNT } from "@/lib/setup";
 import { cn } from "@/lib/utils";
 
 type Step = {
-  key: "about" | "looking" | "interests" | "links" | "preferences";
+  key: "about" | "looking" | "interests" | "links" | "preferences" | "resume";
   title: string;
   heading: string;
   description: string;
@@ -42,7 +43,7 @@ type Step = {
   /** Nonessential steps can be skipped. */
   skippable: boolean;
   /** True when the profile already has what this step asks for. */
-  isAnswered: (profile: Profile | null) => boolean;
+  isAnswered: (profile: Profile | null, hasResume: boolean) => boolean;
 };
 
 const STEPS: Step[] = [
@@ -93,11 +94,21 @@ const STEPS: Step[] = [
     isAnswered: (p) =>
       Boolean(p?.preferred_locations || p?.target_roles || (p?.work_modes.length ?? 0) > 0),
   },
+  {
+    key: "resume",
+    title: "Resume",
+    heading: "Add your resume",
+    description: "Keep your resume ready for applications. Not ready yet? Skip this step and add it from your dashboard later.",
+    groups: [],
+    skippable: true,
+    isAnswered: (_profile, hasResume) => hasResume,
+  },
 ];
 
-export function OnboardingFlow() {
+export function OnboardingFlow({ skipResume = false, onFinished }: { skipResume?: boolean; onFinished?: () => void } = {}) {
+  const steps = skipResume ? STEPS.slice(0, -1) : STEPS;
   const router = useRouter();
-  const { userId, profile, setProfile } = useSession();
+  const { userId, profile, setProfile, resumes } = useSession();
 
   // Decided once, when the flow opens:
   //  - `tracked`: new accounts record their progress so they're brought back
@@ -109,17 +120,20 @@ export function OnboardingFlow() {
   const [tracked] = useState(() => profile === null || profile.onboarding_step != null);
   const [stepIndex, setStepIndex] = useState(() => {
     if (profile?.onboarding_completed_at) return 0;
-    const resumeAt = Math.min(profile?.onboarding_step ?? 0, STEPS.length - 1);
-    const firstUnanswered = STEPS.findIndex((step) => !step.isAnswered(profile));
+    const resumeAt = Math.min(profile?.onboarding_step ?? 0, steps.length - 1);
+    const firstUnanswered = steps.findIndex((step) => !step.isAnswered(profile, resumes.length > 0));
     return firstUnanswered === -1 ? resumeAt : Math.max(firstUnanswered, resumeAt);
   });
   const [draft, setDraft] = useState<ProfileDraft>(() => toDraft(profile));
   const [errors, setErrors] = useState<DraftErrors>({});
   const [busy, setBusy] = useState<"save" | "skip" | null>(null);
+  const [resumeUploading, setResumeUploading] = useState(false);
   const [error, setError] = useState("");
 
-  const step = STEPS[stepIndex];
-  const isLast = stepIndex === STEPS.length - 1;
+  const step = steps[stepIndex];
+  const isLast = stepIndex === steps.length - 1;
+  const hasResume = resumes.length > 0;
+  const navigationBusy = busy !== null || resumeUploading;
 
   function update(patch: Partial<ProfileDraft>) {
     setDraft((current) => ({ ...current, ...patch }));
@@ -135,6 +149,7 @@ export function OnboardingFlow() {
   }
 
   function show(index: number) {
+    if (navigationBusy) return;
     setStepIndex(index);
     setErrors({});
     setError("");
@@ -143,10 +158,11 @@ export function OnboardingFlow() {
 
   /** Saves `fields` plus onboarding progress, then moves on or finishes. */
   async function advance(fields: Partial<Profile>, kind: "save" | "skip") {
+    if (navigationBusy) return;
     const patch: Partial<Profile> = { ...fields };
     if (isLast) {
       patch.onboarding_step = ONBOARDING_STEP_COUNT;
-      patch.onboarding_completed_at =
+      if (!onFinished) patch.onboarding_completed_at =
         profile?.onboarding_completed_at ?? new Date().toISOString();
     } else if (tracked) {
       patch.onboarding_step = Math.max(profile?.onboarding_step ?? 0, stepIndex + 1);
@@ -166,7 +182,8 @@ export function OnboardingFlow() {
 
     if (isLast) {
       // Keep the button in its loading state while the dashboard loads.
-      router.replace("/dashboard");
+      if (onFinished) onFinished();
+      else router.replace("/dashboard");
       return;
     }
     setBusy(null);
@@ -175,7 +192,11 @@ export function OnboardingFlow() {
 
   function handleContinue(event: React.FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (navigationBusy) return;
+    if (step.key === "resume" && !hasResume) {
+      setError("Upload a resume or choose Skip for now.");
+      return;
+    }
 
     const nextErrors = validateDraft(draft, step.groups, { requireOpportunityTypes: true });
     setErrors(nextErrors);
@@ -192,23 +213,23 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       {/* Progress */}
-      <div className="mb-8">
+      <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between text-[13px]">
           <span className="font-medium text-brand-600">
-            Step {stepIndex + 1} of {STEPS.length}
+            Step {stepIndex + 1} of {steps.length}
           </span>
           <span className="text-slate-500">{step.title}</span>
         </div>
-        <ol className="mt-3 flex items-center gap-2" aria-label="Setup progress">
-          {STEPS.map((item, index) => {
+        <ol className="mt-3 flex items-center gap-1.5 sm:gap-2" aria-label="Setup progress">
+          {steps.map((item, index) => {
             const done = index < stepIndex;
             const current = index === stepIndex;
             return (
-              <li key={item.key} className="flex flex-1 items-center gap-2 last:flex-none">
+              <li key={item.key} className="flex flex-1 items-center gap-1.5 last:flex-none sm:gap-2">
                 <button
                   type="button"
-                  onClick={() => done && !busy && show(index)}
-                  disabled={!done}
+                  onClick={() => done && show(index)}
+                  disabled={!done || navigationBusy}
                   aria-current={current ? "step" : undefined}
                   aria-label={`Step ${index + 1}: ${item.title}${done ? " (done)" : ""}`}
                   className={cn(
@@ -220,7 +241,7 @@ export function OnboardingFlow() {
                 >
                   {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
                 </button>
-                {index < STEPS.length - 1 && (
+                {index < steps.length - 1 && (
                   <span
                     aria-hidden="true"
                     className={cn("h-px flex-1", done ? "bg-navy-900" : "bg-slate-200")}
@@ -233,10 +254,10 @@ export function OnboardingFlow() {
       </div>
 
       <form key={step.key} onSubmit={handleContinue} noValidate className="animate-fade-in">
-        <h1 className="text-2xl font-semibold tracking-tight text-navy-900">{step.heading}</h1>
-        <p className="mt-1.5 text-sm leading-6 text-slate-500">{step.description}</p>
+        <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-navy-900 sm:text-4xl">{step.heading}</h1>
+        <p className="mt-3 text-sm leading-7 text-slate-500">{step.description}</p>
 
-        <Card className="mt-6 grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+        <Card className="mt-6 grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
           {step.key === "about" && (
             <>
               <Field
@@ -307,6 +328,15 @@ export function OnboardingFlow() {
           {step.key === "preferences" && (
             <PreferenceFields {...fieldProps} showAvailability={false} />
           )}
+          {step.key === "resume" && (
+            <div className="min-w-0 sm:col-span-2">
+              <ResumeManager
+                compact
+                disabled={busy !== null}
+                onUploadingChange={setResumeUploading}
+              />
+            </div>
+          )}
         </Card>
 
         {error && (
@@ -322,7 +352,7 @@ export function OnboardingFlow() {
                 type="button"
                 variant="ghost"
                 onClick={() => show(stepIndex - 1)}
-                disabled={busy !== null}
+                disabled={navigationBusy}
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 Back
@@ -330,18 +360,22 @@ export function OnboardingFlow() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            {step.skippable && (
+            {step.skippable && !(step.key === "resume" && hasResume) && (
               <Button
                 type="button"
                 variant="secondary"
                 loading={busy === "skip"}
-                disabled={busy !== null}
+                disabled={navigationBusy}
                 onClick={() => void advance({}, "skip")}
               >
                 Skip for now
               </Button>
             )}
-            <Button type="submit" loading={busy === "save"} disabled={busy !== null}>
+            <Button
+              type="submit"
+              loading={busy === "save"}
+              disabled={navigationBusy || (step.key === "resume" && !hasResume)}
+            >
               {isLast ? "Finish" : "Continue"}
               {busy !== "save" && <ArrowRight className="size-4" aria-hidden="true" />}
             </Button>
