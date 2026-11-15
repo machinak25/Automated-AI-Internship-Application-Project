@@ -128,7 +128,7 @@ test('migration and reviewed prefill: preservation, RLS, consent ledger, quotas,
     for (let i=0;i<inputs.length;i++) {
       const [bytes,mime]=inputs[i], text=await extractResume(bytes,mime);
       // External AI is mocked here; extraction, grounding, review and PostgreSQL are real.
-      const parsed=await parseWithModel(text,'fixture-not-a-key',async()=>Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(draft())}]}]}));
+      const parsed=await parseWithModel(text,'fixture-not-a-key',async()=>Response.json({model:'gpt-6-luna',status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(draft())}]}]}));
       const job=(await claim(randomUUID(),String(8+i).repeat(64))).job;
       await ready(job.id,parsed);
       const context={profile:(await db.query('select * from public.profiles where user_id=$1',[U])).rows[0],questionnaire:(await db.query('select * from public.questionnaire_responses where user_id=$1',[U])).rows[0]};

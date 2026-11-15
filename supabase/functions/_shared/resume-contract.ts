@@ -82,7 +82,49 @@ function supported(fact: Fact, resume: string): boolean {
   if (key === "gpa" && !/\bgpa\b/.test(quote)) return false;
   if (key.endsWith("_url")) return quote.includes(value) || quote.includes(value.replace(/^https?:\/\//, ""));
   // Lists / paragraphs must consist entirely of quoted text, without paraphrases.
-  return value.split(/\n|; /).every(part => quote.includes(part.trim()));
+  // Split the RAW value: normalizing first would turn newline separators into spaces.
+  return fact.value.split(/\n|; /).every(part => quote.includes(normalized(part)));
+}
+
+// Skill-like lists may be re-grouped by the model ("React, Git, Tableau" from "React, Git, Data analysis, Tableau").
+// Each item must still be quoted as a whole item; unsupported items are dropped individually.
+const LIST_KEYS = new Set(["questionnaire.programming_languages", "questionnaire.software_tools",
+  "questionnaire.technical_skills", "questionnaire.languages_spoken"]);
+const ITEM_SPLIT = /\s*(?:\n|;|,|\||•|·)\s*/;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A whole list item in the quote: "Java" is not in "JavaScript", "C" is not in "C++", "React" is not in "React Native". */
+function itemInQuote(item: string, quote: string): boolean {
+  const items = quote.split(ITEM_SPLIT).flatMap(i => [i, i.includes(":") ? i.slice(i.lastIndexOf(":") + 1).trim() : i]);
+  if (items.includes(item)) return true;
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}+#])${escapeRegExp(item)}(?=$|\\s*[,;:)\\]|/•·.]|\\s+(?:and|or)\\b)`, "u").test(quote);
+}
+
+/**
+ * For list fields: the supported items of the value, or null if none is supported.
+ * The model sometimes "quotes" stitched evidence ("React, Git, Tableau" for "React, Git, Data analysis, Tableau").
+ * Such evidence is not trusted: each item is then checked against the résumé text itself (as a whole list item),
+ * and the evidence is replaced by the actual résumé line(s) the kept items come from.
+ */
+function supportedList(fact: Fact, resume: string, text: string): { value: string; evidence: string } | null {
+  // Never the plain substring test here: "java" is a substring of "javascript".
+  const quote = normalized(fact.evidence);
+  // Verbatim on word boundaries: evidence "git" must not count as quoted from "github".
+  const quoteIsVerbatim = Boolean(quote) && quote.length <= 10000 &&
+    new RegExp(`(?<![\\p{L}\\p{N}+#])${escapeRegExp(quote)}(?![\\p{L}\\p{N}+#])`, "u").test(resume);
+  const scope = quoteIsVerbatim ? quote : resume;
+  const items = fact.value.split(ITEM_SPLIT).map(s => s.trim()).filter(Boolean);
+  const kept = new Map<string, string>();
+  for (const raw of items) {
+    const item = normalized(raw);
+    if (!kept.has(item) && itemInQuote(item, scope)) kept.set(item, raw);
+  }
+  if (!kept.size) return null;
+  // Every item supported: keep the value exactly as written. Otherwise keep only the supported items.
+  const value = kept.size === items.length ? fact.value : [...kept.values()].join("; ");
+  if (quoteIsVerbatim) return { value, evidence: fact.evidence };
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => [...kept.keys()].some(item => itemInQuote(item, normalized(l))));
+  return { value, evidence: lines.join("\n").slice(0, 4000) };
 }
 
 /** Reject malformed shapes; discard unsupported facts rather than guessing. */
@@ -97,7 +139,12 @@ export function validateResumeDraft(input: unknown, text: string): ResumeDraft {
         || typeof raw.key !== "string" || typeof raw.value !== "string" || typeof raw.evidence !== "string"
         || !allowed.includes(raw.key)) throw new Error("invalid_model_output");
       const fact = { key: raw.key, value: raw.value.trim(), evidence: raw.evidence.trim() };
-      if (seen.has(fact.key) || !validValue(fact.key, fact.value) || !supported(fact, resume)) return [];
+      if (seen.has(fact.key) || !validValue(fact.key, fact.value)) return [];
+      if (LIST_KEYS.has(fact.key)) {
+        const checked = supportedList(fact, resume, text);
+        if (!checked) return [];
+        fact.value = checked.value; fact.evidence = checked.evidence;
+      } else if (!supported(fact, resume)) return [];
       seen.add(fact.key);
       return [fact];
     });

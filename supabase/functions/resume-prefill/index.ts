@@ -1,4 +1,8 @@
 import { createResumeHandler } from "./handler.ts";
+import { requireLunaModel, REQUIRED_OPENAI_MODEL } from "../_shared/openai-model.ts";
+
+// Fail closed: if OPENAI_MODEL is configured as anything other than gpt-6-luna, refuse to start.
+requireLunaModel(Deno.env.get("OPENAI_MODEL") ?? REQUIRED_OPENAI_MODEL);
 
 Deno.serve(createResumeHandler({
   url: Deno.env.get("SUPABASE_URL") ?? "",

@@ -30,15 +30,20 @@ test('structured model request has no tools or retained response, and validates 
   const parsed = await parseWithModel(lines.join('\n'), 'synthetic-not-a-key', async (url, options) => {
     calls++; const body = JSON.parse(options.body);
     assert.equal(url, 'https://api.openai.com/v1/responses'); assert.equal(body.store, false); assert.equal(body.model, MODEL);
+    assert.equal(MODEL, 'gpt-6-luna', 'GPT-6 Luna only');
     assert.equal(body.text.format.strict, true); assert.equal(body.max_output_tokens, 10000); assert.equal(body.tools, undefined);
-    return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(draft()) }] }] });
+    return Response.json({ model: 'gpt-6-luna', status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(draft()) }] }] });
   });
   assert.equal(calls, 1); assert.equal(parsed.entries.length, 5);
 });
 test('API limits, failures, refusal, truncation and malformed output fail safely without hidden paid retries', async () => {
   for (const [response, code] of [[new Response('', { status: 429 }), 'provider_busy'], [new Response('', { status: 500 }), 'provider_unavailable'],
-    [Response.json({ status: 'incomplete' }), 'incomplete_model_output'], [Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal' }] }] }), 'model_refused'],
-    [Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'bad json' }] }] }), 'invalid_model_output']]) {
+    [Response.json({ model: 'gpt-6-luna', status: 'incomplete' }), 'incomplete_model_output'], [Response.json({ model: 'gpt-6-luna', status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal' }] }] }), 'model_refused'],
+    [Response.json({ model: 'gpt-6-luna', status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'bad json' }] }] }), 'invalid_model_output'],
+    // Luna unavailable/inaccessible, or an answer from any other model: fail, one call, no fallback model.
+    [new Response('{"error":{"code":"model_not_found"}}', { status: 404 }), 'provider_unavailable'],
+    [Response.json({ model: 'gpt-5.4-mini-2026-03-17', status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(draft()) }] }] }), 'provider_unavailable'],
+    [Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(draft()) }] }] }), 'provider_unavailable']]) {
     let calls = 0;
     await assert.rejects(parseWithModel('synthetic', 'synthetic', async () => { calls++; return response; }), new RegExp(code));
     assert.equal(calls, 1);

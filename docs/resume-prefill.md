@@ -29,7 +29,7 @@ bounded XML expansion. DOCX macros / DTDs / entities are rejected. No resume URL
 image, embedded script or external XML entity is fetched or executed.
 
 The backend calls OpenAI Responses with pinned
-`gpt-5.4-mini-2026-03-17`, `reasoning.effort: none`, strict JSON Schema,
+`gpt-6-luna` (the only model Applyra allows; no fallback), `reasoning.effort: none`, strict JSON Schema,
 `store: false`, a 65-second request timeout and 10,000 maximum output tokens.
 The resume is untrusted data, with no tools available. Each suggested value must
 pass type/range validation and have matching quoted evidence in the extracted
@@ -117,7 +117,7 @@ actual spend. No credits or services have been purchased by this task.
 
 Official references, checked November 14, 2026:
 
-- [Model support and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+- [Model support and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [Structured outputs and refusal/incomplete handling](https://developers.openai.com/api/docs/guides/structured-outputs)
 - [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data): API data is not used for training by default; abuse-monitoring retention may be up to 30 days. `store:false` does not disable those logs.
 - [Supabase Edge limits](https://supabase.com/docs/guides/functions/limits): hosted CPU/memory limits still apply. Local Deno success is not a hosted runtime guarantee.
