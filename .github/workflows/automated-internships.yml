@@ -44,7 +44,7 @@ on:
       board_limit:
         description: Maximum due boards this run (1–100)
         type: string
-        default: '100'
+        default: '50'
   # Prepared locally for owner-reviewed activation. No cloud schedule is changed
   # until this is pushed. Set APPLYRA_PIPELINE_ENABLED=true only after reviewing
   # the batch, configuring its permissions, and verifying the first import.
@@ -87,7 +87,7 @@ jobs:
           CONTROL_TARGET: ${{ inputs.control_target || 'imports' }}
           CONTROL_REASON: ${{ inputs.reason }}
           SOURCE_LIMIT: ${{ inputs.source_limit || '5' }}
-          BOARD_LIMIT: ${{ inputs.board_limit || '100' }}
+          BOARD_LIMIT: ${{ inputs.board_limit || '50' }}
         shell: bash
         run: |
           set -euo pipefail
