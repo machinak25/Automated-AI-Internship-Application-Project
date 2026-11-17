@@ -150,3 +150,19 @@ Usage/cost lines: `npx -y supabase@3.2.0 logs --remote=hkwrkcaktrfwistwdclo --se
 - **Stale build**: deploying an `out/` built from the wrong env. `build-site.mjs` refuses non-MAIN settings, and
   Firebase's predeploy refuses a broken CSS build.
 - **Listing count drift**: the hourly pipeline keeps changing MAIN's count as postings open and close; that is expected.
+
+## Monitoring (free)
+
+- `node scripts/production/health-check.mjs` (default `https://aplyvio.com`): website up and branded, public listings
+  ≥ 1,000, imports fresh (< 30 h), résumé function deployed and origin-locked. Exit code 1 on any problem, so it can run
+  from a cron job (`crontab -e`: `0 * * * * cd ~/Desktop/applyra && node scripts/production/health-check.mjs || osascript -e 'display notification "Aplyvio health check failed"'`).
+- It prints the free log queries for sign-up/login errors, extraction failures and OpenAI usage/cost lines.
+- OpenAI spend: set a monthly budget and e-mail alert on the production OpenAI project (Usage → Limits).
+  Server-side caps already limit extraction to 3 per student per day and 100 per day overall.
+- Imports: GitHub → Actions → automated-internships (hourly). The pipeline pauses itself on suspicious snapshots.
+
+## Preview prepared on 2026-11-17
+
+Commit `e270c80` built with `scripts/production/build-site.mjs` and deployed to the Firebase preview channel
+`prelaunch` (expires 2026-11-23): https://applyra-8a15d--prelaunch-xgmt7ke2.web.app — `verify-live.mjs` 8/10 (the two
+résumé-function checks wait for step 3), mobile layouts without horizontal scroll. The live channel was not changed.
