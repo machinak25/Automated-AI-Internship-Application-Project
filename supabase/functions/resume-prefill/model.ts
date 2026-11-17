@@ -49,8 +49,13 @@ export async function parseWithModel(text: string, apiKey: string, fetcher: type
   } catch { throw new ParseError("provider_unavailable"); }
   if (!response.ok) {
     // Includes Luna being unavailable or inaccessible to this key. Never retried with another model.
-    if (response.status !== 429) console.error(JSON.stringify({ event: "openai_request_failed", model: MODEL, status: response.status }));
-    throw new ParseError(response.status === 429 ? "provider_busy" : "provider_unavailable");
+    let code = "";
+    try { const body = await response.json(); code = typeof body?.error?.code === "string" ? body.error.code.slice(0, 64) : ""; } catch { /* no body */ }
+    // A project/organization hard spend limit also returns 429, but it does not clear in minutes: report it as
+    // unavailable (not "busy, try again") and log it, without any request or response content.
+    const spendLimit = /spend_limit_exceeded|insufficient_quota/.test(code);
+    if (response.status !== 429 || spendLimit) console.error(JSON.stringify({ event: spendLimit ? "openai_spend_limit_reached" : "openai_request_failed", model: MODEL, status: response.status, code: spendLimit ? code : undefined }));
+    throw new ParseError(response.status === 429 && !spendLimit ? "provider_busy" : "provider_unavailable");
   }
   const result = await response.json();
   // Token counts and estimated cost only: never résumé text, model output, names or IDs.

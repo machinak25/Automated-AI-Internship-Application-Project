@@ -111,3 +111,17 @@ test('two schools with one "Class of" (the live TEST résumé B format) fill the
   assert.deepEqual(profile(out), { school: 'Riverbend University', degree_level: 'bachelors', major: 'Economics', minor: 'Mathematics', graduation_year: '2027' });
   assert.equal(out.entries.length, 2, 'both schools stay as education entries');
 });
+
+test('an OpenAI hard spend limit is reported as unavailable (not "busy, retry"), logged without content, and never retried', async () => {
+  const errors = []; const original = console.error; console.error = l => errors.push(String(l));
+  let calls = 0;
+  try {
+    const limited = async () => { calls++; return new Response(JSON.stringify({ error: { code: 'project_spend_limit_exceeded', message: 'You exceeded your project budget' } }), { status: 429 }); };
+    await assert.rejects(parseWithModel(TEXT, 'k', limited), e => e.code === 'provider_unavailable');
+    assert.equal(calls, 1, 'one request, no retry');
+    assert.ok(errors.some(l => JSON.parse(l).event === 'openai_spend_limit_reached'));
+    assert.ok(!errors.join('').includes('Jordan') && !errors.join('').includes('budget'), 'no content or provider message logged');
+    const busy = async () => { calls++; return new Response(JSON.stringify({ error: { code: 'rate_limit_exceeded' } }), { status: 429 }); };
+    await assert.rejects(parseWithModel(TEXT, 'k', busy), e => e.code === 'provider_busy');
+  } finally { console.error = original; }
+});

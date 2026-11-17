@@ -166,3 +166,16 @@ Usage/cost lines: `npx -y supabase@3.2.0 logs --remote=hkwrkcaktrfwistwdclo --se
 Commit `e270c80` built with `scripts/production/build-site.mjs` and deployed to the Firebase preview channel
 `prelaunch` (expires 2026-11-23): https://applyra-8a15d--prelaunch-xgmt7ke2.web.app — `verify-live.mjs` 8/10 (the two
 résumé-function checks wait for step 3), mobile layouts without horizontal scroll. The live channel was not changed.
+
+## Release candidate update (2026-11-17, later)
+
+- Added draft Privacy Policy (`/privacy`) and Terms (`/terms`), linked from the footer and the sign-up form; details in
+  `src/lib/legal.ts` (draft banner until `reviewed: true`). Preview: https://applyra-8a15d--legal-review-n78xweeh.web.app
+  (the earlier `prelaunch` preview is unchanged).
+- `resume-prefill`: an OpenAI hard spend limit (429 `project_spend_limit_exceeded`) is now reported as unavailable and
+  logged as `openai_spend_limit_reached`; redeployed to TEST only.
+- Backup tooling: `scripts/production/backup-main.mjs` (rehearsed on TEST with `--rehearse-test`: 11/11 tables verified).
+- Account steps you do yourself: `docs/launch-account-setup.md` (Resend + Squarespace DNS, Supabase SMTP/URLs/templates,
+  OpenAI production key and hard limit, backup, legal review).
+- The final live deploy will be a fresh `node scripts/production/build-site.mjs` of the approved commit, after the
+  legal details are filled in.

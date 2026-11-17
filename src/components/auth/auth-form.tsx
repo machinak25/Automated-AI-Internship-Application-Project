@@ -255,6 +255,13 @@ export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMod
         <Button type="submit" loading={loading} className="w-full">
           {loading ? "Please wait…" : isSignup ? "Create account" : "Log in"}
         </Button>
+        {isSignup && (
+          <p className="text-center text-[12px] leading-5 text-slate-500">
+            By creating an account, you agree to the{" "}
+            <Link href="/terms" className="font-medium text-brand-700 underline">Terms of Service</Link> and{" "}
+            <Link href="/privacy" className="font-medium text-brand-700 underline">Privacy Policy</Link>.
+          </p>
+        )}
       </form>
 
       <p className="mt-6 text-center text-[13px] text-slate-500">
