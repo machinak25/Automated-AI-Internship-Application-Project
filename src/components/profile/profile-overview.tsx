@@ -23,6 +23,7 @@ import { SectionSummary } from "./section-summary";
 import { SECTION_FORMS } from "./sections";
 import { StatusBadge } from "./status-badge";
 import { AnswerSources } from "@/components/resume/answer-sources";
+import { RESUME_PREFILL_ENABLED } from "@/lib/resume-prefill";
 
 /**
  * The student's whole profile on one page: every saved answer, grouped into
@@ -199,11 +200,13 @@ export function ProfileOverview() {
                 <StatusBadge status={resumes.length > 0 ? "complete" : "empty"} />
               </div>
               <p className="mt-1 text-[13px] leading-6 text-slate-500">
-                Use your saved resume to suggest profile details, skills and experience. Review before saving.
+                {RESUME_PREFILL_ENABLED ? "Use your saved resume to suggest profile details, skills and experience. Review before saving."
+                  : "Keep your resume ready for applications."}
               </p>
             </div>
-            <ButtonLink href={defaultResume ? "/dashboard/resume#extract" : "/dashboard/resume"} variant="secondary" size="sm">
-              {defaultResume ? "Fill profile from resume" : "Upload resume"}
+            {/* Only offer Fill from Resume where the backend for it is switched on. */}
+            <ButtonLink href={defaultResume && RESUME_PREFILL_ENABLED ? "/dashboard/resume#extract" : "/dashboard/resume"} variant="secondary" size="sm">
+              {!defaultResume ? "Upload resume" : RESUME_PREFILL_ENABLED ? "Fill profile from resume" : "Manage resume"}
             </ButtonLink>
           </div>
           <div className="p-5 sm:p-6">

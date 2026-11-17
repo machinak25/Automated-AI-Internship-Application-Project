@@ -24,6 +24,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { INTERNSHIPS_PATH, SAVED_INTERNSHIPS_HREF } from "@/lib/internship-view";
 import { cn } from "@/lib/utils";
+import { betaEndpoint } from "@/lib/auto-apply";
 import { WorkspaceHeader } from './workspace-header';
 
 type NavItem = {
@@ -44,7 +45,8 @@ const MEMBER_NAV: NavGroup[] = [
       { href: INTERNSHIPS_HREF, label: "Explore internships", icon: BriefcaseBusiness },
       { href: SAVED_INTERNSHIPS_HREF, label: "Saved internships", icon: Bookmark },
       { href: "/dashboard/applications", label: "Applications", icon: ClipboardList, soon: true },
-      { href: "/live-browser", label: "Live Browser", icon: MonitorPlay },
+      // Live Browser needs the Auto-Apply backend; without one the link would only lead to an "unavailable" page.
+      ...(betaEndpoint() ? [{ href: "/live-browser", label: "Live Browser", icon: MonitorPlay }] : []),
       { href: "/dashboard/fellowships", label: "Fellowships", icon: Award, soon: true },
     ],
   },

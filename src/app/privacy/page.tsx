@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/marketing/legal-page";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Privacy Policy", description: "How Aplyvio collects, uses and protects your information." };
+export const metadata: Metadata = { robots: LEGAL.reviewed ? undefined : { index: false, follow: false }, title: "Privacy Policy", description: "How Aplyvio collects, uses and protects your information." };
 
 export default function PrivacyPage() {
   return (

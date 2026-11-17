@@ -1,3 +1,4 @@
+import { LEGAL } from "@/lib/legal";
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 
@@ -54,16 +55,21 @@ export function SiteFooter() {
                   Get started
                 </Link>
               </li>
-              <li>
-                <Link href="/privacy" className={linkClass}>
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className={linkClass}>
-                  Terms of Service
-                </Link>
-              </li>
+              {/* Linked only once the owner has reviewed the legal text (src/lib/legal.ts). */}
+              {LEGAL.reviewed && (
+                <>
+                  <li>
+                    <Link href="/privacy" className={linkClass}>
+                      Privacy Policy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/terms" className={linkClass}>
+                      Terms of Service
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

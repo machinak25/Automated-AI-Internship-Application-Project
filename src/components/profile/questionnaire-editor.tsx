@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { SECTION_FORMS } from "./sections";
 import { StatusDot } from "./status-badge";
 import { AnswerSources } from "@/components/resume/answer-sources";
+import { RESUME_PREFILL_ENABLED } from "@/lib/resume-prefill";
 
 function sectionFromHash(): SectionKey | null {
   if (typeof window === "undefined") return null;
@@ -91,7 +92,7 @@ export function QuestionnaireEditor() {
       />
 
       <AnswerSources />
-      <Card tone="sage" className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
+      {RESUME_PREFILL_ENABLED && <Card tone="sage" className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="max-w-xl">
           <h2 className="text-sm font-semibold text-navy-900">Start with your resume</h2>
           <p className="mt-1 text-[13px] leading-6 text-slate-600">Use your saved resume to suggest education, experience and skills, then review what goes into your profile. Eligibility, sponsorship and personal preferences still need your answers.</p>
@@ -99,7 +100,7 @@ export function QuestionnaireEditor() {
         <ButtonLink href={session.resumes.length ? "/dashboard/resume#extract" : "/dashboard/resume"} variant="secondary" size="sm">
           {session.resumes.length ? "Fill answers from resume" : "Upload a resume"}
         </ButtonLink>
-      </Card>
+      </Card>}
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
         {/* Section navigation */}
         {/* min-w-0 lets the pill row scroll inside the column instead of widening the page. */}

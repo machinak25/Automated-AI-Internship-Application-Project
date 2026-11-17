@@ -7,6 +7,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { LEGAL } from "@/lib/legal";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -255,7 +256,7 @@ export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMod
         <Button type="submit" loading={loading} className="w-full">
           {loading ? "Please wait…" : isSignup ? "Create account" : "Log in"}
         </Button>
-        {isSignup && (
+        {isSignup && LEGAL.reviewed && (
           <p className="text-center text-[12px] leading-5 text-slate-500">
             By creating an account, you agree to the{" "}
             <Link href="/terms" className="font-medium text-brand-700 underline">Terms of Service</Link> and{" "}

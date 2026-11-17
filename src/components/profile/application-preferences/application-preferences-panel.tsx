@@ -93,13 +93,10 @@ export function ApplicationPreferencesPanel() {
         </p>
       </div>
 
-      {problem && (
-        <Notice tone="error">
-          {problem.schema
-            ? "Advanced application preferences are not available yet. Your other profile sections still work."
-            : `Couldn't load application preferences: ${problem.text}`}
-        </Notice>
-      )}
+      {problem && (problem.schema
+        // Not installed on this website yet: a calm note, not an error. Everything else on the profile works.
+        ? <Notice tone="info">Application preferences are coming soon. Your profile, questionnaire and résumé are saved as usual.</Notice>
+        : <Notice tone="error">{`Couldn't load application preferences: ${problem.text}`}</Notice>)}
       {!data && !problem && <p className="text-sm text-slate-500">Loading…</p>}
 
       {data && (
