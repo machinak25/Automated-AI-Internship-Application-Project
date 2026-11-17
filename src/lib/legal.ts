@@ -1,15 +1,35 @@
 /**
- * Owner-supplied legal details for the Privacy Policy and Terms. Fill these in, have the text reviewed (ideally by a
- * lawyer), then set `reviewed: true`. Until then both pages show a visible "draft" notice.
+ * Owner-approved details for the Privacy Policy and Terms. Fill in every "[...]" value, have the text reviewed, then set
+ * `reviewed: true`. Until then the pages carry a visible draft notice, are hidden from search engines and are not
+ * linked from the footer or sign-up form. The production build refuses `reviewed: true` while any placeholder remains.
  */
 export const LEGAL = {
-  /** Legal name of the business or person operating Aplyvio, e.g. "Aplyvio LLC". */
+  /** Legal name of the person or business operating Aplyvio, e.g. "Aplyvio LLC" or your full name. */
   operator: "[Operator legal name]",
-  /** A monitored inbox. aplyvio.com currently has no mail server (no MX record), so an @aplyvio.com address needs one. */
+  /** A monitored inbox for privacy and account requests. aplyvio.com has no mail server yet (no MX record). */
   contactEmail: "[contact email]",
-  /** State or country whose law governs the Terms, e.g. "the State of California, USA". */
+  /** Whose law governs the Terms, e.g. "the State of California, USA". */
   governingLaw: "[governing law]",
-  /** Date these versions take effect, e.g. "December 1, 2026". */
+  /** Date these versions take effect, e.g. "November 20, 2026". */
   effectiveDate: "[effective date]",
+  /** How many days you commit to for completing account-deletion and data-copy requests, e.g. "30". */
+  requestResponseDays: "[days]",
+  /**
+   * The longest you keep database backups (dashboard backups and manual dumps such as backups/main-*.dump), e.g. "30".
+   * Deleted accounts disappear from backups only when those backups are deleted.
+   */
+  backupRetentionDays: "[days]",
+  /**
+   * Who sends account e-mails. "Supabase" today; switch to "Resend" when custom SMTP is configured.
+   * Must match reality when you publish.
+   */
+  emailProvider: "Supabase" as "Supabase" | "Resend",
+  /** Minimum age to use Aplyvio. 13 matches the app today; choose 16 if you will serve students in the EU/UK. */
+  minimumAge: "13",
+  /** Where the database and résumé files are hosted (checked: Supabase MAIN, AWS us-east-2). */
+  hostingRegion: "the United States (Ohio)",
   reviewed: false,
 } as const;
+
+/** True when a value still contains a "[...]" placeholder. */
+export const isPlaceholder = (value: string) => /\[[^\]]+\]/.test(value);

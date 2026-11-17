@@ -27,6 +27,10 @@ if (!env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) fail('.env.local has no public Su
 const extra = Object.keys(env).filter(k => !k.startsWith('NEXT_PUBLIC_'));
 if (extra.length) fail(`.env.local contains non-public settings (${extra.join(', ')}); a static site must only use NEXT_PUBLIC_* values.`);
 
+// Never publish reviewed legal pages that still contain "[...]" placeholders.
+const legal = readFileSync('src/lib/legal.ts', 'utf8');
+if (/^\s*reviewed:\s*true,/m.test(legal) && /:\s*"\[[^\]]+\]"/.test(legal)) fail('src/lib/legal.ts is marked reviewed but still has "[...]" placeholders.');
+console.log(`Legal pages: ${/^\s*reviewed:\s*true,/m.test(legal) ? 'reviewed (linked in footer and sign-up)' : 'draft (not linked, hidden from search engines)'}.`);
 const buildEnv = { ...process.env, NEXT_PUBLIC_RESUME_PREFILL_ENABLED: withoutResume ? 'false' : 'true', NEXT_PUBLIC_AUTO_APPLY_ENABLED: 'true', NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: google ? 'true' : 'false', NEXT_PUBLIC_GOOGLE_AUTH_LIMITED: google && !googlePublic ? 'true' : 'false' };
 delete buildEnv.NEXT_PUBLIC_AUTO_APPLY_API_URL;
 if (dir === 'out') delete buildEnv.APLYVIO_BUILD_DIR; else buildEnv.APLYVIO_BUILD_DIR = dir;
