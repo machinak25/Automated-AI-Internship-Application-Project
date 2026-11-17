@@ -32,3 +32,14 @@ test('the production build refuses "reviewed" legal text that still has placehol
     assert.notEqual(r.status, 0); assert.match(r.stderr, /marked reviewed but still has/);
   } finally { writeFileSync(legalFile, legal); }
 });
+
+test('privacy policy keeps Google user data in dedicated sections, with the exact title and canonical URL Google reviews', () => {
+  const page = readFileSync(new URL('../../src/app/privacy/page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /title: \{ absolute: "Aplyvio Privacy Policy" \}/);
+  assert.match(page, /canonical: "https:\/\/aplyvio\.com\/privacy"/);
+  for (const heading of ['Google Sign-In: what Google account information we receive', 'How we use Google account information',
+    'Whether and where Google account information is stored', 'How Google account information is shared', 'Google information we do not access',
+    'How to revoke Google Sign-In access', 'Retention and deletion', 'Cookies, sign-in sessions, analytics and advertising'])
+    assert.ok(page.includes(heading), heading);
+  assert.match(page, /only to authenticate you/);
+});
