@@ -7,6 +7,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { GOOGLE_AUTH_ENABLED, startGoogleSignIn } from "@/lib/google-auth";
 import { LEGAL } from "@/lib/legal";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,18 @@ type Mode = "login" | "signup";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
 const AFTER_LOGIN = "/dashboard";
+
+/** Google's standard multicolour "G" mark, as required by its sign-in branding guidelines. */
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-[18px]" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
 
 /** Turns common Supabase auth errors into clearer wording. */
 function describeError(err: unknown) {
@@ -40,6 +53,19 @@ export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMod
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
   const [verificationSentTo, setVerificationSentTo] = useState("");
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  async function continueWithGoogle() {
+    if (googleLoading || loading) return;
+    setGoogleLoading(true);
+    setFormError("");
+    try {
+      await startGoogleSignIn(afterLogin); // navigates to Google; the page unloads on success
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "We couldn't start Google sign-in. Please try again.");
+      setGoogleLoading(false);
+    }
+  }
 
   const isSignup = mode === "signup";
 
@@ -195,7 +221,27 @@ export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMod
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      {GOOGLE_AUTH_ENABLED && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => void continueWithGoogle()}
+            disabled={googleLoading || loading}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-navy-900 shadow-xs outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-60"
+          >
+            <GoogleMark />
+            {googleLoading ? "Opening Google…" : "Continue with Google"}
+          </button>
+          <p className="mt-2 text-center text-[12px] leading-5 text-slate-500">
+            Already have an account? Choose the Google account with that same email to keep your saved information.
+          </p>
+          <div className="mt-5 flex items-center gap-3 text-[12px] text-slate-400" aria-hidden="true">
+            <span className="h-px flex-1 bg-slate-200" />or use email<span className="h-px flex-1 bg-slate-200" />
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className={GOOGLE_AUTH_ENABLED ? "mt-5 space-y-4" : "mt-6 space-y-4"}>
         <Field
           id="email"
           label="Email"

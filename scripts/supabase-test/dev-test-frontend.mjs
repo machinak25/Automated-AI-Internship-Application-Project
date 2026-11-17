@@ -20,7 +20,7 @@ const env = await readEnvFile('.env.frontend-test.local');
 if (!env) fail('.env.frontend-test.local was not found.');
 // NEXT_PUBLIC_RESUME_PREFILL_ENABLED (optional) shows "Fill from resume" on the TEST website only. Parsing itself
 // stays decided by the TEST Edge Function's own settings (RESUME_PARSING_ENABLED, allowed origins, OpenAI key).
-const allowed = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_AUTO_APPLY_API_URL', 'NEXT_PUBLIC_AUTO_APPLY_ENABLED', 'NEXT_PUBLIC_RESUME_PREFILL_ENABLED'];
+const allowed = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_AUTO_APPLY_API_URL', 'NEXT_PUBLIC_AUTO_APPLY_ENABLED', 'NEXT_PUBLIC_RESUME_PREFILL_ENABLED', 'NEXT_PUBLIC_GOOGLE_AUTH_ENABLED'];
 if (Object.keys(env).some(k => !allowed.includes(k))) fail('the TEST website file may only contain the allowed public settings.');
 if (env.NEXT_PUBLIC_RESUME_PREFILL_ENABLED !== undefined && !['true', 'false'].includes(env.NEXT_PUBLIC_RESUME_PREFILL_ENABLED)) fail('NEXT_PUBLIC_RESUME_PREFILL_ENABLED must be "true" or "false".');
 if (refOf(env.NEXT_PUBLIC_SUPABASE_URL) !== TEST_REF) fail('NEXT_PUBLIC_SUPABASE_URL is not the Applyra TEST project.');
