@@ -7,7 +7,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
-import { GOOGLE_AUTH_ENABLED, startGoogleSignIn } from "@/lib/google-auth";
+import { GOOGLE_AUTH_ENABLED, GOOGLE_AUTH_LIMITED, startGoogleSignIn } from "@/lib/google-auth";
 import { LEGAL } from "@/lib/legal";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -235,6 +235,11 @@ export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMod
           <p className="mt-2 text-center text-[12px] leading-5 text-slate-500">
             Already have an account? Choose the Google account with that same email to keep your saved information.
           </p>
+          {GOOGLE_AUTH_LIMITED && (
+            <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-center text-[12px] leading-5 text-slate-600">
+              Google sign-in is in early access. If Google says access is blocked, please sign up with your email below.
+            </p>
+          )}
           <div className="mt-5 flex items-center gap-3 text-[12px] text-slate-400" aria-hidden="true">
             <span className="h-px flex-1 bg-slate-200" />or use email<span className="h-px flex-1 bg-slate-200" />
           </div>

@@ -8,6 +8,12 @@ import { autoApplyReturn } from "./auto-apply-links";
  * configured in that Supabase project, so no visitor ever sees a button that cannot work.
  */
 export const GOOGLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+/**
+ * True while the Google Cloud app is still in "Testing": Google then admits only listed test users and shows everyone
+ * else its own "access blocked" page (they never return here). The website says so up front. Build without it
+ * (build-site --google-public) once the app is published.
+ */
+export const GOOGLE_AUTH_LIMITED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_LIMITED === "true";
 
 /** The one exact return URL path; add `<origin>/auth/callback` for each site to Supabase's redirect allow list. */
 export const AUTH_CALLBACK_PATH = "/auth/callback";

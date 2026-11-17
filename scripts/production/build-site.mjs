@@ -2,7 +2,8 @@
 //
 //   node scripts/production/build-site.mjs                 → out/                (what `firebase deploy` uploads)
 //   node scripts/production/build-site.mjs out-production  → out-production/     (verification only, never deployed)
-//   add --google only after Google is enabled in MAIN's Supabase Auth providers (shows "Continue with Google")
+//   add --google only after Google is enabled in MAIN's Supabase Auth providers (shows "Continue with Google" with an
+//     early-access note while the Google app is in Testing); use --google-public once the Google app is published
 //   add --without-resume-prefill while MAIN lacks migration 0007 + the resume-prefill function (Fill from Resume hidden)
 //
 // Reads ONLY the public NEXT_PUBLIC_* settings in .env.local (MAIN) and refuses anything that is not MAIN.
@@ -15,7 +16,7 @@ import { join } from 'node:path';
 import { readEnvFile, refOf, PRODUCTION_REF, TEST_REF } from '../supabase-test/test-db.mjs';
 
 const args = process.argv.slice(2);
-const withoutResume = args.includes('--without-resume-prefill'), google = args.includes('--google');
+const withoutResume = args.includes('--without-resume-prefill'), googlePublic = args.includes('--google-public'), google = googlePublic || args.includes('--google');
 const dir = args.find(a => !a.startsWith('--')) ?? 'out';
 if (!/^out(-[a-z0-9-]+)?$/.test(dir)) { console.error('Output folder must be out or out-<name>.'); process.exit(1); }
 const env = await readEnvFile('.env.local');
@@ -26,10 +27,10 @@ if (!env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) fail('.env.local has no public Su
 const extra = Object.keys(env).filter(k => !k.startsWith('NEXT_PUBLIC_'));
 if (extra.length) fail(`.env.local contains non-public settings (${extra.join(', ')}); a static site must only use NEXT_PUBLIC_* values.`);
 
-const buildEnv = { ...process.env, NEXT_PUBLIC_RESUME_PREFILL_ENABLED: withoutResume ? 'false' : 'true', NEXT_PUBLIC_AUTO_APPLY_ENABLED: 'true', NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: google ? 'true' : 'false' };
+const buildEnv = { ...process.env, NEXT_PUBLIC_RESUME_PREFILL_ENABLED: withoutResume ? 'false' : 'true', NEXT_PUBLIC_AUTO_APPLY_ENABLED: 'true', NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: google ? 'true' : 'false', NEXT_PUBLIC_GOOGLE_AUTH_LIMITED: google && !googlePublic ? 'true' : 'false' };
 delete buildEnv.NEXT_PUBLIC_AUTO_APPLY_API_URL;
 if (dir === 'out') delete buildEnv.APLYVIO_BUILD_DIR; else buildEnv.APLYVIO_BUILD_DIR = dir;
-console.log(`Building the MAIN website into ${dir}/ (Fill from Resume ${withoutResume ? 'OFF' : 'on'}; Google sign-in ${google ? 'on' : 'off'}; Apply with Aplyvio hand-off; no Auto-Apply backend)…`);
+console.log(`Building the MAIN website into ${dir}/ (Fill from Resume ${withoutResume ? 'OFF' : 'on'}; Google sign-in ${google ? (googlePublic ? 'on (public)' : 'on (early-access note)') : 'off'}; Apply with Aplyvio hand-off; no Auto-Apply backend)…`);
 const build = spawnSync('npx', ['next', 'build'], { env: buildEnv, stdio: 'inherit' });
 if (build.status !== 0) fail('next build failed.');
 

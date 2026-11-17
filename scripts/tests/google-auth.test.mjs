@@ -14,7 +14,7 @@ const flush = () => new Promise(r => setImmediate(r));
 const text = n => typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(text).join('') : n?.props ? text(n.props.children) : '';
 const nodes = t => Array.isArray(t) ? t.flatMap(nodes) : t?.props ? [t, ...nodes(t.props.children)] : [];
 
-function harness({ googleFlag = 'true', session = null, profile = null, profileError = null, oauthError = null, storage = {}, providerEnabled = true, settingsFail = false } = {}) {
+function harness({ googleLimited = 'false', googleFlag = 'true', session = null, profile = null, profileError = null, oauthError = null, storage = {}, providerEnabled = true, settingsFail = false } = {}) {
   const h = { oauthCalls: [], saves: [], redirects: [], storage: { ...storage }, hooks: [], effects: [], location: { origin: 'https://aplyvio.com', pathname: '/auth/callback', search: '', hash: '' }, replaced: [] };
   let cursor = 0;
   const react = { ...require('react'),
@@ -45,7 +45,7 @@ function harness({ googleFlag = 'true', session = null, profile = null, profileE
       return load(target + (target.endsWith('.ts') ? '' : '.ts'));
     };
     runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText,
-      { module: mod, exports: mod.exports, require: dependency, process: { env: { NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: googleFlag, NEXT_PUBLIC_SUPABASE_URL: 'https://example-project.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'public-test-key' } }, window, sessionStorage, URL, URLSearchParams, AbortSignal,
+      { module: mod, exports: mod.exports, require: dependency, process: { env: { NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: googleFlag, NEXT_PUBLIC_GOOGLE_AUTH_LIMITED: googleLimited, NEXT_PUBLIC_SUPABASE_URL: 'https://example-project.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'public-test-key' } }, window, sessionStorage, URL, URLSearchParams, AbortSignal,
         fetch: async () => { if (settingsFail) throw new Error('offline'); return { ok: true, json: async () => ({ external: { google: providerEnabled } }) }; } }, { filename: file });
     return mod.exports;
   }
@@ -157,4 +157,11 @@ test('callback: an OAuth error the Supabase client already consumed from the URL
   h.initError = Object.assign(new Error('The user denied the request'), { name: 'AuthImplicitGrantRedirectError', details: { error: 'access_denied', code: null } });
   const render = h.render('src/components/auth/auth-callback.tsx', 'AuthCallback'); render(); await flush(); await flush();
   assert.match(text(render()), /cancelled/); assert.deepEqual(h.redirects, []);
+});
+
+test('while the Google app is in Testing, the page says so; once published, no note', () => {
+  const limited = harness({ googleLimited: 'true' });
+  assert.match(text(limited.render('src/components/auth/auth-form.tsx', 'AuthForm', { initialMode: 'signup' })()), /early access/);
+  const published = harness({ googleLimited: 'false' });
+  assert.ok(!text(published.render('src/components/auth/auth-form.tsx', 'AuthForm', { initialMode: 'signup' })()).includes('early access'));
 });
