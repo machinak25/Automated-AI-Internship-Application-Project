@@ -7,8 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { Select } from "@/components/ui/select";
 import { useUnsavedGuard } from "@/lib/use-unsaved-guard";
-import { PROFILE_FIELDS, QUESTION_FIELDS, ENTRY_FIELDS, ENTRY_TYPES, applyResumeReview, validValue, type ResumeDraft } from "@/lib/resume-prefill";
-import { initialChoices, selectedReview, type ReviewContext } from "@/lib/resume-review";
+import { PROFILE_FIELDS, QUESTION_FIELDS, ENTRY_FIELDS, ENTRY_TYPES, applyResumeReview, validValue, type JobStatus, type ResumeDraft, type SaveResult } from "@/lib/resume-prefill";
+import { initialChoices, sameAsCurrent, selectedReview, willSave, type ReviewContext } from "@/lib/resume-review";
 import { DEGREE_LEVELS, MONTHS } from "@/lib/options";
 import { ENTRY_META } from "@/lib/entries";
 
@@ -18,9 +18,9 @@ function label(key: string) {
   return (fields as Record<string, string>)[name] ?? key;
 }
 
-export function ResumeReview({ jobId, draft, context, onSaved, onCancel }: {
-  jobId: string; draft: ResumeDraft; context: ReviewContext;
-  onSaved: (result: { fields: number; added: number; skipped: number }) => Promise<void>; onCancel: () => void;
+export function ResumeReview({ jobId, draft, context, status = "ready", onSaved, onCancel }: {
+  jobId: string; draft: ResumeDraft; context: ReviewContext; status?: JobStatus;
+  onSaved: (result: SaveResult) => Promise<void>; onCancel: () => void;
 }) {
   const [choices, setChoices] = useState(() => initialChoices(draft, context));
   const [saving, setSaving] = useState(false);
@@ -42,25 +42,31 @@ export function ResumeReview({ jobId, draft, context, onSaved, onCancel }: {
       }
       setSaving(true);
       const result = await applyResumeReview(jobId, review.fields, review.entries);
+      // An older backend ignores saves for suggestions saved before. Say so; never report it as success.
+      if (result.alreadyApplied) throw new Error("Nothing was changed: these suggestions were already saved once, and this save could not apply more. Edit the remaining answers directly in your profile and questionnaire.");
       setApplied(true);
       await onSaved(result);
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t save. Try again."); }
     finally { setSaving(false); }
   }
-  const count = choices.fields.filter(f => f.selected).length + choices.entries.filter(e => e.selected).length;
+  const count = choices.fields.filter(willSave).length + choices.entries.filter(e => e.selected).length;
   return <div className="space-y-5">
     <div><p className="text-xs font-bold uppercase tracking-widest text-brand-700">Your resume, your say</p>
-      <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-navy-900">Review your information</h2>
+      <h2 className="mt-2 text-2xl font-semibold tracking-tight text-navy-900">Review your information</h2>
       <p className="mt-2 text-sm leading-6 text-slate-500">AI suggestions can be wrong. Check the quoted source and edit anything below. Existing answers stay unchanged unless you explicitly approve replacing them.</p></div>
+    {status === "applied" && <Notice tone="info">You saved suggestions from this resume before. Answers that already match your profile are marked “Already in your profile”. You can still approve anything you skipped; nothing changes until you save.</Notice>}
     {draft.fields.length === 0 && draft.entries.length === 0 && <Notice tone="info">We couldn’t confidently identify any supported fields. Your resume is saved; you can complete your profile manually.</Notice>}
     {choices.fields.map((choice, index) => {
       const change = (patch: Partial<typeof choice>) => setChoices(c => ({ ...c, fields: c.fields.map((f, i) => i === index ? { ...f, ...patch } : f) }));
       const declined = Array.isArray(context.questionnaire.declined_questions) && context.questionnaire.declined_questions.includes(choice.fact.key.split(".")[1]);
       const current = typeof choice.expected === "object" && choice.expected ? Object.values(choice.expected).filter(Boolean).join(" · ") : String(choice.expected ?? "");
+      // Matches what is saved: nothing to approve. Editing the value to something different re-enables it.
+      const same = choice.existing && sameAsCurrent(choice.fact.key, choice.value, choice.expected);
       return <Card key={choice.fact.key} className="p-5">
-        <label className="flex items-start gap-3 text-sm font-semibold text-navy-900"><input type="checkbox" className="mt-1 size-4 accent-emerald-700" checked={choice.selected} disabled={saving || !!declined}
+        <label className="flex items-start gap-3 text-sm font-semibold text-navy-900"><input type="checkbox" className="mt-1 size-4 accent-emerald-700" checked={choice.selected && !same} disabled={saving || !!declined || same}
           onChange={e => change({ selected: e.target.checked })} />Use {label(choice.fact.key)}
-          <span className="ml-auto rounded-full bg-brand-50 px-2 py-1 text-[10px] text-brand-700">AI suggestion</span></label>
+          {same ? <span className="ml-auto rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-600">Already in your profile</span>
+            : <span className="ml-auto rounded-full bg-brand-50 px-2 py-1 text-[10px] text-brand-700">AI suggestion</span>}</label>
         {choice.existing && <p className="mt-3 break-words text-xs text-slate-500">Current answer: {current}</p>}
         {choice.fact.key === "profile.degree_level" || choice.fact.key === "profile.graduation_month" ?
           <Select id={`resume-${index}`} label={label(choice.fact.key)} value={choice.value} disabled={saving || !!declined} className="mt-3"
@@ -69,7 +75,7 @@ export function ResumeReview({ jobId, draft, context, onSaved, onCancel }: {
             type={choice.fact.key === "profile.contact_email" ? "email" : choice.fact.key.endsWith("_url") ? "url" : choice.fact.key === "profile.gpa" || choice.fact.key.endsWith("_year") ? "number" : "text"}
             step={choice.fact.key === "profile.gpa" ? "0.01" : undefined} onChange={e => change({ value: e.target.value })} />}
         <details className="mt-3 text-xs text-slate-500"><summary className="cursor-pointer">Show resume evidence</summary><blockquote className="mt-2 whitespace-pre-wrap break-words border-l-2 border-brand-200 pl-3">{choice.fact.evidence}</blockquote></details>
-        {choice.existing && <label className="mt-3 flex items-start gap-2 text-xs font-medium text-slate-600"><input type="checkbox" checked={choice.replace} disabled={saving || !!declined}
+        {choice.existing && !same && <label className="mt-3 flex items-start gap-2 text-xs font-medium text-slate-600"><input type="checkbox" checked={choice.replace} disabled={saving || !!declined}
           onChange={e => change({ replace: e.target.checked, selected: e.target.checked })} />I approve replacing this existing answer.</label>}
         {declined && <p className="mt-2 text-xs text-slate-500">You previously declined this question. It will stay unchanged.</p>}
       </Card>;
@@ -102,7 +108,7 @@ export function ResumeReview({ jobId, draft, context, onSaved, onCancel }: {
     {error && <Notice tone="error">{error}</Notice>}
     <div className="sticky bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg">
       <Button type="button" variant="ghost" disabled={saving} onClick={() => { if (window.confirm("Discard these unsaved suggestions? Your existing answers will stay unchanged.")) onCancel(); }}>Discard suggestions</Button>
-      <Button type="button" loading={saving} onClick={() => void save()}>Save {count} reviewed {count === 1 ? "item" : "items"}</Button>
+      <Button type="button" loading={saving} disabled={count === 0} onClick={() => void save()}>{count === 0 ? "Nothing selected to save" : `Save ${count} reviewed ${count === 1 ? "item" : "items"}`}</Button>
     </div>
   </div>;
 }

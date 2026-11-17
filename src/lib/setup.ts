@@ -212,3 +212,14 @@ export function getCompletion(data: AccountData) {
     next: items.find((item) => !item.done) ?? null,
   };
 }
+
+/**
+ * Required answers that are still missing, in questionnaire order. Onboarding cannot finish until this is
+ * empty. A declinable question counts once declined. Optional sections (experience, summary, voluntary
+ * self-identification) and the resume file itself are never required here.
+ */
+export function missingAnswers(data: AccountData) {
+  return getCompletion(data).items.filter(
+    (item): item is CompletionItem & { section: SectionKey } => !item.done && item.section !== "resume"
+  );
+}

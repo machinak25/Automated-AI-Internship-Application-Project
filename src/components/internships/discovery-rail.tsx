@@ -1,9 +1,8 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { Bookmark, ShieldCheck } from "lucide-react";
+import { Bookmark, MousePointer2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { CompanyMark } from "./listing-parts";
 
 export type ShortlistItem = { id: string; title: string; company: string };
@@ -24,7 +23,7 @@ type DiscoveryRailProps = {
   className?: string;
 };
 
-const card = "rounded-[22px] border border-[#e4e8dc] bg-[#fff] p-5 shadow-[0_4px_16px_-12px_#223d2628]";
+const card = "mx-5 mb-5 rounded-xl border border-slate-200 bg-white p-4";
 
 /** Right-hand column on wide screens: the visitor's own shortlist and how listings work. */
 export function DiscoveryRail({
@@ -37,11 +36,17 @@ export function DiscoveryRail({
   className,
 }: DiscoveryRailProps) {
   return (
-    <aside aria-label="Your shortlist and listing information" className={cn("space-y-4", className)}>
+    <aside aria-label="Your shortlist and listing information" className={className}>
+      <div className="flex h-12 shrink-0 items-center border-b border-slate-200 px-5 text-[12px] font-medium text-slate-500">Job details</div>
+      <div className="flex min-h-64 flex-1 flex-col items-center justify-center px-8 py-10 text-center">
+        <span className="flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400"><MousePointer2 className="size-5" aria-hidden="true"/></span>
+        <h2 className="mt-4 text-base font-semibold tracking-tight text-navy-900">Select an internship</h2>
+        <p className="mt-2 max-w-xs text-[13px] leading-6 text-slate-500">Review the role, employer details and application options here without losing your place in the results.</p>
+      </div>
       <section className={card}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#364a30]">
-            <Bookmark className="size-4 text-[#859b76]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-navy-900">
+            <Bookmark className="size-4 text-slate-400" aria-hidden="true" />
             Your shortlist
           </h2>
           {shortlist.status === "ready" && signedIn && shortlist.count > 0 && (
@@ -106,22 +111,7 @@ export function DiscoveryRail({
         ) : null}
       </section>
 
-      <section className="rounded-[22px] border border-[#e0e8c7] bg-[#eaf0d9] p-5 text-[#3c512e]">
-        <span className="mb-5 flex size-11 -rotate-6 items-center justify-center rounded-[15px] border border-[#d6e1bb] bg-[#f7faee]">
-          <ShieldCheck className="size-5 text-[#76944e]" aria-hidden="true" />
-        </span>
-        <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#899b6d]">A fresh perspective</p>
-        <h2 className="mt-2 text-[24px] font-extrabold leading-[1.2] tracking-[-0.045em]">Great things<br />start somewhere.</h2>
-        <p className="mt-3 text-[12px] leading-5 text-[#7b8968]">A first internship. A new interest. Your next chapter is yours to explore.</p>
-        <ul className="mt-5 space-y-3.5 border-t border-[#d8e2c0] pt-4 text-[11px] leading-5 text-[#81906e]">
-          <li>Listings come from employer careers boards and are reviewed before appearing here.</li>
-          <li>Apply directly on the employer&apos;s site. Saving a role keeps it on your shortlist.</li>
-          <li>
-            Categories are inferred from role titles. Dates, pay, and work arrangements are only
-            shown when the employer states them.
-          </li>
-        </ul>
-      </section>
+      <p className="px-5 pb-5 text-[11px] leading-5 text-slate-400">Listings come from employer career boards. Pay and deadlines are shown only when provided. Saving a role does not submit an application.</p>
     </aside>
   );
 }

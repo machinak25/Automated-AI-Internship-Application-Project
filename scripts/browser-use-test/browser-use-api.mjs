@@ -14,10 +14,10 @@ export async function loadKey() {
   return value;
 }
 
-export async function browserUse() {
-  const key = await loadKey();
+export async function browserUse({ apiKey = null, quiet = false } = {}) {
+  const key = apiKey ?? await loadKey();
   const redact = value => String(value).split(key).join('[redacted]');
-  const log = (...parts) => console.log(...parts.map(redact));
+  const log = (...parts) => { if (!quiet) console.log(...parts.map(redact)); };
 
   async function api(method, path, body) {
     const res = await fetch(path.startsWith('https://') ? path : API + path, {
@@ -39,7 +39,7 @@ export async function browserUse() {
     if (!session || stopped.has(session.id)) return;
     stopped.add(session.id);
     try { await api('PATCH', `/browsers/${session.id}`, { action: 'stop' }); log('Browser stopped.'); }
-    catch (error) { console.error(redact(`Could not stop browser ${session.id}: ${error.message}. It auto-stops at ${session.timeoutAt}.`)); }
+    catch (error) { if (!quiet) console.error(redact(`Could not stop browser ${session.id}: ${error.message}. It auto-stops at ${session.timeoutAt}.`)); }
   }
 
   // Billing is per minute (1-minute minimum); unused prepaid time is refunded after stop.

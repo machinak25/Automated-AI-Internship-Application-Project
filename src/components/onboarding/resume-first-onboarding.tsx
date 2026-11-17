@@ -9,19 +9,20 @@ import { ResumeWorkspace } from "@/components/resume/resume-workspace";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { saveProfile } from "@/lib/profile";
-import { isQuestionnaireComplete } from "@/lib/questionnaire";
-import { ONBOARDING_STEP_COUNT } from "@/lib/setup";
+import { ONBOARDING_STEP_COUNT, SECTION_META, missingAnswers } from "@/lib/setup";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export function ResumeFirstOnboarding() {
   const session = useSession(), router = useRouter();
   const [stage, setStage] = useState<"resume" | "basics" | "questions" | "ready">(() =>
     session.profile?.onboarding_step === ONBOARDING_STEP_COUNT && !session.profile.onboarding_completed_at ? "questions" : "resume");
-  const [later, setLater] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState("");
+  const [saving, setSaving] = useState(false), [error, setError] = useState("");
+  // Every required answer the resume did not supply must be answered here (or explicitly declined where offered).
+  const missing = missingAnswers(session);
   const [phase, setPhase] = useState<"upload" | "extract" | "review" | "missing">("upload");
   const activePhase = stage === "ready" ? 4 : stage !== "resume" ? 3 : ["upload", "extract", "review", "missing"].indexOf(phase);
   async function finish() {
-    if (saving || (!isQuestionnaireComplete(session.questionnaire) && !later)) return;
+    if (saving || missing.length > 0) return;
     setSaving(true); setError("");
     try {
       const { profile, error } = await saveProfile(session.userId, { onboarding_step: ONBOARDING_STEP_COUNT,
@@ -38,15 +39,17 @@ export function ResumeFirstOnboarding() {
     {stage === "resume" && <ResumeWorkspace onContinue={() => setStage("basics")} onPhaseChange={setPhase} />}
     {stage === "basics" && <OnboardingFlow skipResume onFinished={() => setStage("questions")} />}
     {stage === "questions" && <>
-      <Notice tone="info">Resume-reviewed answers are already saved in these same sections. Review any remaining questions below. Eligibility, sponsorship and availability always need your own answers.</Notice>
+      <Notice tone="info">Resume-reviewed answers are already saved in these same sections. Answer every remaining question below. Eligibility, sponsorship and availability always need your own answers; where “Prefer not to answer” is offered, choosing it counts as an answer.</Notice>
       <QuestionnaireEditor />
-      {!isQuestionnaireComplete(session.questionnaire) && <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        <input type="checkbox" className="mt-1 size-4" checked={later} disabled={saving} onChange={e => setLater(e.target.checked)} />I’ll complete the unanswered questions later. Leave them blank.</label>}
+      {missing.length > 0 ? <Notice tone="info"><span className="block font-semibold">Still needed before you finish ({missing.length})</span>
+        <ul className="mt-2 space-y-1">{missing.map(item => <li key={`${item.section}:${item.label}`}>
+          <a href={item.href.slice(item.href.indexOf("#"))} className="underline">{SECTION_META[item.section].title}: {item.label}</a></li>)}</ul></Notice>
+        : <Notice tone="success">Every required question is answered.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
-      <div className="flex justify-end"><Button type="button" loading={saving} disabled={!isQuestionnaireComplete(session.questionnaire) && !later} onClick={() => void finish()}>Finish setup</Button></div>
+      <div className="flex justify-end"><Button type="button" loading={saving} disabled={missing.length > 0} onClick={() => void finish()}>Finish setup</Button></div>
     </>}
     {stage === "ready" && <div className="rounded-3xl border border-brand-200 bg-white p-8 text-center sm:p-12">
-      <CheckCircle2 className="mx-auto size-14 text-brand-700" /><h1 className="mt-5 text-3xl font-extrabold tracking-tight text-navy-900">Your profile is ready to grow</h1>
+      <CheckCircle2 className="mx-auto size-14 text-brand-700" /><h1 className="mt-5 text-2xl font-semibold tracking-tight text-navy-900">Your profile is ready to grow</h1>
       <p className="mt-3 text-sm leading-7 text-slate-500">Your reviewed information is saved. You can edit it, replace your resume or finish unanswered questions from your dashboard.</p>
       <Button type="button" className="mt-6" onClick={() => router.replace("/dashboard")}>Explore opportunities</Button>
     </div>}

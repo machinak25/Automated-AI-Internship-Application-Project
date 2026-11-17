@@ -28,7 +28,9 @@ export function prefillError(code: string) {
   return MESSAGES[code] ?? "We couldn’t process this request. Your existing answers are safe. Try again or continue manually.";
 }
 
-export async function processResume(resumeId: string, requestId: string, onProgress: (message: string) => void): Promise<{ jobId: string; draft: ResumeDraft }> {
+/** `applied`: these suggestions were saved before (the same file within 7 days); the review can still save more. */
+export type JobStatus = "ready" | "applied";
+export async function processResume(resumeId: string, requestId: string, onProgress: (message: string) => void): Promise<{ jobId: string; draft: ResumeDraft; status: JobStatus }> {
   let action = "parse", jobId = requestId;
   const deadline = Date.now() + 110000;
   while (Date.now() < deadline) {
@@ -38,7 +40,9 @@ export async function processResume(resumeId: string, requestId: string, onProgr
     if (error) {
       if (error.context instanceof Response) {
         const result = await error.context.json().catch(() => ({}));
-        throw new Error(prefillError(result.error ?? "processing_failed"));
+        // An undeployed function can return a generic 404 rather than our JSON error contract.
+        // Show the unavailable state instead of implying a student's file was parsed or saved.
+        throw new Error(prefillError(result.error ?? (error.context.status === 404 ? "not_configured" : "processing_failed")));
       }
       // A lost response may still have a completed job. Poll the same request ID.
       if (action === "parse") { action = "status"; onProgress("Checking your processing result…"); continue; }
@@ -46,7 +50,7 @@ export async function processResume(resumeId: string, requestId: string, onProgr
     }
     if (data?.error) throw new Error(prefillError(data.error));
     jobId = data.jobId;
-    if ((data.status === "ready" || data.status === "applied") && data.draft) return { jobId, draft: data.draft };
+    if ((data.status === "ready" || data.status === "applied") && data.draft) return { jobId, draft: data.draft, status: data.status };
     if (data.status === "failed") throw new Error(prefillError(data.error ?? "processing_failed"));
     action = "status";
     onProgress("Extracting and checking your information…");
@@ -55,12 +59,17 @@ export async function processResume(resumeId: string, requestId: string, onProgr
   throw new Error("Processing is taking longer than expected. Wait three minutes, then try again. Your resume and existing answers are safe.");
 }
 
+/**
+ * `alreadyApplied` is only returned by the pre-0011 database function, which saved nothing for a job
+ * that was saved before. `unchanged` counts reviewed answers that already matched what is saved.
+ */
+export type SaveResult = { fields: number; added: number; skipped: number; unchanged?: number; previouslyApplied?: boolean; alreadyApplied?: boolean };
 export async function applyResumeReview(jobId: string, fields: ReviewedField[], entries: ReviewedEntry[]) {
   try { validateReview(fields, entries); }
   catch { throw new Error("Check the selected fields and add a title to every included experience."); }
   const { data, error } = await supabase.rpc("apply_resume_prefill", { p_job: jobId, p_fields: fields, p_entries: entries });
   if (error) throw new Error(prefillError(error.message));
-  return data as { fields: number; added: number; skipped: number; alreadyApplied: boolean };
+  return data as SaveResult;
 }
 
 export async function loadReviewContext(userId: string) {

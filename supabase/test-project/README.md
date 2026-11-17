@@ -50,6 +50,7 @@ Send me the result row.
 | 8 | Concurrency test: see below | |
 | 9 | `supabase/test-project/06_final_state.sql` | Copy the **summary**, **report** and **step7_directory_batch** cells and send them to me. |
 | 10 | `supabase/test-project/07_full_descriptions.sql` (optional, any time after step 6; keeps nothing) | `summary` says **9 passed, 0 failed**: full descriptions are stored, updated and cleared in place, and Stripe rows, bookmarks, profiles and the pause switches are unchanged. |
+| 11 | `supabase/test-project/08_check_resume_autofill_readiness.sql` (**read-only**, any time) | `verdict` says whether 0007, the current 0008 (with résumé authorization) and the private `resumes` bucket are ready. Send the `verdict`, `summary` and `report` cells. It changes nothing; it says **STOP** if run outside the test project. |
 
 ### Step 8: concurrency test (two tabs at once)
 

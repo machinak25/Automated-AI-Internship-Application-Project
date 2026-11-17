@@ -19,6 +19,11 @@ export const WORK_MODE_OPTIONS = [
   { value: "unknown", label: "Not specified" },
 ];
 
+export const OPPORTUNITY_TYPE_OPTIONS = [
+  { value: "internship", label: "Internships" },
+  { value: "co-op", label: "Co-ops" },
+];
+
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
   { value: "deadline", label: "Application deadline" },
@@ -55,6 +60,7 @@ export function parseDiscoveryState(params: ParamSource): DiscoveryState {
     search: (params.get("q") ?? "").slice(0, SEARCH_MAX_LENGTH),
     location: (params.get("loc") ?? "").slice(0, LOCATION_MAX_LENGTH),
     workMode: oneOf(WORK_MODE_OPTIONS, params.get("mode"), ""),
+    opportunityType: oneOf(OPPORTUNITY_TYPE_OPTIONS, params.get("type"), ""),
     category: oneOf(INTERNSHIP_CATEGORIES, params.get("category"), ""),
     sort: oneOf(SORT_OPTIONS, params.get("sort"), "newest"),
     page: Number.isSafeInteger(page) && page > 1 ? page - 1 : 0,
@@ -69,6 +75,7 @@ export function discoveryHref(state: DiscoveryState) {
   if (state.search.trim()) params.set("q", state.search);
   if (state.location.trim()) params.set("loc", state.location);
   if (state.workMode) params.set("mode", state.workMode);
+  if (state.opportunityType) params.set("type", state.opportunityType);
   if (state.category) params.set("category", state.category);
   if (state.sort !== "newest") params.set("sort", state.sort);
   if (state.savedOnly) params.set("saved", "1");
@@ -83,6 +90,7 @@ export function hasActiveFilters(state: DiscoveryState) {
     state.search.trim() ||
       state.location.trim() ||
       state.workMode ||
+      state.opportunityType ||
       state.category ||
       state.savedOnly ||
       state.sort !== "newest"

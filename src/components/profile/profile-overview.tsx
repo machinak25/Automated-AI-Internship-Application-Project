@@ -70,32 +70,35 @@ export function ProfileOverview() {
   const defaultResume = resumes.find((resume) => resume.is_default) ?? resumes[0];
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <PageHeader
-        eyebrow="Your story, all in one place"
         title="Profile"
-        description="Everything Applyra knows about you, in one place. Edit any section; changes update the same record everywhere, so nothing is ever duplicated."
+        description="Manage the saved information used to prepare your applications. Each section can be reviewed and edited separately."
       />
 
       <AnswerSources />
+      <nav aria-label="Profile sections" className="mb-5 flex flex-wrap gap-1.5">
+        {SECTION_ORDER.map(key=><a key={key} href={`#${key}`} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-500 outline-none hover:border-brand-200 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/40">{SECTION_META[key].title}</a>)}
+        <a href="#application-preferences" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-500 hover:text-brand-700">Application preferences</a>
+      </nav>
       {/* Identity and completion */}
       <Card tone="sage" className="p-5 sm:p-7">
         <div className="flex flex-wrap items-start gap-4">
           <div
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-extrabold text-brand-700"
+            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-semibold text-brand-700"
           >
             {name.charAt(0).toUpperCase() || "A"}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xl font-extrabold tracking-tight text-navy-900">{name}</p>
+            <p className="truncate text-xl font-semibold tracking-tight text-navy-900">{name}</p>
             <p className="truncate text-sm text-slate-500">{email}</p>
             {subtitle.length > 0 && (
               <p className="mt-1 text-[13px] text-slate-500">{subtitle.join(" · ")}</p>
             )}
           </div>
           <div className="text-right">
-            <p className="text-3xl font-extrabold tabular-nums tracking-tight text-navy-900">
+            <p className="text-2xl font-semibold tabular-nums tracking-tight text-navy-900">
               {completion.percent}%
             </p>
             <p className="text-[12px] text-slate-500">
@@ -138,10 +141,10 @@ export function ProfileOverview() {
 
           return (
             <Card key={key} id={key} className="scroll-mt-20">
-              <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-extrabold tracking-tight text-navy-900">{meta.title}</h2>
+                    <h2 className="text-base font-semibold tracking-tight text-navy-900">{meta.title}</h2>
                     <StatusBadge
                       status={statusOf(completion.checks[key])}
                       optional={meta.optional}
@@ -189,18 +192,18 @@ export function ProfileOverview() {
 
         {/* Resume */}
         <Card id="resume" className="scroll-mt-20">
-          <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 rounded-t-xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold tracking-tight text-navy-900">Resume</h2>
+                <h2 className="text-base font-semibold tracking-tight text-navy-900">Resume</h2>
                 <StatusBadge status={resumes.length > 0 ? "complete" : "empty"} />
               </div>
               <p className="mt-1 text-[13px] leading-6 text-slate-500">
-                Stored privately. Upload, preview, replace, or set a default.
+                Use your saved resume to suggest profile details, skills and experience. Review before saving.
               </p>
             </div>
-            <ButtonLink href="/dashboard/resume" variant="secondary" size="sm">
-              Manage
+            <ButtonLink href={defaultResume ? "/dashboard/resume#extract" : "/dashboard/resume"} variant="secondary" size="sm">
+              {defaultResume ? "Fill profile from resume" : "Upload resume"}
             </ButtonLink>
           </div>
           <div className="p-5 sm:p-6">
@@ -228,7 +231,7 @@ export function ProfileOverview() {
         {/* Account */}
         <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="min-w-0">
-            <h2 className="text-base font-extrabold tracking-tight text-navy-900">Account</h2>
+            <h2 className="text-base font-semibold tracking-tight text-navy-900">Account</h2>
             <p className="mt-1 truncate text-sm text-slate-500">
               Signed in as <span className="font-medium text-slate-700">{email}</span>
             </p>

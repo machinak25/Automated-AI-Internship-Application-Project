@@ -27,7 +27,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             href={completion.next.href}
             onClick={onNavigate}
-            className="block rounded-2xl border border-[#dce5cc] bg-[#f1f5e9] p-3.5 outline-none transition-colors hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            className="block rounded-lg border border-slate-200 bg-slate-50 p-3 outline-none transition-colors hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-medium text-navy-900">Profile completion</span>
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <ShellFrame sidebar={(close) => <SidebarContent onNavigate={close} />}>
-      <div className="mx-auto w-full max-w-5xl animate-fade-in px-5 py-8 sm:px-8 sm:py-12">
+      <div className="workspace-content animate-fade-in">
         <SetupNotice className="mb-6" />
         {children}
       </div>

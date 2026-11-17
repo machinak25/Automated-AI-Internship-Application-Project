@@ -184,16 +184,16 @@ export function ResumeManager({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "flex flex-col items-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors duration-150",
-          compact ? "py-9" : "py-14",
-          dragging ? "border-brand-500 bg-brand-50" : "border-brand-200 bg-white",
+          "flex flex-col items-center rounded-xl border border-dashed px-5 text-center transition-colors duration-150",
+          compact ? "py-7" : "py-9",
+          dragging ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-white",
           (disabled || atLimit) && "opacity-60"
         )}
       >
-        <span className="flex size-16 -rotate-6 items-center justify-center rounded-[22px] bg-[#eee9fa] text-[#6b5891]">
+        <span className="flex size-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500">
           <Upload className="size-6" aria-hidden="true" />
         </span>
-        <p className="mt-6 text-lg font-extrabold tracking-tight text-navy-900">
+        <p className="mt-4 text-sm font-semibold text-navy-900">
           {dragging ? "Drop to upload" : "Drag a file here, or"}
         </p>
         <input

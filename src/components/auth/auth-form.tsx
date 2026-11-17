@@ -28,7 +28,7 @@ function describeError(err: unknown) {
   return message || "Something went wrong. Please try again.";
 }
 
-export function AuthForm({ initialMode }: { initialMode: Mode }) {
+export function AuthForm({ initialMode, afterLogin = AFTER_LOGIN }: { initialMode: Mode; afterLogin?: string }) {
   const router = useRouter();
 
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -47,11 +47,11 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) {
-        router.replace(AFTER_LOGIN);
+        router.replace(afterLogin);
       }
     });
     return () => listener.subscription.unsubscribe();
-  }, [router]);
+  }, [router, afterLogin]);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -101,7 +101,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
         if (error) throw error;
 
         if (data.session) {
-          router.replace(AFTER_LOGIN);
+          router.replace(afterLogin);
           return;
         }
 
@@ -125,7 +125,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
         if (error) throw error;
 
         // Keep the loading state while the dashboard loads.
-        router.replace(AFTER_LOGIN);
+        router.replace(afterLogin);
       }
     } catch (err) {
       setFormError(describeError(err));
@@ -167,7 +167,7 @@ export function AuthForm({ initialMode }: { initialMode: Mode }) {
       <p className="mt-1.5 text-sm text-slate-500">
         {isSignup
           ? "Start building your career profile."
-          : "Log in to your Applyra account."}
+          : "Log in to your Aplyvio account."}
       </p>
 
       <div

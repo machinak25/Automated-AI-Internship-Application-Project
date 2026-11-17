@@ -23,7 +23,7 @@ export function SetupNotice({ className }: { className?: string }) {
           <div className="min-w-0 text-sm leading-6">
             <p className="font-semibold text-navy-900">Database setup required</p>
             <p className="mt-0.5 text-slate-600">
-              Your Supabase project is behind this version of Applyra. Your existing data is
+              Your Supabase project is behind this version of Aplyvio. Your existing data is
               safe and still shown, but new fields can&apos;t be saved yet. Open your
               project&apos;s <strong>SQL Editor</strong> and run the files in{" "}
               <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[12px] text-navy-900">

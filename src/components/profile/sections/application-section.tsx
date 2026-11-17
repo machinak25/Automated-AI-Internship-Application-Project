@@ -130,7 +130,7 @@ export function ApplicationSection({
     <div>
       <form onSubmit={form.submit} noValidate>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Subheading hint="These are legally significant, so Applyra only ever uses the exact answer you give here. Choosing “Prefer not to answer” means we will never fill the question in for you.">
+          <Subheading hint="These are legally significant, so Aplyvio only ever uses the exact answer you give here. Choosing “Prefer not to answer” means we will never fill the question in for you.">
             Work eligibility
           </Subheading>
           <YesNo

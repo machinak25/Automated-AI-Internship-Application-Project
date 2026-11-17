@@ -10,19 +10,16 @@ export default function FellowshipsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Make space for bigger ideas"
         title="Fellowships"
-        description="Funded programs, scholarships, and academic awards you may be eligible for."
+        description="A place for funded programs, scholarships and academic opportunities."
       />
       <EmptyState
         icon={<Award aria-hidden="true" />}
-        badge="Coming soon"
-        title="No fellowships yet"
-        description="Fellowship matching is still being built. Programs that fit your profile and graduation year will appear here."
+        badge="Not available yet"
+        title="Fellowship discovery is being prepared"
+        description="There isn’t a connected fellowship feed yet. Keep your interests and education up to date, or browse the internship listings available now."
         action={
-          <ButtonLink href="/profile" variant="secondary" size="sm">
-            Review profile
-          </ButtonLink>
+          <div className="flex flex-wrap justify-center gap-2"><ButtonLink href="/internships" size="sm">Explore internships</ButtonLink><ButtonLink href="/profile#preferences" variant="secondary" size="sm">Edit interests</ButtonLink></div>
         }
       />
     </>

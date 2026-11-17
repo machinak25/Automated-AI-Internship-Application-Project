@@ -10,7 +10,10 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    // Verification builds (APLYVIO_BUILD_DIR=out-…) are generated output too.
+    "out-*/**",
     "build/**",
+    "reports/**",
     "next-env.d.ts",
   ]),
 ]);

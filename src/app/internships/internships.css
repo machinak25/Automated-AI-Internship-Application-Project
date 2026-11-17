@@ -1,28 +1,11 @@
 .internships-workspace ::selection {
-  background: #dbeed5;
-  color: #173a2d;
+  background: var(--color-brand-100);
+  color: var(--color-brand-700);
 }
 
 .internships-workspace .discovery-scrollbar {
-  scrollbar-color: #d9dfd4 transparent;
+  scrollbar-color: var(--color-slate-300) transparent;
   scrollbar-width: thin;
 }
 
-.internships-workspace .company-identity {
-  transition: transform 180ms ease;
-}
-
-.internships-workspace .company-card-accent {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--company-accent), var(--company-wash) 68%, transparent);
-  opacity: 0.65;
-  pointer-events: none;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .internships-workspace .internship-listing:hover .company-identity {
-    transform: translateY(-2px) rotate(-2deg);
-  }
-}
+.internships-workspace .internship-listing { contain: layout; }

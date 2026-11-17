@@ -18,9 +18,9 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-canvas">
       <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
-        <span className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-navy-900">
+        <span className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-navy-900">
           <LogoMark />
-          Applyra
+          Aplyvio
         </span>
         <div className="flex items-center gap-4 text-[13px]">
           <span className="hidden max-w-56 truncate text-slate-500 sm:inline">{email}</span>

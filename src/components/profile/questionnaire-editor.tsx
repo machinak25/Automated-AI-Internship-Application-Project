@@ -5,6 +5,7 @@ import { ArrowLeft, CircleCheck } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { useSession } from "@/components/app/session-provider";
 import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import {
   SECTION_META,
@@ -85,18 +86,26 @@ export function QuestionnaireEditor() {
   return (
     <>
       <PageHeader
-        eyebrow="A little less repetition"
         title="Universal questionnaire"
-        description="Everything applications ask over and over, entered once. Each section saves on its own, so you can stop any time and pick up later. Applyra only ever uses the answers you give here."
+        description="Save the details commonly requested on applications. Work through one section at a time; unanswered questions stay yours to decide."
       />
 
       <AnswerSources />
+      <Card tone="sage" className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="max-w-xl">
+          <h2 className="text-sm font-semibold text-navy-900">Start with your resume</h2>
+          <p className="mt-1 text-[13px] leading-6 text-slate-600">Use your saved resume to suggest education, experience and skills, then review what goes into your profile. Eligibility, sponsorship and personal preferences still need your answers.</p>
+        </div>
+        <ButtonLink href={session.resumes.length ? "/dashboard/resume#extract" : "/dashboard/resume"} variant="secondary" size="sm">
+          {session.resumes.length ? "Fill answers from resume" : "Upload a resume"}
+        </ButtonLink>
+      </Card>
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
         {/* Section navigation */}
         {/* min-w-0 lets the pill row scroll inside the column instead of widening the page. */}
         <nav
           aria-label="Questionnaire sections"
-          className="min-w-0 lg:sticky lg:top-6 lg:self-start"
+          className="min-w-0 lg:sticky lg:top-20 lg:self-start"
         >
           <Card tone="sage" className="p-5">
             <div className="flex items-center justify-between text-[12px]">
@@ -147,12 +156,12 @@ export function QuestionnaireEditor() {
           )}
 
           <Card>
-            <div className="rounded-t-3xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+            <div className="rounded-t-xl border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
               <p className="text-[12px] font-medium text-brand-600">
                 Section {index + 1} of {SECTION_ORDER.length}
                 {meta.optional && " · Optional"}
               </p>
-              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-navy-900">
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-navy-900">
                 {meta.title}
               </h2>
               <p className="mt-1 text-[13px] leading-6 text-slate-500">{meta.description}</p>

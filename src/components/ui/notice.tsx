@@ -15,10 +15,10 @@ export function Notice({ tone, children, className }: NoticeProps) {
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex animate-fade-in items-start gap-3 rounded-2xl border px-4 py-3 text-[13px] leading-5",
+        "flex animate-fade-in items-start gap-3 rounded-lg border px-4 py-3 text-[13px] leading-5",
         tone === "success"
           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-          : tone === "info" ? "border-brand-200 bg-brand-50 text-slate-600" : "border-red-200 bg-red-50 text-red-700",
+          : tone === "info" ? "border-slate-200 bg-slate-50 text-slate-600" : "border-red-200 bg-red-50 text-red-700",
         className
       )}
     >

@@ -9,6 +9,12 @@ export const SYNTHETIC_STUDENT = Object.freeze({
   university: 'Example State University',
   graduationYear: '2028',
   major: 'Computer Science',
+  degree: "Bachelor's",
+  graduationMonth: 'May',
+  city: 'Boston',
+  location: 'Boston, MA',
+  country: 'United States',
+  languages: ['English'],
   // Tableau is deliberately not a checkbox on the test form: it must go to "Other skills".
   skills: ['Python', 'SQL', 'React', 'Data analysis', 'Tableau'],
 });

@@ -40,6 +40,8 @@ export type InternshipFilters = {
   search: string;
   location: string;
   workMode: string;
+  /** "" (all), "internship" or "co-op". */
+  opportunityType: string;
   category: string;
   sort: string;
   page: number;
@@ -62,6 +64,7 @@ export function queryInternships(filters: InternshipFilters, userId: string | nu
   if (filters.workMode === "unknown") query = query.is("work_mode", null);
   else if (filters.workMode) query = query.eq("work_mode", filters.workMode);
   if (filters.category) query = query.eq("category", filters.category);
+  if (filters.opportunityType) query = query.eq("opportunity_type", filters.opportunityType);
   if (filters.savedOnly) query = query.eq("saved_internships.user_id", userId ?? "00000000-0000-0000-0000-000000000000");
   if (filters.sort === "deadline") query = query.order("application_deadline", { ascending: true, nullsFirst: false });
   query = query.order("sort_date", { ascending: false }).order("id", { ascending: true });

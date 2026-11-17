@@ -61,7 +61,7 @@ const STEPS: Step[] = [
     key: "looking",
     title: "What you're looking for",
     heading: "What are you looking for?",
-    description: "This decides which parts of Applyra matter for you. You can change it any time.",
+    description: "This decides which parts of Aplyvio matter for you. You can change it any time.",
     groups: ["looking"],
     skippable: false,
     isAnswered: (p) => (p?.opportunity_types.length ?? 0) > 0,
@@ -119,9 +119,11 @@ export function OnboardingFlow({ skipResume = false, onFinished }: { skipResume?
   //    back before a step that was already passed (e.g. one that was skipped).
   const [tracked] = useState(() => profile === null || profile.onboarding_step != null);
   const [stepIndex, setStepIndex] = useState(() => {
-    if (profile?.onboarding_completed_at) return 0;
+    // Inside resume-first onboarding (onFinished), always open at the first question still unanswered.
+    if (profile?.onboarding_completed_at && !onFinished) return 0;
     const resumeAt = Math.min(profile?.onboarding_step ?? 0, steps.length - 1);
     const firstUnanswered = steps.findIndex((step) => !step.isAnswered(profile, resumes.length > 0));
+    if (onFinished && firstUnanswered !== -1) return firstUnanswered;
     return firstUnanswered === -1 ? resumeAt : Math.max(firstUnanswered, resumeAt);
   });
   const [draft, setDraft] = useState<ProfileDraft>(() => toDraft(profile));
@@ -160,7 +162,12 @@ export function OnboardingFlow({ skipResume = false, onFinished }: { skipResume?
   async function advance(fields: Partial<Profile>, kind: "save" | "skip") {
     if (navigationBusy) return;
     const patch: Partial<Profile> = { ...fields };
-    if (isLast) {
+    // Inside resume-first onboarding, steps the student (or their reviewed resume) already answered are skipped,
+    // so nobody answers the same question twice. Standalone onboarding keeps its fixed order.
+    const merged = onFinished && profile ? ({ ...profile, ...fields } as Profile) : null;
+    const nextIndex = merged ? steps.findIndex((s, i) => i > stepIndex && !s.isAnswered(merged, hasResume)) : isLast ? -1 : stepIndex + 1;
+    const finishing = nextIndex === -1;
+    if (finishing) {
       patch.onboarding_step = ONBOARDING_STEP_COUNT;
       if (!onFinished) patch.onboarding_completed_at =
         profile?.onboarding_completed_at ?? new Date().toISOString();
@@ -180,14 +187,14 @@ export function OnboardingFlow({ skipResume = false, onFinished }: { skipResume?
       setProfile(saved);
     }
 
-    if (isLast) {
+    if (finishing) {
       // Keep the button in its loading state while the dashboard loads.
       if (onFinished) onFinished();
       else router.replace("/dashboard");
       return;
     }
     setBusy(null);
-    show(stepIndex + 1);
+    show(nextIndex);
   }
 
   function handleContinue(event: React.FormEvent) {
@@ -254,7 +261,7 @@ export function OnboardingFlow({ skipResume = false, onFinished }: { skipResume?
       </div>
 
       <form key={step.key} onSubmit={handleContinue} noValidate className="animate-fade-in">
-        <h1 className="text-3xl font-extrabold tracking-[-0.04em] text-navy-900 sm:text-4xl">{step.heading}</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.04em] text-navy-900 sm:text-4xl">{step.heading}</h1>
         <p className="mt-3 text-sm leading-7 text-slate-500">{step.description}</p>
 
         <Card className="mt-6 grid gap-6 p-5 sm:grid-cols-2 sm:p-7">

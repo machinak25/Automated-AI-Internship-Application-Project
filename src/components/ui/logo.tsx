@@ -9,7 +9,7 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden="true"
       className={className ?? "size-8"}
     >
-      <rect width="24" height="24" rx="6.5" className="fill-navy-900" />
+      <rect width="24" height="24" rx="6" className="fill-brand-600" />
       <path
         d="M7.25 17 12 7l4.75 10"
         stroke="#fff"
@@ -19,7 +19,7 @@ export function LogoMark({ className }: { className?: string }) {
       />
       <path
         d="M9.9 13.4h4.2"
-        className="stroke-brand-500"
+        className="stroke-white"
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -37,14 +37,14 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="Applyra"
+      aria-label="Aplyvio"
       className={cn(
-        "inline-flex items-center gap-2.5 rounded-md text-[20px] font-extrabold tracking-[-0.04em] text-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
+        "inline-flex items-center gap-2.5 rounded-md text-[19px] font-semibold tracking-[-0.045em] text-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
         className
       )}
     >
       <LogoMark />
-      Applyra
+      Aplyvio
     </Link>
   );
 }

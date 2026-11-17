@@ -7,7 +7,9 @@
 //   node scripts/check-export.mjs
 import { existsSync, readFileSync } from "node:fs";
 
-const out = new URL("../out/", import.meta.url);
+// Optional folder argument (e.g. out-production) for verification builds; Firebase's predeploy uses out/.
+const dir = /^out(-[a-z0-9-]+)?$/.test(process.argv[2] ?? "") ? process.argv[2] : "out";
+const out = new URL(`../${dir}/`, import.meta.url);
 const pages = ["index.html", "internships.html", "dashboard.html", "login.html"];
 const problems = [];
 const stylesheets = new Set();
@@ -15,7 +17,7 @@ const stylesheets = new Set();
 for (const page of pages) {
   const file = new URL(page, out);
   if (!existsSync(file)) {
-    problems.push(`out/${page} is missing`);
+    problems.push(`${dir}/${page} is missing`);
     continue;
   }
   const html = readFileSync(file, "utf8");

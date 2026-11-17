@@ -42,6 +42,7 @@ const CLEARED: Partial<DiscoveryState> = {
   search: "",
   location: "",
   workMode: "",
+  opportunityType: "",
   category: "",
   sort: "newest",
   savedOnly: false,
@@ -49,7 +50,7 @@ const CLEARED: Partial<DiscoveryState> = {
 };
 
 /** The details panel sits beside the feed from this width up; below it, it covers the page. */
-const SPLIT_VIEW = "(min-width: 1280px)";
+const SPLIT_VIEW = "(min-width: 1024px)";
 
 function subscribeToSplitView(onChange: () => void) {
   const media = window.matchMedia(SPLIT_VIEW);
@@ -120,6 +121,7 @@ export function InternshipDiscovery() {
     search: state.search,
     location: state.location,
     workMode: state.workMode,
+    opportunityType: state.opportunityType,
     category: state.category,
     sort: state.sort,
     page: state.page,
@@ -493,7 +495,7 @@ export function InternshipDiscovery() {
         />
       )}
     >
-      <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#f6f7f2] lg:min-h-dvh xl:h-dvh xl:min-h-0 xl:overflow-hidden">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col bg-canvas lg:h-[calc(100dvh-3.5rem)] lg:min-h-0 lg:overflow-hidden">
         <FilterToolbar
           inert={overlay}
           state={state}
@@ -508,10 +510,7 @@ export function InternshipDiscovery() {
 
         <div
           className={cn(
-            "mx-auto w-full max-w-[1600px] flex-1 xl:grid xl:min-h-0 xl:grid-rows-[minmax(0,1fr)]",
-            selectedId
-              ? "xl:grid-cols-[minmax(21rem,26rem)_minmax(0,1fr)]"
-              : "xl:grid-cols-[minmax(0,1fr)_18rem]"
+            "mx-auto w-full max-w-[1600px] flex-1 lg:grid lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(20rem,0.9fr)_minmax(0,1.25fr)]"
           )}
         >
           <section
@@ -519,27 +518,26 @@ export function InternshipDiscovery() {
             inert={overlay}
             aria-label="Internship results"
             className={cn(
-              "discovery-scrollbar relative min-w-0 px-4 py-6 sm:px-6 xl:overflow-y-auto",
-              selectedId && "xl:px-4"
+              "discovery-scrollbar relative min-w-0 px-4 py-4 lg:overflow-y-auto"
             )}
           >
             <div className="@container">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div role="status" aria-live="polite">
                   {needsAccount ? (
-                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                    <p className="text-sm font-semibold text-navy-900">
                       Saved internships
                     </p>
                   ) : !shown ? (
-                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                    <p className="text-sm font-semibold text-navy-900">
                       Finding internships…
                     </p>
                   ) : shown.error ? (
-                    <p className="text-xl font-semibold tracking-tight text-navy-900">
+                    <p className="text-sm font-semibold text-navy-900">
                       Listings unavailable
                     </p>
                   ) : (
-                    <p className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-[#4d6046]">
+                    <p className="flex items-center gap-2 text-[13px] font-semibold text-navy-900">
                       <span>
                         <span className="tabular-nums">{count}</span> {noun}
                       </span>
@@ -551,7 +549,7 @@ export function InternshipDiscovery() {
                       )}
                     </p>
                   )}
-                  <p className="mt-1 text-[11px] text-[#929c8b]">
+                  <p className="mt-1 text-[11px] text-slate-500">
                     {state.sort === "deadline"
                       ? "Sorted by application deadline"
                       : "Newest first"}{" "}
@@ -646,7 +644,7 @@ export function InternshipDiscovery() {
                   <ul
                     aria-busy={updating || undefined}
                     className={cn(
-                      "space-y-4 transition-opacity duration-150 @xl:space-y-5",
+                      "space-y-3 transition-opacity duration-150",
                       updating && "opacity-60"
                     )}
                   >
@@ -712,7 +710,7 @@ export function InternshipDiscovery() {
             />
           ) : (
             <DiscoveryRail
-              className="relative hidden py-5 pr-6 xl:block xl:overflow-y-auto"
+              className="discovery-scrollbar relative hidden min-h-0 border-l border-slate-200 bg-white lg:flex lg:flex-col lg:overflow-y-auto"
               signedIn={auth.loading ? null : Boolean(userId)}
               shortlist={shortlist}
               hrefForJob={(id) => hrefFor({ job: id })}

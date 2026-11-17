@@ -19,18 +19,18 @@ export function AuthPage({ children }: { children: ReactNode }) {
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:pb-24">
-        <aside className="hidden rounded-[32px] border border-[#dce5cc] bg-[#eaf0de] p-10 lg:block">
-          <span className="inline-flex size-12 -rotate-6 items-center justify-center rounded-2xl bg-white text-brand-700">
-            <Sparkles className="size-6" aria-hidden="true" />
+        <aside className="hidden rounded-xl border border-slate-200 bg-white p-8 lg:block">
+          <span className="inline-flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            <Sparkles className="size-4" aria-hidden="true" />
           </span>
-          <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">Your next chapter starts here</p>
-          <h2 className="mt-4 text-[42px] font-extrabold leading-[1.12] tracking-[-0.04em] text-navy-900">Big ambitions.<br />A little less busywork.</h2>
-          <p className="mt-5 text-sm leading-7 text-slate-600">A place to find your next internship, keep your shortlist, and put your experience into one profile.</p>
+          <p className="mt-6 text-[11px] font-medium text-brand-700">Your internship workspace</p>
+          <h2 className="mt-3 text-[30px] font-semibold leading-[1.25] tracking-[-0.035em] text-navy-900">Find a role.<br />Prepare your next step.</h2>
+          <p className="mt-4 text-[13px] leading-6 text-slate-500">Explore employer listings and keep your shortlist, profile and resumes together.</p>
           <ul className="mt-8 space-y-3">
             {[
               { icon: UserRound, label: "One profile, all your experience", color: "bg-white" },
-              { icon: Bookmark, label: "A shortlist worth getting excited about", color: "bg-[#eee9fa]" },
-              { icon: FileText, label: "Your resume, kept private", color: "bg-[#f8ecdb]" },
+              { icon: Bookmark, label: "Saved roles you can return to", color: "bg-slate-50" },
+              { icon: FileText, label: "Your resume, kept private", color: "bg-slate-50" },
             ].map((item) => (
               <li key={item.label} className="flex items-center gap-3 text-[13px] font-semibold text-navy-900">
                 <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}><item.icon className="size-4" aria-hidden="true" /></span>
@@ -40,11 +40,11 @@ export function AuthPage({ children }: { children: ReactNode }) {
           </ul>
         </aside>
         <div className="mx-auto w-full max-w-md animate-fade-up">
-          <div className="rounded-[28px] border border-slate-200 bg-white p-7 shadow-[0_8px_36px_-24px_rgb(36_59_43/0.25)] sm:p-9">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
             {children}
           </div>
           <p className="mx-auto mt-5 max-w-xs text-center text-[12px] leading-5 text-slate-500">
-            A small step toward your next big thing.
+            Your account keeps your saved information together.
           </p>
         </div>
       </div>

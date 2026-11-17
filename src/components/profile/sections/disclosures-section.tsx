@@ -48,7 +48,7 @@ export function DisclosuresSection({
           <p className="mt-1">
             Many U.S. applications ask these for government reporting, and require you to pick an
             option even if that option is “I don&apos;t wish to answer”. Saving your choice here
-            means you won&apos;t be asked each time. Applyra never guesses these, never uses them
+            means you won&apos;t be asked each time. Aplyvio never guesses these, never uses them
             to rank or filter opportunities, and stores them separately from the rest of your
             profile. Leaving a question blank means it will always be left for you to answer
             yourself.

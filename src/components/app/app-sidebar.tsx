@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from 'next/navigation';
 import {
   Award,
   Bookmark,
@@ -14,6 +15,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  MonitorPlay,
   UserRound,
   X,
   type LucideIcon,
@@ -22,6 +24,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { INTERNSHIPS_PATH, SAVED_INTERNSHIPS_HREF } from "@/lib/internship-view";
 import { cn } from "@/lib/utils";
+import { WorkspaceHeader } from './workspace-header';
 
 type NavItem = {
   href: string;
@@ -36,29 +39,28 @@ const INTERNSHIPS_HREF = INTERNSHIPS_PATH;
 
 const MEMBER_NAV: NavGroup[] = [
   {
-    items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }],
-  },
-  {
-    label: "Discover",
+    label: "Workspace",
     items: [
-      { href: INTERNSHIPS_HREF, label: "Discover internships", icon: BriefcaseBusiness },
+      { href: INTERNSHIPS_HREF, label: "Explore internships", icon: BriefcaseBusiness },
       { href: SAVED_INTERNSHIPS_HREF, label: "Saved internships", icon: Bookmark },
-      { href: "/dashboard/research", label: "Research", icon: FlaskConical, soon: true },
+      { href: "/dashboard/applications", label: "Applications", icon: ClipboardList, soon: true },
+      { href: "/live-browser", label: "Live Browser", icon: MonitorPlay },
       { href: "/dashboard/fellowships", label: "Fellowships", icon: Award, soon: true },
     ],
   },
   {
-    label: "Apply",
+    label: "Your information",
     items: [
-      { href: "/dashboard/applications", label: "My applications", icon: ClipboardList, soon: true },
+      { href: "/dashboard/resume", label: "Resume", icon: FileText },
+      { href: "/profile", label: "Profile", icon: UserRound },
+      { href: "/dashboard/questionnaire", label: "Questionnaire", icon: ListChecks },
     ],
   },
   {
-    label: "Your profile",
+    label: "More",
     items: [
-      { href: "/profile", label: "My profile", icon: UserRound },
-      { href: "/dashboard/questionnaire", label: "Questionnaire", icon: ListChecks },
-      { href: "/dashboard/resume", label: "Resume", icon: FileText },
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { href: "/dashboard/research", label: "Research", icon: FlaskConical, soon: true },
     ],
   },
 ];
@@ -68,7 +70,7 @@ const GUEST_NAV: NavGroup[] = [
   {
     items: [
       { href: "/", label: "Home", icon: House },
-      { href: INTERNSHIPS_HREF, label: "Discover internships", icon: BriefcaseBusiness },
+      { href: INTERNSHIPS_HREF, label: "Explore internships", icon: BriefcaseBusiness },
     ],
   },
 ];
@@ -97,11 +99,11 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-20 shrink-0 items-center px-5">
+      <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
         <Logo href={member ? "/dashboard" : "/"} />
       </div>
 
-      <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
+      <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {account === "loading" && (
           <div aria-hidden="true" className="space-y-2 px-2.5 pt-1.5">
             {[72, 88, 64, 80].map((width) => (
@@ -116,13 +118,13 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
         {groups.map((group, index) => (
           <div key={group.label ?? index}>
             {group.label && (
-              <p className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+              <p className="mb-2 px-2.5 text-[10px] font-medium uppercase tracking-[0.08em] text-slate-400">
                 {group.label}
               </p>
             )}
             <ul className="space-y-0.5">
               {group.items.map((item) => {
-                const active = activeHref === item.href;
+                const active = activeHref === item.href || (activeHref === '/auto-apply' && item.href === '/dashboard/applications');
                 return (
                   <li key={item.href}>
                     <Link
@@ -130,10 +132,10 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group flex h-10 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
+                        "group flex h-10 items-center gap-2.5 rounded-lg border px-2.5 text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500/40",
                         active
-                          ? "bg-brand-50 font-semibold text-brand-700"
-                          : "text-slate-600 hover:bg-slate-100/70 hover:text-navy-900"
+                          ? "border-brand-200/50 bg-brand-50 font-semibold text-brand-700"
+                          : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-navy-900"
                       )}
                     >
                       <item.icon
@@ -145,8 +147,8 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
                       />
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {item.soon && (
-                        <span className="rounded-full border border-slate-200 px-1.5 text-[10px] font-medium leading-4 text-slate-400">
-                          Soon<span className="sr-only">: not available yet</span>
+                        <span className="rounded border border-slate-200 px-1 text-[9px] font-medium leading-4 text-slate-400">
+                          Planned<span className="sr-only">: not available yet</span>
                         </span>
                       )}
                     </Link>
@@ -162,7 +164,7 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
         {extra}
 
         {account === null && (
-          <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-3.5">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
             <p className="text-[13px] font-medium text-navy-900">Build your shortlist</p>
             <p className="mt-1 text-[12px] leading-5 text-slate-500">
               Create an account to save internships and keep one profile for every application.
@@ -182,7 +184,7 @@ export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSideba
           <div className="flex items-center gap-2.5 px-1">
             <div
               aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eee9fa] text-[12px] font-bold text-[#6b5891]"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-[12px] font-semibold text-slate-600"
             >
               {account.name.charAt(0).toUpperCase() || "A"}
             </div>
@@ -236,14 +238,35 @@ export function ShellFrame({
   children,
 }: ShellFrameProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const pageNames: Record<string,string> = {applications:'Applications',resume:'Resume',questionnaire:'Questionnaire',fellowships:'Fellowships',research:'Research',pipeline:'Pipeline',explore:'Explore opportunities'};
+  const pageName = pathname === '/live-browser' ? 'Live Browser' : pathname === '/internships' ? 'Explore internships' : pathname === '/auto-apply' ? 'Apply with Aplyvio' :
+    pathname === '/profile' ? 'Profile' : pathname === '/dashboard' ? 'Overview' :
+    (pageNames[pathname.split('/').at(-1) ?? ''] ?? 'Workspace');
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const resize = (event: MediaQueryListEvent) => { if (event.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', resize);
+    return () => desktop.removeEventListener('change', resize);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    drawerRef.current?.querySelector<HTMLElement>('[data-nav-close]')?.focus();
+    document.body.classList.add('overflow-hidden');
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== 'Tab') return;
+      const controls = [...(drawerRef.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled)') ?? [])];
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); document.body.classList.remove('overflow-hidden'); previous?.focus(); };
   }, [menuOpen]);
 
   return (
@@ -251,15 +274,15 @@ export function ShellFrame({
       {/* Desktop sidebar */}
       <aside
         inert={navigationInert}
-        className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-slate-200 bg-white lg:block"
+        className="fixed inset-y-0 left-0 z-30 hidden w-56 border-r border-slate-200 bg-white lg:block"
       >
         {sidebar()}
       </aside>
 
       {/* Mobile top bar */}
       <header
-        inert={navigationInert}
-        className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden"
+        inert={navigationInert || menuOpen}
+        className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden"
       >
         <Logo href={logoHref} />
         <button
@@ -283,9 +306,10 @@ export function ShellFrame({
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 animate-fade-in bg-navy-950/30"
           />
-          <aside className="relative h-full w-64 max-w-[85%] animate-fade-in border-r border-slate-200 bg-white shadow-lg">
+          <aside ref={drawerRef} className="relative h-full w-64 max-w-[85%] animate-fade-in border-r border-slate-200 bg-white shadow-lg">
             <button
               type="button"
+              data-nav-close
               aria-label="Close navigation"
               onClick={() => setMenuOpen(false)}
               className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-md text-slate-500 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-500/40"
@@ -297,7 +321,10 @@ export function ShellFrame({
         </div>
       )}
 
-      <main className="lg:pl-60">{children}</main>
+      <div className="lg:pl-56">
+        <WorkspaceHeader title={pageName} inert={navigationInert || menuOpen}/>
+        <main inert={menuOpen} id="main-content">{children}</main>
+      </div>
     </div>
   );
 }

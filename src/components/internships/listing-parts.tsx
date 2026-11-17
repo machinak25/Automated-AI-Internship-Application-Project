@@ -22,7 +22,7 @@ export function CompanyMark({ company, boardId, className }: { company: string; 
       data-company-logo={showLogo ? logo.file : undefined}
       style={{ backgroundColor: showLogo ? (logo.surface ?? "#ffffff") : (logo?.wash ?? "#eef5ee"), color: logo?.accent ?? "#36694e" }}
       className={cn(
-        "flex size-12 shrink-0 select-none items-center justify-center overflow-hidden rounded-2xl border border-[#e8eae6] bg-[#fff] text-lg font-semibold text-navy-900 shadow-[0_2px_8px_-4px_#18281f20]",
+        "flex size-12 shrink-0 select-none items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-base font-semibold text-navy-900",
         className
       )}
     >
@@ -46,10 +46,10 @@ export function CompanyMark({ company, boardId, className }: { company: string; 
 type BadgeTone = "neutral" | "brand" | "amber" | "mint";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "border border-[#e9ece6] bg-[#f5f6f2] text-[#687065]",
-  brand: "border border-[#e9e1f8] bg-[#f3eefb] text-[#77519b]",
-  amber: "border border-[#f4e9cb] bg-[#fcf6e8] text-[#927032]",
-  mint: "border border-[#e1eddf] bg-[#f0f7ed] text-[#54794a]",
+  neutral: "border border-slate-200 bg-slate-50 text-slate-500",
+  brand: "border border-slate-200 bg-slate-50 text-slate-600",
+  amber: "border border-amber-200 bg-amber-50 text-amber-800",
+  mint: "border border-brand-100 bg-brand-50 text-brand-700",
 };
 
 export function Badge({
@@ -64,7 +64,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex min-h-6 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold leading-4 @xl:min-h-7 @xl:text-[11px] [&_svg]:size-3",
+        "inline-flex min-h-5 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium leading-4 [&_svg]:size-3",
         badgeTones[tone]
       )}
     >
@@ -98,11 +98,12 @@ export function SaveControl({
   /** Hide the label on narrow cards; it stays available to screen readers. */
   compact?: boolean;
 }) {
-  const label = compact ? "sr-only @xl:not-sr-only" : undefined;
-  const className = buttonStyles({
+  const label = compact ? "sr-only" : undefined;
+  const className = compact ? cn('relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-50',
+    save.signedIn && save.saved ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50') : buttonStyles({
     variant: save.signedIn && save.saved ? "selected" : "secondary",
     size,
-    className: cn("relative rounded-full", compact && "size-10 px-0 @xl:h-10 @xl:w-auto @xl:px-3.5"),
+    className: 'relative rounded-lg',
   });
 
   if (!save.signedIn) {
@@ -139,10 +140,12 @@ export function ApplyLink({
   job,
   size = "sm",
   className,
+  compact = false,
 }: {
   job: Internship;
   size?: "sm" | "md";
   className?: string;
+  compact?: boolean;
 }) {
   const href = employerUrl(job.application_url);
 
@@ -159,13 +162,9 @@ export function ApplyLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className={cn(
-        "relative inline-flex items-center justify-center gap-2 rounded-full bg-[#163f32] px-4 text-[12px] font-bold text-[#fff] outline-none transition-[background-color,box-shadow] hover:bg-[#245d48] hover:shadow-[0_4px_12px_-4px_#163f3245] focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2",
-        size === "md" ? "min-h-11 px-5 text-[13px]" : "min-h-10",
-        className
-      )}
+      className={cn(compact ? 'relative inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-slate-500 outline-none hover:bg-slate-50 hover:text-navy-900 focus-visible:ring-2 focus-visible:ring-brand-500/40' : buttonStyles({variant:'secondary',size,className}),className)}
     >
-      Apply on Employer Site
+      {compact ? <><span className="sr-only">Apply on </span>Employer Site</> : 'Apply on Employer Site'}
       <ExternalLink className="size-3.5" aria-hidden="true" />
       <span className="sr-only"> for {job.title} (opens in a new tab)</span>
     </a>

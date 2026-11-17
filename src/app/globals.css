@@ -1,37 +1,42 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @theme {
-  /* Keep existing semantic utilities, with forest ink across every route. */
-  --color-navy-950: #10231b;
-  --color-navy-900: #243b2b;
-  --color-navy-800: #344d37;
-  --color-navy-700: #486046;
+  /* Shared workspace tokens. Green is reserved for actions and active states. */
+  --color-navy-950: #101815;
+  --color-navy-900: #202824;
+  --color-navy-800: #303a35;
+  --color-navy-700: #46514b;
 
-  --color-brand-50: #edf7ef;
-  --color-brand-100: #d7ecdf;
-  --color-brand-200: #b4d7c4;
-  --color-brand-500: #34916b;
-  --color-brand-600: #23764f;
-  --color-brand-700: #195c3b;
+  --color-brand-50: #f0f9f5;
+  --color-brand-100: #e0f1e8;
+  --color-brand-200: #bcded0;
+  --color-brand-500: #1a9268;
+  --color-brand-600: #137957;
+  --color-brand-700: #0f6045;
 
-  /* Warm paper, white cards, and soft sage neutrals. */
-  --color-canvas: #f6f7f2;
+  --color-canvas: #f7f8fa;
   --color-white: #ffffff;
-  --color-slate-50: #f6f7f2;
-  --color-slate-100: #edf0e7;
-  --color-slate-200: #e3e8dc;
-  --color-slate-300: #ced7c5;
-  --color-slate-400: #7b8878;
-  --color-slate-500: #657260;
-  --color-slate-600: #51604d;
-  --color-slate-700: #3f4d3b;
-  --color-slate-800: #2e3e2b;
-  --color-slate-900: #243b2b;
+  --color-slate-50: #f8fafb;
+  --color-slate-100: #f0f2f4;
+  --color-slate-200: #e3e7eb;
+  --color-slate-300: #ccd3da;
+  --color-slate-400: #667483;
+  --color-slate-500: #637081;
+  --color-slate-600: #4b5868;
+  --color-slate-700: #354252;
+  --color-slate-800: #273341;
+  --color-slate-900: #1b2532;
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  --shadow-xs: 0 1px 2px rgb(20 32 45 / 0.035);
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
@@ -65,9 +70,16 @@ html {
 body {
   background: var(--color-canvas);
   color: var(--color-slate-700);
-  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
 }
+
+:focus-visible { outline-offset: 3px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-600); }
+
+.workspace-content { width: 100%; max-width: 1200px; margin-inline: auto; padding: 28px 24px 48px; }
+.workspace-content > :first-child { margin-top: 0; }
+@media (max-width: 639px) { .workspace-content { padding: 20px 16px 32px; } }
 
 button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
   cursor: pointer;

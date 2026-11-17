@@ -63,26 +63,117 @@ export function validValue(key: string, value: string): boolean {
   return true;
 }
 
+const IN_PROGRESS = /\b(expected|anticipated|candidate|in progress|pursuing|class of)\b/;
+const DEGREE_PATTERNS: Record<string, RegExp> = { associate: /\bassociate|\ba\.?s\.?\b|\ba\.?a\.?\b/,
+  bachelors: /\bbachelor|\bb\.?s\.?\b|\bb\.?a\.?\b|\bbsc\b|\bbeng\b/,
+  masters: /\bmaster|\bm\.?s\.?\b|\bm\.?a\.?\b|\bmsc\b|\bmba\b/,
+  phd: /\bph\.?d\b|\bdoctor/ };
+
 function supported(fact: Fact, resume: string): boolean {
   const quote = normalized(fact.evidence), value = normalized(fact.value);
   if (!quote || quote.length > 10000 || !resume.includes(quote)) return false;
   const key = fact.key.split(".").pop()!;
-  if (key === "degree_level") {
-    const patterns: Record<string, RegExp> = { associate: /\bassociate|\ba\.?s\.?\b|\ba\.?a\.?\b/,
-      bachelors: /\bbachelor|\bb\.?s\.?\b|\bb\.?a\.?\b|\bbsc\b|\bbeng\b/,
-      masters: /\bmaster|\bm\.?s\.?\b|\bm\.?a\.?\b|\bmsc\b|\bmba\b/,
-      phd: /\bph\.?d\b|\bdoctor/ };
-    return patterns[value]?.test(quote) ?? false; // unknown degree stays blank
-  }
+  if (key === "degree_level") return DEGREE_PATTERNS[value]?.test(quote) ?? false; // unknown degree stays blank
   if (key.endsWith("_month")) {
     const month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][+value - 1];
     return quote.includes(month) || new RegExp(`(?:^|\\D)0?${+value}(?:\\D|$)`).test(quote);
   }
-  if (key === "is_current") return value === "true" ? /\b(present|current|ongoing)\b/.test(quote) : /\b(ended|completed|former)\b/.test(quote) || (quote.match(/\b(?:19|20)\d{2}\b/g)?.length ?? 0) >= 2;
+  if (key === "is_current") {
+    if (value === "true") return /\b(present|current|ongoing)\b/.test(quote);
+    // "Expected 2028" describes studies still in progress, never a finished one.
+    if (IN_PROGRESS.test(quote)) return false;
+    return /\b(ended|completed|former)\b/.test(quote) || (quote.match(/\b(?:19|20)\d{2}\b/g)?.length ?? 0) >= 2;
+  }
   if (key === "gpa" && !/\bgpa\b/.test(quote)) return false;
   if (key.endsWith("_url")) return quote.includes(value) || quote.includes(value.replace(/^https?:\/\//, ""));
   // Lists / paragraphs must consist entirely of quoted text, without paraphrases.
-  return value.split(/\n|; /).every(part => quote.includes(part.trim()));
+  // Split the RAW value: normalizing first would turn newline separators into spaces.
+  return fact.value.split(/\n|; /).every(part => quote.includes(normalized(part)));
+}
+
+// Skill-like lists may be re-grouped by the model ("React, Git, Tableau" from "React, Git, Data analysis, Tableau").
+// Each item must still be quoted as a whole item; unsupported items are dropped individually.
+const LIST_KEYS = new Set(["questionnaire.programming_languages", "questionnaire.software_tools",
+  "questionnaire.technical_skills", "questionnaire.languages_spoken"]);
+const ITEM_SPLIT = /\s*(?:\n|;|,|\||•|·)\s*/;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A whole list item in the quote: "Java" is not in "JavaScript", "C" is not in "C++", "React" is not in "React Native". */
+function itemInQuote(item: string, quote: string): boolean {
+  const items = quote.split(ITEM_SPLIT).flatMap(i => [i, i.includes(":") ? i.slice(i.lastIndexOf(":") + 1).trim() : i]);
+  if (items.includes(item)) return true;
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}+#])${escapeRegExp(item)}(?=$|\\s*[,;:)\\]|/•·.]|\\s+(?:and|or)\\b)`, "u").test(quote);
+}
+
+/**
+ * For list fields: the supported items of the value, or null if none is supported.
+ * The model sometimes "quotes" stitched evidence ("React, Git, Tableau" for "React, Git, Data analysis, Tableau").
+ * Such evidence is not trusted: each item is then checked against the résumé text itself (as a whole list item),
+ * and the evidence is replaced by the actual résumé line(s) the kept items come from.
+ */
+function supportedList(fact: Fact, resume: string, text: string): { value: string; evidence: string } | null {
+  // Never the plain substring test here: "java" is a substring of "javascript".
+  const quote = normalized(fact.evidence);
+  // Verbatim on word boundaries: evidence "git" must not count as quoted from "github".
+  const quoteIsVerbatim = Boolean(quote) && quote.length <= 10000 &&
+    new RegExp(`(?<![\\p{L}\\p{N}+#])${escapeRegExp(quote)}(?![\\p{L}\\p{N}+#])`, "u").test(resume);
+  const scope = quoteIsVerbatim ? quote : resume;
+  const items = fact.value.split(ITEM_SPLIT).map(s => s.trim()).filter(Boolean);
+  const kept = new Map<string, string>();
+  for (const raw of items) {
+    const item = normalized(raw);
+    if (!kept.has(item) && itemInQuote(item, scope)) kept.set(item, raw);
+  }
+  if (!kept.size) return null;
+  // Every item supported: keep the value exactly as written. Otherwise keep only the supported items.
+  const value = kept.size === items.length ? fact.value : [...kept.values()].join("; ");
+  if (quoteIsVerbatim) return { value, evidence: fact.evidence };
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => [...kept.keys()].some(item => itemInQuote(item, normalized(l))));
+  return { value, evidence: lines.join("\n").slice(0, 4000) };
+}
+
+// "B.S. Computer Science", "Bachelor of Science in Computer Science", "MBA, Finance" → the degree words, then the major.
+const DEGREE_PREFIX = /^(?:(?:bachelor|master|associate)(?:['’]s)?(?:\s+of\s+(?:science|arts|engineering|fine arts|business administration|applied science))?|doctor of philosophy|ph\.?\s?d\.?|b\.?\s?s\.?(?:c\.?)?|b\.?\s?a\.?|b\.?\s?eng\.?|m\.?\s?s\.?(?:c\.?)?|m\.?\s?a\.?|mba|a\.?\s?s\.?|a\.?\s?a\.?)(?=[\s,:–—-]|$)\s*(?:degree\b\s*)?[,:–—-]?\s*(?:(?:in|of)\s+)?/i;
+
+/**
+ * The model sometimes keeps a résumé's only school as an education entry without the matching profile answers.
+ * Copy school / degree / major / graduation date from that entry, but only for a single unambiguous school
+ * (the only education entry, or the only one marked expected/current), only for answers the model left empty,
+ * and only when each value passes the same verbatim-evidence check as any other fact. Nothing is guessed.
+ */
+function educationFacts(fields: Fact[], entries: ParsedEntry[], resume: string): Fact[] {
+  const schools = entries.filter(e => e.entry_type === "education");
+  const inProgress = schools.filter(e => e.fields.some(f => IN_PROGRESS.test(normalized(f.evidence)) || (f.key === "is_current" && f.value === "true")));
+  const school = schools.length === 1 ? schools[0] : inProgress.length === 1 ? inProgress[0] : null;
+  if (!school) return [];
+  const has = new Set(fields.map(f => f.key));
+  const of = (key: string) => school.fields.find(f => f.key === key);
+  const out: Fact[] = [];
+  const add = (key: string, value: string | undefined, evidence: string | undefined) => {
+    if (has.has(key) || !value || !evidence) return;
+    const fact = { key, value: value.trim(), evidence };
+    if (validValue(key, fact.value) && supported(fact, resume)) { out.push(fact); has.add(key); }
+  };
+  const org = of("organization"), title = of("title"), end = of("end_year"), endMonth = of("end_month");
+  add("profile.school", org?.value, org?.evidence);
+  if (title) {
+    const words = normalized(title.value);
+    const levels = Object.keys(DEGREE_PATTERNS).filter(level => DEGREE_PATTERNS[level].test(words));
+    if (levels.length === 1) add("profile.degree_level", levels[0], title.evidence);
+    const prefix = title.value.trim().match(DEGREE_PREFIX);
+    if (prefix && prefix[0].trim()) {
+      const major = title.value.trim().slice(prefix[0].length).split(/\s*(?:,|;|\(|\||\s[–—-]\s|\bminor\b|\bwith\b)/i)[0].trim();
+      if (/^\p{L}/u.test(major) && major.length <= 100) add("profile.major", major, title.evidence);
+    }
+  }
+  // "Minor in Mathematics" / "Minor: Mathematics" stated on the chosen school's title or description.
+  for (const fact of [title, of("description")]) {
+    const minor = fact?.value.match(/\bminors?\b(?:\s+in|:)?\s+([\p{L}][\p{L}\s&'’-]{0,80}?)(?=\s*(?:[,;|().]|\bminor\b|$))/iu)?.[1]?.trim();
+    if (minor) add("profile.minor", minor, fact!.evidence);
+  }
+  add("profile.graduation_year", end?.value, end?.evidence);
+  if (end) add("profile.graduation_month", endMonth?.value, endMonth?.evidence);
+  return out;
 }
 
 /** Reject malformed shapes; discard unsupported facts rather than guessing. */
@@ -97,7 +188,12 @@ export function validateResumeDraft(input: unknown, text: string): ResumeDraft {
         || typeof raw.key !== "string" || typeof raw.value !== "string" || typeof raw.evidence !== "string"
         || !allowed.includes(raw.key)) throw new Error("invalid_model_output");
       const fact = { key: raw.key, value: raw.value.trim(), evidence: raw.evidence.trim() };
-      if (seen.has(fact.key) || !validValue(fact.key, fact.value) || !supported(fact, resume)) return [];
+      if (seen.has(fact.key) || !validValue(fact.key, fact.value)) return [];
+      if (LIST_KEYS.has(fact.key)) {
+        const checked = supportedList(fact, resume, text);
+        if (!checked) return [];
+        fact.value = checked.value; fact.evidence = checked.evidence;
+      } else if (!supported(fact, resume)) return [];
       seen.add(fact.key);
       return [fact];
     });
@@ -110,7 +206,7 @@ export function validateResumeDraft(input: unknown, text: string): ResumeDraft {
     if (!entryFields.some(f => f.key === "title")) return [];
     return [{ entry_type: raw.entry_type as ParsedEntry["entry_type"], fields: entryFields }];
   });
-  return { fields, entries };
+  return { fields: [...fields, ...educationFacts(fields, entries, resume)], entries };
 }
 
 export function validateReview(fields: unknown, entries: unknown): { fields: ReviewedField[]; entries: ReviewedEntry[] } {

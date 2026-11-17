@@ -22,22 +22,22 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-3xl border border-slate-200 bg-white px-5 py-16 text-center shadow-[0_3px_16px_-10px_rgb(36_59_43/0.14)]",
+        "flex flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-12 text-center shadow-xs",
         className
       )}
     >
-      <div className="flex size-16 -rotate-6 items-center justify-center rounded-[22px] bg-[#eee9fa] text-[#6b5891] [&_svg]:size-7">
+      <div className="flex size-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 [&_svg]:size-5">
         {icon}
       </div>
       {badge && (
-        <span className="mt-5 rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700">
+        <span className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500">
           {badge}
         </span>
       )}
-      <h2 className={cn("text-xl font-extrabold tracking-tight text-navy-900", badge ? "mt-4" : "mt-6")}>
+      <h2 className={cn("text-base font-semibold text-navy-900", badge ? "mt-3" : "mt-4")}>
         {title}
       </h2>
-      <p className="mt-3 max-w-md text-sm leading-7 text-slate-500">{description}</p>
+      <p className="mt-2 max-w-md text-[13px] leading-6 text-slate-500">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

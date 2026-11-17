@@ -21,7 +21,7 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500 ease-out",
-          clamped === 100 ? "bg-emerald-500" : "bg-brand-600"
+          "bg-brand-600"
         )}
         style={{ width: `${clamped}%` }}
       />

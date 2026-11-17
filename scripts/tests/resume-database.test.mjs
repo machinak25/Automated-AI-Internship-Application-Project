@@ -44,6 +44,8 @@ test('migration and reviewed prefill: preservation, RLS, consent ledger, quotas,
   const before = await snapshot();
   const profilesBefore = (await db.query('select * from public.profiles order by user_id')).rows;
   await db.exec(await file('0007_resume_prefill'));
+  // 0011 replaces only apply_resume_prefill (reviewing saved suggestions again); everything below runs against both.
+  await db.exec(await file('0011_resume_prefill_review_again'));
   const as = async (role, uid, fn) => { await db.query("select set_config('test.user_id',$1,false)",[uid ?? '']); await db.exec(`set role ${role}`); try { return await fn(); } finally { await db.exec('reset role'); } };
   const claim = async (id=randomUUID(), hash='a'.repeat(64)) => (await as('service_role',null,()=>db.query('select public.claim_resume_parse($1,$2,$3,$4,$5,$6) r',[id,U,R,`${U}/fixture.pdf`,hash,'synthetic-test-model']))).rows[0].r;
   const ready = async (id, d=draft()) => db.query("update public.resume_parse_jobs set status='ready',draft=$2::jsonb where id=$1",[id,JSON.stringify(d)]);
@@ -93,8 +95,43 @@ test('migration and reviewed prefill: preservation, RLS, consent ledger, quotas,
     assert.deepEqual(work.map(e=>e.start_year),[2025,2024]); assert.equal(work[0].is_current,true);
     assert.deepEqual(await snapshot(),before);
   });
+  await t.test('saved suggestions can be reviewed again: approval, stale-answer and declined protections still apply; repeats are no-ops', async () => {
+    const field=(key,value,expected,replace=false)=>({key,value,expected,replace});
+    const p=async()=>(await db.query('select * from public.profiles where user_id=$1',[U])).rows[0];
+    const sources=async()=>(await db.query('select count(*)::int n from public.resume_answer_sources')).rows[0].n;
+    const before=await sources();
+    // Existing answer, no approval → refused, nothing written, even though the job was already applied.
+    await assert.rejects(apply(U,job.id,[field('profile.major','Computer Science','Economics')]),/replacement_not_approved/);
+    assert.equal((await p()).major,'Economics');
+    // A stale review (answer changed elsewhere) is refused.
+    await assert.rejects(apply(U,job.id,[field('profile.major','Computer Science','Something else',true)]),/answer_changed/);
+    // One failing field rolls back the whole save, including a valid new answer in the same request.
+    await assert.rejects(apply(U,job.id,[field('profile.graduation_year','2030',null),field('profile.major','Computer Science','Economics')]),/replacement_not_approved/);
+    assert.equal((await p()).graduation_year,null); assert.equal(await sources(),before);
+    // Explicit approval on the second review is saved, not silently discarded.
+    const approved=[field('profile.major','Computer Science','Economics',true),field('profile.graduation_year','2030',null)];
+    const saved=(await apply(U,job.id,approved,[])).rows[0].r;
+    assert.deepEqual([saved.fields,saved.unchanged,saved.alreadyApplied,saved.previouslyApplied],[2,0,false,true]);
+    assert.equal((await p()).major,'Computer Science'); assert.equal((await p()).graduation_year,2030);
+    // Repeating the identical save (double click, second tab) changes nothing and is not an error.
+    const repeat=(await apply(U,job.id,approved,entries)).rows[0].r;
+    assert.deepEqual([repeat.fields,repeat.unchanged,repeat.added,repeat.skipped],[0,2,0,5]);
+    assert.equal((await db.query('select count(*)::int n from public.profile_entries')).rows[0].n,5);
+    // Declined questions stay protected on a second review too.
+    await db.query("update public.questionnaire_responses set declined_questions=array['willing_to_relocate','software_tools'] where user_id=$1",[U]);
+    await assert.rejects(apply(U,job.id,[field('questionnaire.software_tools','Git, Docker',null)]),/declined_answer/);
+    await db.query("update public.questionnaire_responses set declined_questions=array['willing_to_relocate'] where user_id=$1",[U]);
+    // Another student can never use this job.
+    await assert.rejects(apply(V,job.id,[field('profile.graduation_year','2030',null)]),/suggestions_unavailable/);
+    // Expired suggestions cannot be reviewed again.
+    await db.query("update public.resume_parse_jobs set expires_at=now()-interval '1 second' where id=$1",[job.id]);
+    await assert.rejects(apply(U,job.id,[],[]),/suggestions_unavailable/);
+    await db.query("update public.resume_parse_jobs set expires_at=now()+interval '7 days' where id=$1",[job.id]);
+    await db.query("update public.profiles set major='Economics', graduation_year=null where user_id=$1",[U]);
+  });
   await t.test('same-job retry and reupload cannot duplicate entries or overwrite manually edited experience', async () => {
-    assert.equal((await apply(U,job.id,[],entries)).rows[0].r.alreadyApplied,true);
+    const again=(await apply(U,job.id,[],entries)).rows[0].r;
+    assert.deepEqual([again.alreadyApplied,again.previouslyApplied,again.added,again.skipped],[false,true,0,5]);
     await db.exec("update public.resume_parse_jobs set created_at=created_at-interval '1 hour'");
     await db.exec("update public.profile_entries set title='Student edited title',description='Preserve this edit' where entry_type='work'");
     const next=(await claim(randomUUID(),'b'.repeat(64))).job; await ready(next.id);
@@ -128,7 +165,7 @@ test('migration and reviewed prefill: preservation, RLS, consent ledger, quotas,
     for (let i=0;i<inputs.length;i++) {
       const [bytes,mime]=inputs[i], text=await extractResume(bytes,mime);
       // External AI is mocked here; extraction, grounding, review and PostgreSQL are real.
-      const parsed=await parseWithModel(text,'fixture-not-a-key',async()=>Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(draft())}]}]}));
+      const parsed=await parseWithModel(text,'fixture-not-a-key',async()=>Response.json({model:'gpt-6-luna',status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(draft())}]}]}));
       const job=(await claim(randomUUID(),String(8+i).repeat(64))).job;
       await ready(job.id,parsed);
       const context={profile:(await db.query('select * from public.profiles where user_id=$1',[U])).rows[0],questionnaire:(await db.query('select * from public.questionnaire_responses where user_id=$1',[U])).rows[0]};
@@ -144,5 +181,19 @@ test('migration and reviewed prefill: preservation, RLS, consent ledger, quotas,
     assert.equal((await db.query("select source from public.resume_answer_sources where field_key='profile.contact_email' and user_id=$1",[U])).rows[0].source,'ai_reviewed');
     const other=(await db.query('select * from public.profiles where user_id=$1',[V])).rows[0];
     const {contact_email,...preserved}=other;assert.equal(contact_email,null);assert.deepEqual(preserved,profilesBefore.find(p=>p.user_id===V));
+  });
+  await t.test('0011 verify SQL is read-only; the 0011 rollback restores the exact 0007 behaviour and 0011 reinstalls cleanly', async () => {
+    const verify=await readFile(new URL('../../supabase/review/resume_prefill_0011_verify.sql', import.meta.url),'utf8');
+    assert.doesNotMatch(verify.replace(/--.*$/gm,''),/\b(insert|update|delete|drop|alter|create|grant|revoke|truncate)\b/i);
+    const check=async()=>(await db.query(`select position('previouslyApplied' in pg_get_functiondef('public.apply_resume_prefill(uuid,jsonb,jsonb)'::regprocedure))>0 as is_0011`)).rows[0].is_0011;
+    assert.equal(await check(),true);
+    const applied=(await db.query("select id from public.resume_parse_jobs where applied_at is not null order by created_at desc limit 1")).rows[0].id;
+    await db.exec(await readFile(new URL('../../supabase/review/rollback_0011_restore_0007_apply_function.sql', import.meta.url),'utf8'));
+    assert.equal(await check(),false);
+    assert.equal((await apply(U,applied,[],[])).rows[0].r.alreadyApplied,true,'0007 behaviour is back after rollback');
+    assert.equal((await db.query("select has_function_privilege('anon','public.apply_resume_prefill(uuid,jsonb,jsonb)','execute') a")).rows[0].a,false);
+    await db.exec(await file('0011_resume_prefill_review_again'));
+    assert.equal(await check(),true);
+    assert.equal((await apply(U,applied,[],[])).rows[0].r.alreadyApplied,false);
   });
 });

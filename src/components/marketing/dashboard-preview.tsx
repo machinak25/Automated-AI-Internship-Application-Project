@@ -53,7 +53,7 @@ export function DashboardPreview() {
           <span className="size-2.5 rounded-full bg-slate-200" />
           <span className="size-2.5 rounded-full bg-slate-200" />
           <div className="mx-auto flex h-5 w-56 items-center justify-center rounded-md border border-slate-200 bg-white text-[10px] text-slate-400">
-            applyra / dashboard
+            aplyvio / dashboard
           </div>
         </div>
 
@@ -62,7 +62,7 @@ export function DashboardPreview() {
           <div className="hidden w-44 shrink-0 border-r border-slate-200 p-3 sm:block">
             <div className="flex items-center gap-2 px-1.5 pb-3 text-[12px] font-semibold text-navy-900">
               <LogoMark className="size-5" />
-              Applyra
+              Aplyvio
             </div>
             <ul className="space-y-0.5">
               {NAV.map((item) => (
@@ -175,7 +175,7 @@ export function DashboardPreview() {
         </div>
       </div>
       <figcaption className="mt-3 text-center text-[12px] text-slate-400">
-        Illustrative preview of the Applyra dashboard.
+        Illustrative preview of the Aplyvio dashboard.
       </figcaption>
     </figure>
   );

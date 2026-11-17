@@ -8,8 +8,8 @@ import { parseDescription, statedPay, type DescriptionSection } from "@/lib/inte
 import { OPPORTUNITY_TYPE_LABELS, PROVIDER_LABELS, categoryLabel } from "@/lib/internship-view";
 import { WORK_MODE_LABELS, employerUrl, internshipDate, type Internship } from "@/lib/internships";
 import { cn } from "@/lib/utils";
-import { companyLogo } from "@/lib/company-logos";
 import { ApplyLink, Badge, CompanyMark, SaveControl, type SaveState } from "./listing-parts";
+import { ApplyWithApplyra } from '@/components/auto-apply/apply-button';
 
 function DetailFact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -97,12 +97,12 @@ function MetadataSections({ job, postingUrl }: { job: Internship; postingUrl: st
 
   const listing: string[] = [`Listed on ${job.company}'s careers board, hosted on ${PROVIDER_LABELS[job.provider]}`];
   if (published) listing.push(`Published by ${job.company} on ${published}`);
-  else if (added) listing.push(`Added to Applyra on ${added}`);
-  if (checked) listing.push(`Last checked by Applyra on ${checked}`);
+  else if (added) listing.push(`Added to Aplyvio on ${added}`);
+  if (checked) listing.push(`Last checked by Aplyvio on ${checked}`);
   listing.push(deadline ? `Apply by ${deadline} (UTC)` : "No application deadline listed");
 
   return (
-    <div className="mt-4 space-y-6 break-words text-sm leading-7 text-slate-600">
+    <div className="mt-4 space-y-6 break-words text-[13px] leading-6 text-slate-600">
       <Section
         section={{
           overline: "The role",
@@ -111,7 +111,7 @@ function MetadataSections({ job, postingUrl }: { job: Internship; postingUrl: st
           blocks: [
             {
               type: "paragraph",
-              text: `Applyra shows the key details ${job.company} publishes for this listing above. The complete description of the role is on ${posting}${postingUrl ? ", linked below" : ""}.`,
+              text: `Aplyvio shows the key details ${job.company} publishes for this listing above. The complete description of the role is on ${posting}${postingUrl ? ", linked below" : ""}.`,
             },
           ],
         }}
@@ -203,7 +203,6 @@ export function InternshipDetails({
   const sections = useMemo(() => (job ? parseDescription(job.description) : []), [job]);
   const pay = useMemo(() => (job ? statedPay(job.description) : null), [job]);
   const sourceUrl = job ? employerUrl(job.source_url) : null;
-  const brand = job ? companyLogo(job.company, job.board_id) : null;
   const titleId = "internship-details-title";
 
   return (
@@ -212,7 +211,7 @@ export function InternshipDetails({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 z-40 hidden animate-fade-in bg-navy-950/30 md:block xl:hidden"
+        className="fixed inset-0 z-40 hidden animate-fade-in bg-navy-950/30 md:block lg:hidden"
       />
       <section
         ref={panelRef}
@@ -221,7 +220,7 @@ export function InternshipDetails({
         aria-modal={overlay || undefined}
         aria-labelledby={job ? titleId : undefined}
         aria-label={job ? undefined : "Internship details"}
-        className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-[#fff] outline-none md:left-auto md:w-[42rem] md:max-w-full md:border-l md:border-slate-200 md:shadow-2xl md:shadow-navy-950/20 xl:static xl:z-auto xl:w-auto xl:min-h-0 xl:max-w-none xl:shadow-none"
+        className="fixed inset-0 z-50 flex animate-fade-in flex-col border-l border-slate-200 bg-white outline-none md:left-auto md:w-[42rem] md:max-w-full md:border-l md:border-slate-200 md:shadow-2xl md:shadow-navy-950/20 lg:static lg:z-auto lg:w-auto lg:min-h-0 lg:max-w-none lg:shadow-none"
       >
         <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-3 sm:px-5">
           <a
@@ -230,12 +229,12 @@ export function InternshipDetails({
               event.preventDefault();
               onClose();
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-navy-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 xl:hidden"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-navy-900 focus-visible:ring-2 focus-visible:ring-brand-500/40 lg:hidden"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to results
           </a>
-          <p className="hidden text-[13px] font-medium text-slate-500 xl:block">Internship details</p>
+          <p className="hidden text-[13px] font-medium text-slate-500 lg:block">Internship details</p>
           <button
             type="button"
             aria-label="Close details"
@@ -281,13 +280,13 @@ export function InternshipDetails({
               </ButtonLink>
             </div>
           ) : (
-            <article className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-7 sm:py-7">
+            <article className="@container mx-auto w-full max-w-3xl px-5 py-5 sm:px-6 sm:py-6">
               <div className="flex items-start gap-4">
-                <div className="rounded-[24px] p-2" style={{ backgroundColor: brand?.wash ?? "#eef5ee" }}>
-                  <CompanyMark company={job.company} boardId={job.board_id} className="size-16 rounded-[18px] text-2xl sm:size-20" />
+                <div className="shrink-0">
+                  <CompanyMark company={job.company} boardId={job.board_id} className="size-12 rounded-lg text-lg" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="mb-2 break-words text-sm font-semibold text-[#667361]">{job.company}</p>
+                  <p className="mb-2 break-words text-sm font-semibold text-slate-500">{job.company}</p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="brand">{OPPORTUNITY_TYPE_LABELS[job.opportunity_type]}</Badge>
                     {internshipDate(job.application_deadline) && (
@@ -296,7 +295,7 @@ export function InternshipDetails({
                   </div>
                   <h2
                     id={titleId}
-                    className="mt-2.5 break-words text-[22px] font-bold leading-[1.25] tracking-[-0.035em] text-[#17212d] sm:text-[28px]"
+                    className="mt-2.5 break-words text-[21px] font-semibold leading-[1.35] tracking-[-0.03em] text-navy-900"
                   >
                     {job.title}
                   </h2>
@@ -305,6 +304,7 @@ export function InternshipDetails({
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
+                <ApplyWithApplyra job={job}/>
                 <ApplyLink job={job} size="md" />
                 <SaveControl job={job} save={save} onToggle={onToggleSave} size="md" />
                 <CopyLinkButton />
@@ -314,13 +314,13 @@ export function InternshipDetails({
                 does not submit an application.
               </p>
 
-              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3 sm:p-5">
+              <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4">
                 <DetailFact label="Location">{job.location || unknown}</DetailFact>
                 <DetailFact label="Work arrangement">
                   {job.work_mode ? WORK_MODE_LABELS[job.work_mode] : unknown}
                 </DetailFact>
                 <DetailFact label="Category">{categoryLabel(job.category) ?? unknown}</DetailFact>
-                <DetailFact label={job.published_at ? "Published" : "Added to Applyra"}>
+                <DetailFact label={job.published_at ? "Published" : "Added to Aplyvio"}>
                   {internshipDate(job.published_at || job.first_seen_at) ?? unknown}
                 </DetailFact>
                 <DetailFact label="Application deadline">
@@ -333,11 +333,11 @@ export function InternshipDetails({
                 {pay && <DetailFact label="Pay (quoted from posting)">{pay}</DetailFact>}
               </dl>
 
-              <h3 className="mt-8 text-[13px] font-semibold uppercase tracking-wider text-slate-400">
+              <h3 className="mt-6 text-[14px] font-semibold text-navy-900">
                 About this opportunity
               </h3>
               {sections.length > 0 ? (
-                <div className="mt-4 space-y-6 break-words text-sm leading-7 text-slate-600">
+                <div className="mt-4 space-y-6 break-words text-[13px] leading-6 text-slate-600">
                   {sections.map((section, index) => (
                     <Section key={index} section={section} />
                   ))}
@@ -352,6 +352,7 @@ export function InternshipDetails({
                   Applications for this role are completed on {job.company}&apos;s own site.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <ApplyWithApplyra job={job}/>
                   <ApplyLink job={job} size="md" />
                   <SaveControl job={job} save={save} onToggle={onToggleSave} size="md" />
                 </div>

@@ -1,5 +1,36 @@
 # Resume upload → reviewed profile prefill
 
+## November 16 UI follow-up (Aplyvio)
+
+The local Profile resume card now links directly to **Fill profile from resume**;
+Questions has a matching **Fill answers from resume** action. Existing uploads can
+be selected without uploading again. The resume page explicitly separates file
+storage from **Extract → Review → Save**, and explains that unavailable extraction
+does not populate profile answers. The existing feature flag and backend controls
+remain intact; no disabled parser is silently enabled.
+
+Consent is bound to the selected resume ID and storage object. Selection,
+replacement or a fallback to another file requires new consent. Existing fields
+still require explicit replacement approval; eligibility and demographic answers
+are never inferred. Reviewed saves reload the same shared profile/questionnaire
+state used by the website.
+
+Validation: **51 free synthetic resume tests**, TypeScript, ESLint and a TEST-only
+static build with `NEXT_PUBLIC_RESUME_PREFILL_ENABLED=true` passed. No real account
+or resume was read or changed, and no paid model call, migration or deployment ran.
+The production connection file remained unchanged. An attempted public OPTIONS
+availability check for the MAIN parsing function was rejected by automatic approval
+review before execution; production backend availability remains unverified.
+
+Before making this live, obtain approval for that read-only production availability
+check. Verify existing migration 0007/backend installation and configuration rather
+than applying SQL blindly. If backend activation or deployment is needed, prepare
+those concrete changes for approval. Keep the frontend flag off for production
+until the backend is verified, then enable it in the approved frontend build.
+
+The original implementation and activation notes below are historical; their
+claims about deployment status are not a fresh audit of any current project.
+
 This feature is implemented locally and OFF by default. It has not been installed
 or deployed to any Supabase project, and no real student resume was sent to AI.
 The existing internship pipeline and GitHub workflows are unchanged.
@@ -29,7 +60,7 @@ bounded XML expansion. DOCX macros / DTDs / entities are rejected. No resume URL
 image, embedded script or external XML entity is fetched or executed.
 
 The backend calls OpenAI Responses with pinned
-`gpt-5.4-mini-2026-03-17`, `reasoning.effort: none`, strict JSON Schema,
+`gpt-6-luna` (the only model Applyra allows; no fallback), `reasoning.effort: none`, strict JSON Schema,
 `store: false`, a 65-second request timeout and 10,000 maximum output tokens.
 The resume is untrusted data, with no tools available. Each suggested value must
 pass type/range validation and have matching quoted evidence in the extracted
@@ -117,7 +148,7 @@ actual spend. No credits or services have been purchased by this task.
 
 Official references, checked November 14, 2026:
 
-- [Model support and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+- [Model support and pricing](https://developers.openai.com/api/docs/models/gpt-6-luna)
 - [Structured outputs and refusal/incomplete handling](https://developers.openai.com/api/docs/guides/structured-outputs)
 - [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data): API data is not used for training by default; abuse-monitoring retention may be up to 30 days. `store:false` does not disable those logs.
 - [Supabase Edge limits](https://supabase.com/docs/guides/functions/limits): hosted CPU/memory limits still apply. Local Deno success is not a hosted runtime guarantee.
@@ -158,7 +189,8 @@ suite passed 134 tests, with its separate real-network pilot skipped.
 
 1. **Use Applyra Test first.** Make/verify a current production backup before later
    production installation. In the isolated Test SQL Editor with migrations
-   0001–0006 installed, run **only** `0007_resume_prefill.sql`, then the read-only
+   0001–0006 installed, run **only** `0007_resume_prefill.sql` and then
+   `0011_resume_prefill_review_again.sql` (it replaces only `apply_resume_prefill`), then the read-only
    `supabase/review/resume_prefill_verify.sql`. Confirm all three RLS flags are true,
    anon access is false and student insert/update/claim permissions are false.
    Counts and the existing private bucket must match your pre-installation checks.
@@ -167,7 +199,9 @@ suite passed 134 tests, with its separate real-network pilot skipped.
 2. **Configure Test backend secrets.** Create an OpenAI API project/key and set a
    small usage budget/alerts. In that Test Supabase project's Edge Functions →
    Secrets, add `OPENAI_API_KEY`, `RESUME_PARSING_ENABLED=true` and
-   `RESUME_ALLOWED_ORIGINS=http://localhost:3000`. Supabase supplies
+   `RESUME_ALLOWED_ORIGINS=http://localhost:3100` (the TEST website started by
+   `node scripts/supabase-test/dev-test-frontend.mjs`; port 3000 is the MAIN-connected website and must
+   not be allowed by Test), and `OPENAI_MODEL=gpt-6-luna`. Supabase supplies
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to hosted
    Edge Functions. Never put AI/service-role keys in `NEXT_PUBLIC_*` or paste them
    into chat/commands. For local serving, put backend secrets in a Git-ignored
@@ -187,7 +221,8 @@ suite passed 134 tests, with its separate real-network pilot skipped.
 
 4. **Test the UI against Test.** In a separate local frontend environment, use
    Test's existing public Supabase URL/anon key and set
-   `NEXT_PUBLIC_RESUME_PREFILL_ENABLED=true`, then `npm run dev`. Do not overwrite
+   `NEXT_PUBLIC_RESUME_PREFILL_ENABLED=true` in `.env.frontend-test.local`, then start
+   `node scripts/supabase-test/dev-test-frontend.mjs` (http://localhost:3100). Do not overwrite
    your production connection settings accidentally. Sign in with a synthetic
    Test student, upload a synthetic PDF, check the consent box, extract, edit and
    review. Verify no answers change before Save. Verify existing answers are
@@ -249,3 +284,25 @@ Updated: `package.json`/lock (test-only extraction/Deno dependencies and command
 `src/app/(app)/dashboard/resume/page.tsx`.
 The existing `scripts/tests/onboarding-resume.test.mjs` harness now supplies an
 empty environment to its VM; its original eight behavior assertions remain intact.
+
+## Reviewing saved suggestions again, education and cost logging (2026-11-16)
+
+- **Review again (migration 0011).** Processing the same resume within 7 days reopens the stored suggestions
+  instead of paying for a new extraction. Before 0011 the database silently ignored every save for such a job
+  while the page said "Saved 0 reviewed answers…". With 0011 the job can be reviewed again: answers that
+  already match are labelled *Already in your profile* and are not sent; every other save still needs the
+  expected-value check and explicit replacement approval, declined answers stay protected and entries are
+  deduplicated. A repeated save is a harmless no-op. If a backend without 0011 ignores a save, the page now
+  shows an error saying nothing changed. Save messages state exactly what was saved, and "Nothing new was
+  saved" when nothing changed; Save is disabled when nothing is selected.
+- **Education.** For a single unambiguous school (the only education entry, or the only one marked
+  expected/current), school, degree level, major and graduation year/month are suggested for the matching profile
+  answers. Values are taken only from the stated education line and pass the same verbatim-evidence check;
+  unstated details stay blank. "Expected 2028" can no longer be saved as "not current".
+- **Cost logging.** Each model response logs one JSON line `{"event":"openai_usage","model",
+  "input_tokens","cached_input_tokens","output_tokens","reasoning_tokens","estimated_usd"}` in the Edge Function
+  logs. It is built only from numeric usage fields, so résumé text, output, names, emails and IDs never appear.
+  The estimate uses the standard prices in `_shared/openai-model.ts`; OpenAI's Usage page remains the bill.
+- **Onboarding.** With Fill from Resume enabled, onboarding cannot finish until every required answer that the
+  resume did not supply is answered (declinable eligibility questions count once declined). Experience,
+  the summary and voluntary self-identification remain optional.

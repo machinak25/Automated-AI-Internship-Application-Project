@@ -10,7 +10,7 @@ export function inputStyles({
   className?: string;
 } = {}) {
   return cn(
-    "block w-full rounded-xl border bg-white px-3.5 text-sm text-navy-900 shadow-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400",
+    "block w-full rounded-lg border bg-white px-3 text-[13px] text-navy-900 shadow-xs outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400",
     "focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15",
     "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none",
     error

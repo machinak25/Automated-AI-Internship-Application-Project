@@ -93,7 +93,7 @@ export function PipelineOverview() {
     );
   }
   if (state.status === "denied") {
-    return <Notice tone="error">This page is only available to Applyra administrators.</Notice>;
+    return <Notice tone="error">This page is only available to Aplyvio administrators.</Notice>;
   }
   if (state.status === "missing") {
     return (

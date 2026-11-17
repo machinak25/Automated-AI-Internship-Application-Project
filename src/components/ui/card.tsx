@@ -7,8 +7,8 @@ export function Card({ className, tone = "default", ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-3xl border shadow-[0_3px_16px_-10px_rgb(36_59_43/0.14)]",
-        tone === "sage" ? "border-[#dce5cc] bg-[#eef3e3]" : "border-slate-200 bg-white",
+        "rounded-xl border shadow-xs",
+        tone === "sage" ? "border-brand-200/70 bg-brand-50/40" : "border-slate-200 bg-white",
         className
       )}
       {...props}

@@ -60,7 +60,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-slate-100">
         <p className="mx-auto max-w-6xl px-5 py-5 text-[12px] text-slate-400 sm:px-8">
-          © 2026 Applyra. All rights reserved.
+          © 2026 Aplyvio. All rights reserved.
         </p>
       </div>
     </footer>

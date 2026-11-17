@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 const compiled = new Map();
 const flowFile = 'src/components/onboarding/onboarding-flow.tsx';
 const managerFile = 'src/components/app/resume-manager.tsx';
+const firstFile = 'src/components/onboarding/resume-first-onboarding.tsx';
 
 function harness(file) {
   const hooks = [];
@@ -89,7 +90,7 @@ function harness(file) {
     setProfile: value => { h.session.profile = value; },
     reload: async () => { h.reloads++; h.session.resumes = [resume]; },
   };
-  const component = load(file)[file === flowFile ? 'OnboardingFlow' : 'ResumeManager'];
+  const component = load(file)[file === flowFile ? 'OnboardingFlow' : file === firstFile ? 'ResumeFirstOnboarding' : 'ResumeManager'];
   h.render = (props = {}) => { cursor = 0; return component(props); };
   return h;
 }
@@ -222,4 +223,41 @@ test('upload rejection or exception releases navigation and shows an error', asy
     assert.equal(find(h.render(props), n => n.type === 'aside').props.tone, 'error');
     assert.equal(find(h.render(props), n => n.type === 'input').props.disabled, false);
   }
+});
+
+// Resume-first onboarding: whatever the resume did not answer must be answered before setup can finish.
+function questionsStage(patch = {}, questionnaire = null) {
+  const h = harness(firstFile);
+  h.session.profile = { ...h.session.profile, onboarding_step: 6, onboarding_completed_at: null, ...patch };
+  h.session.questionnaire = questionnaire;
+  Object.assign(h.session, { entries: [], employerAnswers: [], disclosures: null, resumes: [resume] });
+  return h;
+}
+test('onboarding lists every required answer the resume did not supply and cannot finish until each is answered', async () => {
+  const h = questionsStage();
+  const tree = h.render();
+  const body = text(tree);
+  assert.ok(body.includes('Still needed before you finish (8)'), body);
+  for (const item of ['Personal & contact: Phone', 'Personal & contact: City', 'Skills: At least one skill', 'Application questions: Work authorization',
+    'Application questions: Sponsorship', 'Application questions: Relocation', 'Application questions: Start date', 'Application questions: Hours per week']) assert.ok(body.includes(item), item);
+  assert.ok(!body.includes('complete the unanswered questions later'), 'no way to skip required answers');
+  const finish = find(tree, n => n.type === 'button' && text(n) === 'Finish setup');
+  assert.equal(finish.props.disabled, true);
+  await finish.props.onClick(); await flush();
+  assert.equal(h.saves.length, 0, 'finishing is refused while answers are missing');
+  const links = nodes(tree).filter(n => n.type === 'a').map(n => n.props.href);
+  assert.ok(links.includes('#personal') && links.includes('#application'), 'each item links to its questionnaire section');
+});
+test('declined eligibility answers count; optional experience, summary and self-identification never block finishing', async () => {
+  const q = { ...harness(firstFile).load('src/lib/questionnaire.ts').EMPTY_QUESTIONNAIRE, programming_languages: 'Python',
+    authorized_to_work_us: true, requires_sponsorship: false, earliest_start_date: '2027-06-01', hours_per_week: 40, declined_questions: ['willing_to_relocate'] };
+  const h = questionsStage({ phone: '(555) 010-0000', city: 'Example City' }, q);
+  const tree = h.render();
+  assert.ok(text(tree).includes('Every required question is answered'));
+  const finish = find(tree, n => n.type === 'button' && text(n) === 'Finish setup');
+  assert.equal(finish.props.disabled, false);
+  await finish.props.onClick(); await flush();
+  assert.equal(h.saves.length, 1);
+  assert.equal(h.saves[0].patch.onboarding_step, 6);
+  assert.ok(h.saves[0].patch.onboarding_completed_at);
 });

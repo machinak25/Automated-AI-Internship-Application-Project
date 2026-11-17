@@ -28,14 +28,14 @@ const OPPORTUNITIES: Array<{
     description:
       "Summer and semester roles that line up with your major and when you graduate.",
     icon: Briefcase,
-    color: "bg-[#eaf0de]",
+    color: "bg-slate-50",
   },
   {
     title: "Research opportunities",
     description:
       "Faculty labs, undergraduate research programs, and projects in your field.",
     icon: FlaskConical,
-    color: "bg-[#eee9fa]",
+    color: "bg-slate-50",
     soon: true,
   },
   {
@@ -43,7 +43,7 @@ const OPPORTUNITIES: Array<{
     description:
       "Funded programs, scholarships, and academic awards worth applying for.",
     icon: Award,
-    color: "bg-[#f8ecdb]",
+    color: "bg-slate-50",
     soon: true,
   },
 ];
@@ -62,7 +62,7 @@ const STEPS = [
   {
     title: "Take the next step",
     description:
-      "Open the employer's application when you're ready. Your profile, resume, and shortlist stay together in Applyra.",
+      "Open the employer's application when you're ready. Your profile, resume, and shortlist stay together in Aplyvio.",
   },
 ];
 
@@ -142,16 +142,16 @@ export default function Home() {
         <section className="relative overflow-hidden">
           <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
             <div className="mx-auto max-w-3xl animate-fade-up text-center">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand-200/70 bg-brand-50 px-4 py-2 text-[12px] font-semibold text-brand-700">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                Big plans. A brighter place to start.
+              <p className="inline-flex items-center gap-2 rounded-md border border-brand-200/70 bg-brand-50 px-3 py-1.5 text-[11px] font-medium text-brand-700">
+                <Briefcase className="size-3.5" aria-hidden="true" />
+                A workspace for your internship search
               </p>
-              <h1 className="mt-7 text-balance text-[42px] font-extrabold leading-[1.08] tracking-[-0.055em] text-navy-900 sm:text-[68px]">
-                Your next chapter.<br /><span className="text-brand-600">A world of possibility.</span>
+              <h1 className="mt-6 text-balance text-[36px] font-semibold leading-[1.14] tracking-[-0.045em] text-navy-900 sm:text-[50px]">
+                Find your next internship.<br /><span className="text-brand-600">Keep the search organized.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-7 text-slate-600 sm:text-lg">
-                Find internships worth getting excited about. Build one student
-                profile, save your favorites, and take your next step with a little more clarity.
+                Search internships and co-ops from employer career boards. Save your
+                shortlist and keep your profile and resumes in one place.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <ButtonLink href="/internships" className="group h-12 px-6">
@@ -180,7 +180,7 @@ export default function Home() {
             <SectionHeading
               eyebrow="What you'll find"
               title="Three kinds of opportunity, one place to look"
-              description="Students usually track these across job boards, department emails, and bookmarked pages. Applyra keeps them together."
+              description="Students usually track these across job boards, department emails, and bookmarked pages. Aplyvio keeps them together."
             />
             <div className="mt-10 grid gap-4 md:grid-cols-3">
               {OPPORTUNITIES.map((item) => (
@@ -236,7 +236,7 @@ export default function Home() {
             <SectionHeading
               eyebrow="Features"
               title="Built to remove the repetitive parts"
-              description="Applyra is early. Here is what's available today and what's on the way."
+              description="Aplyvio is early. Here is what's available today and what's on the way."
             />
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((feature) => (

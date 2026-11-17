@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<title>Applyra Cloud Pilot — Fictional Example Robotics</title>
+<style>body{font:16px/1.6 system-ui;max-width:660px;margin:32px auto;padding:20px;background:#f8faf9;color:#202a26}label{display:block;margin-top:16px}input,select,textarea{box-sizing:border-box;display:block;width:100%;padding:10px;font:inherit}button{padding:12px;margin-top:20px}.notice{padding:14px;border:1px solid #9db8a7;background:#edf7f0}</style>
+</head>
+<body>
+<p class="notice">CONTROLLED TEST FORM. Fictional employer. No application can be submitted. No external scripts, analytics, employer endpoints or AI.</p>
+<h1>Example Robotics — Synthetic Internship</h1>
+<p id="pilot-marker">APPLYRA-CONTROLLED-PILOT-V1</p>
+<form id="pilot-form" action="/submit" method="post">
+<label for="first_name">First name<input id="first_name" name="first_name" type="text" required></label>
+<label for="last_name">Last name<input id="last_name" name="last_name" type="text" required></label>
+<label for="email">Email<input id="email" name="email" type="email" required></label>
+<label for="school">School<input id="school" name="school" type="text" required></label>
+<label for="resume">Resume/CV<input id="resume" name="resume" type="file" accept=".pdf" required></label>
+<p id="upload-status" aria-live="polite">No résumé uploaded.</p>
+<label for="work_authorization">Are you legally authorized to work in the United States? (optional)<select id="work_authorization" name="work_authorization"><option value="">Leave unanswered for this pilot</option><option>Yes</option><option>No</option></select></label>
+<label for="gender">Gender (optional)<select id="gender" name="gender"><option value="">Leave unanswered for this pilot</option><option>Female</option><option>Male</option><option>Decline to self-identify</option></select></label>
+<label for="essay">Why do you want this internship? (optional)<textarea id="essay" name="essay"></textarea></label>
+<label for="pilot_review_code">Pilot review code — type manually only after taking control<input id="pilot_review_code" name="pilot_review_code" type="text"></label>
+<button id="submit" type="submit" disabled>Submission disabled for this pilot</button>
+</form>
+<script>
+document.getElementById('pilot-form').addEventListener('submit',e=>e.preventDefault());
+document.getElementById('resume').addEventListener('change',async()=>{
+ const file=document.getElementById('resume').files[0],status=document.getElementById('upload-status');
+ if(!file)return;
+ const body=new FormData();body.append('file',file);
+ try{const response=await fetch('/resume-upload',{method:'POST',body});if(!response.ok)throw Error('refused');const receipt=await response.json();if(receipt.ok!==true)throw Error('no receipt');status.textContent='Verified synthetic résumé upload.';}
+ catch{status.textContent='Upload failed or was refused.';}
+});
+</script>
+</body>
+</html>

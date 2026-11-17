@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Local viewer latency probe</title>
+<style>body{font:14px system-ui;margin:16px;color:#17372c}button,input{font:inherit;padding:10px;margin:6px}#scroll{height:280px;overflow:auto;border:1px solid #ddd}#content{height:8000px;background:repeating-linear-gradient(#eef8f2 0 100px,#d9ede2 100px 200px)}#signal{position:sticky;top:0;background:white;padding:8px}</style>
+<h1>Local synthetic viewer probe</h1><p>No remote browser, real account, employer or streaming service is connected.</p>
+<button id="click">Change marker</button><label>Synthetic typing<input id="typing" autocomplete="off"></label><div id="signal">0</div><div id="scroll" tabindex="0"><div id="content"></div></div>
+<script>
+window.__samples=[];window.__sequence=0;
+function mark(kind,event){const received=performance.now();const seq=++window.__sequence;document.getElementById('signal').textContent=String(seq);document.getElementById('signal').style.background=seq%2?'#a4e6bd':'#dce7ff';requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__samples.push({kind,eventQueueMs:Math.max(0,received-event.timeStamp),eventToPaintOpportunityMs:performance.now()-event.timeStamp,trusted:event.isTrusted});}));}
+document.getElementById('click').addEventListener('click',e=>mark('click',e));document.getElementById('typing').addEventListener('input',e=>mark('typing',e));document.getElementById('scroll').addEventListener('scroll',e=>mark('scroll',e));
+window.__probeReady=true;
+</script></html>

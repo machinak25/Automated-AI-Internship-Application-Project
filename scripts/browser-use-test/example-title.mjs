@@ -54,7 +54,7 @@ function cdpConnect(wsUrl) {
       const msg = JSON.parse(data);
       if (msg.id !== undefined && pending.has(msg.id)) {
         const { ok, fail } = pending.get(msg.id); pending.delete(msg.id);
-        msg.error ? fail(new Error(`CDP: ${msg.error.message}`)) : ok(msg.result);
+        if (msg.error) fail(new Error(`CDP: ${msg.error.message}`)); else ok(msg.result);
       } else for (const fn of listeners) fn(msg);
     };
     ws.onerror = () => { clearTimeout(timer); reject(new Error('CDP WebSocket error.')); };

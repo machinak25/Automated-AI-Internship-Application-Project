@@ -1,0 +1,105 @@
+{
+  "status": "probe_strip_fixed_free_tested_new_paid_approval_required",
+  "paidExecutionApproved": false,
+  "maxBrowserCreateAttempts": 1,
+  "maxMinutes": 8,
+  "proposedBudgetUsd": 0.05,
+  "budgetIsProviderGuaranteedHardCap": false,
+  "studentData": "synthetic only",
+  "mainSupabaseAccess": false,
+  "employerAccess": false,
+  "aiCalls": false,
+  "submit": false,
+  "recording": false,
+  "screen": {
+    "width": 1280,
+    "height": 800,
+    "allowResizing": false
+  },
+  "controlledProbe": "scripts/auto-apply/tests/cloud-latency-probe.html",
+  "probeMarker": "APPLYRA-LATENCY-SYNTHETIC-V1",
+  "providerTimeoutMinutes": 8,
+  "localStopAfterSeconds": 470,
+  "beginCleanupNoLaterThanSeconds": 440,
+  "proxyCountryCode": null,
+  "profileId": null,
+  "solveCaptchas": false,
+  "extensionIds": [],
+  "testProjectRef": "fuhcepacsnnqfovlhkof",
+  "forbiddenProjectRef": "hkwrkcaktrfwistwdclo",
+  "syntheticUserId": "d0000000-0000-4000-8000-00000000000d",
+  "viewerOrder": [
+    "native",
+    "embedded",
+    "native"
+  ],
+  "oneViewerConnectionAtATime": true,
+  "sampleCountPerActionPerArm": 20,
+  "minimumActionSpacingMs": 500,
+  "targetClientSamplingHz": 20,
+  "frameStallThresholdMs": 500,
+  "inputMethod": "explicitly authorized client-viewer diagnostic input only; remote automation mutations paused during takeover",
+  "pricingCheckedOn": "2026-11-16",
+  "publicBrowserHourlyUsd": 0.06,
+  "publicDirectTrafficUsdPerGb": 0.2,
+  "estimatedEightMinuteTimeUsd": 0.008,
+  "estimatedTotalAt100MbUsd": 0.028,
+  "pricingSource": "https://browser-use.com/pricing",
+  "actions": [
+    "click",
+    "scroll",
+    "typing"
+  ],
+  "report": [
+    "input_to_remote_event",
+    "remote_marker_to_client_visible_response",
+    "input_to_visible_response",
+    "document_ready",
+    "first_stream_frame",
+    "reconnect",
+    "frame_stalls",
+    "clock_uncertainty",
+    "billed_cost"
+  ],
+  "urlHandling": "memory only; no URLs, tokens, HAR, traces or credentials in reports",
+  "automationDuringManualTakeover": "paused; separate explicit diagnostic instrumentation only",
+  "cleanup": "API stop in finally, provider stopped-state verification, no create retries",
+  "notAnExecutablePaidRunner": true,
+  "executionRunner": "scripts/auto-apply/run-latency-benchmark.mjs",
+  "lastReport": "docs/live-browser-latency-result-2026-11-16.md",
+  "furtherPaidExecutionRequiresNewApproval": true,
+  "calibration": {
+    "method": "remote viewport + marker geometry read over CDP; viewer stream element located in the provider DOM; mapping accepted only when the streamed 10 Hz ticker matches the remote page tick history in order and time; colored anchors are a fallback using the measured viewport",
+    "failureClasses": [
+      "viewer_load_failed",
+      "remote_target_not_visible",
+      "probe_markers_outside_remote_viewport",
+      "viewer_stream_not_connected",
+      "stream_not_updating",
+      "stream_not_showing_target",
+      "calibration_measurement_failed"
+    ],
+    "measurementOutcomes": [
+      "measured",
+      "partially_measured",
+      "stream_response_not_seen_within_2s",
+      "measurement_failed_input_not_received"
+    ],
+    "clientWebSockets": "not routed through Playwright (measured +~10 ms per relayed message locally); observed passively; client resolver allowlist: localhost, browser-use.com",
+    "requiredFreeRehearsal": "node scripts/auto-apply/run-latency-benchmark.mjs --dry-run (defaults: img stream, 1280x588 at device scale 2, 20 samples)",
+    "markerLayout": "sequence + ticker in a fixed top strip (y 10-34); all required targets within 307 px; verified visible and uncovered on the remote page before any viewer opens"
+  },
+  "observedProviderConfiguration": {
+    "remoteViewport": {
+      "width": 1280,
+      "height": 588
+    },
+    "devicePixelRatio": 2,
+    "requestedScreen": {
+      "width": 1280,
+      "height": 800
+    },
+    "viewerStream": "img (object-fit contain), CDP WebSocket",
+    "observedOn": "2026-11-16 second paid attempt"
+  }
+}

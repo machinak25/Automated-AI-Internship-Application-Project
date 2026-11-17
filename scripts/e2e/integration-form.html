@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Engineering Intern (Summer 2027) - Example Robotics (TEST FORM)</title>
+<style>
+  body { margin: 0; background: #f5f6f8; color: #1f2430; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 700px; margin: 24px auto; padding: 24px 32px; background: #fff; border: 1px solid #d9dce3; border-radius: 10px; }
+  .banner { padding: 8px 12px; background: #fff7e6; border: 1px solid #f2d39b; border-radius: 6px; font-size: 13px; }
+  .q { margin: 14px 0; position: relative; } label, legend { font-weight: 600; display: block; margin-bottom: 4px; }
+  fieldset { border: 1px solid #d9dce3; border-radius: 6px; } fieldset label { font-weight: 400; display: inline-block; margin-right: 14px; }
+  input[type=text], input[type=email], input[type=tel], input[type=url], input[type=date], select, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #d9dce3; border-radius: 6px; font: inherit; }
+  [role=listbox], .dropdown-results, .calendar { position: absolute; z-index: 5; background: #fff; border: 1px solid #aab; border-radius: 6px; margin: 2px 0 0; padding: 4px; list-style: none; min-width: 260px; }
+  [role=option], .dropdown-results > div { padding: 4px 8px; cursor: pointer; }
+  .calendar .head { display: flex; justify-content: space-between; } .calendar .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<p class="banner">Isolated Applyra integration TEST form (synthetic employer "Example Robotics"). Served from the tester's machine; nothing is sent anywhere.</p>
+<h1>Software Engineering Intern (Summer 2027)</h1>
+<form id="app" action="/submit" method="post" enctype="multipart/form-data">
+  <div class="q"><label for="first_name">First name *</label><input type="text" id="first_name" name="first_name" required></div>
+  <div class="q"><label for="last_name">Last name *</label><input type="text" id="last_name" name="last_name" required></div>
+  <div class="q"><label for="preferred_name">Preferred name</label><input type="text" id="preferred_name" name="preferred_name"></div>
+  <div class="q"><label for="email">Email *</label><input type="email" id="email" name="email" required></div>
+  <div class="q"><label for="phone">Phone *</label><input type="tel" id="phone" name="phone" required></div>
+  <div class="q"><label for="city">Current city *</label><input type="text" id="city" name="city" autocomplete="off" required>
+    <div class="dropdown-results" id="city-results" hidden></div></div>
+  <div class="q"><label for="school">School *</label>
+    <input type="text" id="school" name="school" role="combobox" aria-expanded="false" aria-controls="school-list" aria-autocomplete="list" autocomplete="off" required>
+    <ul role="listbox" id="school-list" hidden></ul></div>
+  <div class="q"><label for="degree">Degree *</label><select id="degree" name="degree" required>
+    <option value="">Select...</option><option>Associate's Degree</option><option>Bachelor's Degree</option><option>Master's Degree</option><option>PhD</option></select></div>
+  <div class="q"><label for="major">Major</label><input type="text" id="major" name="major"></div>
+  <div class="q"><label for="grad_month">Expected graduation month *</label><select id="grad_month" name="grad_month" required>
+    <option value="">Select...</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option>
+    <option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+  <div class="q"><label for="grad_year">Expected graduation year *</label><select id="grad_year" name="grad_year" required>
+    <option value="">Select...</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></div>
+  <div class="q"><label for="start_date">Earliest start date</label><input type="text" id="start_date" name="start_date" placeholder="Pick date..." readonly>
+    <div class="calendar" role="dialog" aria-label="Choose start date" id="cal" hidden>
+      <div class="head"><button type="button" aria-label="Previous month" id="cal-prev">‹</button><span id="cal-caption"></span><button type="button" aria-label="Next month" id="cal-next">›</button></div>
+      <div class="grid" id="cal-grid"></div></div></div>
+  <div class="q"><label for="end_date">Internship end date *</label><input type="date" id="end_date" name="end_date" required></div>
+  <div class="q"><label for="resume">Resume/CV *</label><input type="file" id="resume" name="resume" accept=".pdf" required></div>
+  <div class="q"><label for="linkedin">LinkedIn profile</label><input type="url" id="linkedin" name="linkedin"></div>
+  <div class="q"><label for="github">GitHub profile</label><input type="url" id="github" name="github"></div>
+  <fieldset class="q" id="languages"><legend>Which languages do you speak?</legend>
+    <label><input type="checkbox" name="languages" value="English"> English</label><label><input type="checkbox" name="languages" value="Spanish"> Spanish</label>
+    <label><input type="checkbox" name="languages" value="French"> French</label></fieldset>
+  <fieldset class="q" id="tech"><legend>Which of these technologies have you used?</legend>
+    <label><input type="checkbox" name="tech" value="Python"> Python</label><label><input type="checkbox" name="tech" value="SQL"> SQL</label>
+    <label><input type="checkbox" name="tech" value="JavaScript"> JavaScript</label><label><input type="checkbox" name="tech" value="React"> React</label>
+    <label><input type="checkbox" name="tech" value="Java"> Java</label><label><input type="checkbox" name="tech" value="C++"> C++</label></fieldset>
+  <fieldset class="q"><legend>Are you willing to relocate for this internship?</legend>
+    <label><input type="radio" name="relocate" value="Yes"> Yes</label><label><input type="radio" name="relocate" value="No"> No</label></fieldset>
+  <fieldset class="q"><legend>Are you legally authorized to work in the United States? *</legend>
+    <label><input type="radio" name="auth_us" value="Yes" required> Yes</label><label><input type="radio" name="auth_us" value="No"> No</label></fieldset>
+  <div class="q"><label for="sponsor_us">Will you now or in the future require visa sponsorship to work in the U.S.? *</label>
+    <select id="sponsor_us" name="sponsor_us" required><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+  <fieldset class="q"><legend>Are you legally authorized to work in Canada? *</legend>
+    <label><input type="radio" name="auth_ca" value="Yes" required> Yes</label><label><input type="radio" name="auth_ca" value="No"> No</label></fieldset>
+  <div class="q"><label for="export">U.S. export control: which of the following applies to you? *</label>
+    <select id="export" name="export" required><option value="">Select...</option><option>I am a U.S. citizen</option><option>I am a U.S. lawful permanent resident</option><option>None of the above</option></select></div>
+  <div class="q"><label for="heard">How did you hear about this internship? *</label><select id="heard" name="heard" required>
+    <option value="">Select...</option><option>Applyra</option><option>LinkedIn</option><option>Handshake</option><option>Referral</option><option>Other</option></select></div>
+  <div class="q"><label for="impressive">What is the most impressive thing you have ever accomplished? *</label><textarea id="impressive" name="impressive" rows="4" required></textarea></div>
+  <div class="q"><label for="essay">Why do you want to intern at Example Robotics, and what would you contribute? *</label><textarea id="essay" name="essay" rows="6" required></textarea></div>
+  <fieldset class="q"><legend>Would you like to receive text messages about your application? *</legend>
+    <label><input type="radio" name="sms" value="Yes" required> Yes</label><label><input type="radio" name="sms" value="No"> No</label></fieldset>
+  <div class="q"><label><input type="checkbox" id="contact" name="contact"> Example Robotics may contact me about future job opportunities.</label></div>
+  <div class="q"><label for="gender">Gender (voluntary)</label><select id="gender" name="gender"><option value="">Select...</option><option>Female</option><option>Male</option><option>Decline to self-identify</option></select></div>
+  <div class="q"><label for="stipend">What are your stipend expectations?</label><input type="text" id="stipend" name="stipend"></div>
+  <button type="submit" id="submit">Submit application</button>
+</form>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  // Like Ashby: autosave every answer while the form is being filled (blocked by the test guard).
+  $('app').addEventListener('change', e => { if (e.target.type !== 'file') fetch('/autosave', { method: 'POST', body: JSON.stringify({ f: e.target.name, v: e.target.value }) }).catch(() => {}); });
+
+  // Async, searchable school dropdown that keeps only a picked option.
+  const SCHOOLS = ['Example State College', 'Example State University - Main Campus', 'University of Example', 'Sample State University', 'Other'];
+  let picked = ''; let timer;
+  $('school').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const tokens = $('school').value.toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = SCHOOLS.filter(s => tokens.every(t => s.toLowerCase().includes(t)));
+      $('school-list').innerHTML = hits.map(s => `<li role="option">${s}</li>`).join('');
+      $('school-list').hidden = !hits.length;
+    }, 350);
+  });
+  $('school-list').addEventListener('mousedown', e => {
+    if (e.target.getAttribute('role') !== 'option') return;
+    e.preventDefault(); picked = e.target.textContent; $('school').value = picked; $('school-list').hidden = true;
+    $('school').dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  $('school').addEventListener('blur', () => setTimeout(() => { if ($('school').value !== picked) $('school').value = ''; $('school-list').hidden = true; }, 200));
+
+  // Location box: suggestions only; free text is cleared on blur.
+  let cityPicked = '';
+  $('city').addEventListener('input', () => {
+    const v = $('city').value.toLowerCase();
+    const hits = ['Boston, MA, USA', 'Boston, Lincolnshire, UK'].filter(c => v && c.toLowerCase().startsWith(v));
+    $('city-results').innerHTML = hits.map(c => `<div>${c}</div>`).join(''); $('city-results').hidden = !hits.length;
+  });
+  $('city-results').addEventListener('mousedown', e => { e.preventDefault(); cityPicked = e.target.textContent; $('city').value = cityPicked; $('city-results').hidden = true; });
+  $('city').addEventListener('blur', () => setTimeout(() => { if ($('city').value !== cityPicked) $('city').value = ''; $('city-results').hidden = true; }, 200));
+
+  // Read-only calendar (typing impossible).
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let shown = { y: 2026, m: 10 };
+  const render = () => {
+    $('cal-caption').textContent = `${MONTHS[shown.m]} ${shown.y}`;
+    const days = new Date(shown.y, shown.m + 1, 0).getDate();
+    $('cal-grid').innerHTML = Array.from({ length: days }, (_, i) => `<button type="button" aria-label="${MONTHS[shown.m]} ${i + 1}, ${shown.y}">${i + 1}</button>`).join('');
+  };
+  $('start_date').addEventListener('click', () => { render(); $('cal').hidden = false; });
+  $('cal-prev').addEventListener('click', () => { shown = shown.m ? { y: shown.y, m: shown.m - 1 } : { y: shown.y - 1, m: 11 }; render(); });
+  $('cal-next').addEventListener('click', () => { shown = shown.m < 11 ? { y: shown.y, m: shown.m + 1 } : { y: shown.y + 1, m: 0 }; render(); });
+  $('cal-grid').addEventListener('click', e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    $('start_date').value = `${String(shown.m + 1).padStart(2, '0')}/${String(e.target.textContent).padStart(2, '0')}/${shown.y}`;
+    $('cal').hidden = true; $('start_date').dispatchEvent(new Event('change', { bubbles: true }));
+  });
+</script>
+</body>
+</html>

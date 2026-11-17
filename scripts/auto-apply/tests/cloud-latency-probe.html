@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Applyra controlled synthetic latency form</title>
+<style>
+/* Calibration markers live in a FIXED strip at the top, so they stay visible at any viewport height
+   (the provider's real viewport was 1280×588 at device scale 2; the old bottom ticker was off-screen). */
+body{margin:0;font:15px system-ui;color:#17372c;background:#f1f7f4}
+#strip{position:fixed;top:0;left:28px;height:44px;display:flex;align-items:center;gap:16px;padding:0 10px;background:#888;z-index:2}
+#sequence,#ticker{display:flex;gap:4px;width:max-content}#sequence i{display:block;width:20px;height:24px;background:#111}#ticker i{display:block;width:12px;height:24px;background:#111}
+main{margin:52px 28px 8px;padding:10px 16px;border-radius:14px;background:white;max-width:900px}h1{font-size:18px;margin:0 0 2px}p{margin:2px 0}
+button,input{font:inherit;padding:8px;margin:4px}output{display:inline-block;padding:4px 8px}
+#scroll{height:110px;overflow:auto;border:2px solid #678;overscroll-behavior:contain}#content{height:12000px;background:repeating-linear-gradient(#c3e7d0 0 100px,#b7c9f4 100px 200px)}
+.anchor{position:fixed;width:20px;height:20px;pointer-events:none;z-index:3}.tl{top:0;left:0;background:#00ffff}.tr{top:0;right:0;background:#ff00ff}.bl{bottom:0;left:0;background:#ffff00}.br{bottom:0;right:0;background:#00ff00}
+</style>
+<div class="anchor tl"></div><div class="anchor tr"></div><div class="anchor bl"></div><div class="anchor br"></div>
+<div id="strip"><div id="sequence" aria-label="Visual response sequence"></div><div id="ticker" aria-label="Passive 10 Hz visual liveness marker"></div></div>
+<main><h1>Controlled synthetic application</h1><p id="pilot-marker">APPLYRA-LATENCY-SYNTHETIC-V1</p>
+<p>No employer, résumé, AI, external resources or submission endpoint.</p>
+<form><button id="click" type="button">Change marker</button><label for="typing">Synthetic review code</label><input id="typing" name="synthetic_review_code" autocomplete="off" spellcheck="false">
+<output id="signal">Ready</output>
+<p>Scroll inside the box:</p><div id="scroll" tabindex="0"><div id="content"></div></div></form></main>
+<script>
+window.__samples=[];window.__sequence=0;
+const strip=document.getElementById('sequence');for(let i=0;i<12;i++)strip.appendChild(document.createElement('i'));
+function mark(kind,event){
+ const received=performance.now(),seq=++window.__sequence;
+ Array.from(strip.children).forEach((cell,i)=>{cell.style.background=(seq>>i)&1?'#eee':'#111';});
+ document.getElementById('signal').textContent=kind+' response '+seq;
+ const sample={kind,seq,received,timeOrigin:performance.timeOrigin,eventTimestamp:event.timeStamp,eventQueueMs:Math.max(0,received-event.timeStamp),trusted:event.isTrusted};
+ window.__samples.push(sample);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{sample.paintOpportunity=performance.now();}));
+}
+document.getElementById('click').addEventListener('click',e=>mark('click',e));
+document.getElementById('typing').addEventListener('input',e=>mark('typing',e));
+document.getElementById('scroll').addEventListener('scroll',e=>mark('scroll',e));
+document.addEventListener('submit',e=>e.preventDefault(),true);
+const ticker=document.getElementById('ticker');for(let i=0;i<8;i++)ticker.appendChild(document.createElement('i'));
+// Passive ground truth for calibration: when each ticker value was painted (epoch ms). Values only, never input.
+window.__ticks=[];
+let tick=0;setInterval(()=>{++tick;Array.from(ticker.children).forEach((cell,i)=>{cell.style.background=(tick>>i)&1?'#eee':'#111';});
+ window.__ticks.push({tick,at:performance.timeOrigin+performance.now()});if(window.__ticks.length>600)window.__ticks.shift();},100);
+window.__probeReady=true;
+</script></html>

@@ -6,11 +6,10 @@ export const metadata: Metadata = { title: "Resume" };
 
 export default function ResumePage() {
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <PageHeader
-        eyebrow="Put your experience forward"
         title="Resume"
-        description="Keep up to five resumes on file, for example one for internships and one for research. The default is the one Applyra attaches unless you pick another."
+        description="Upload and manage your private PDF or DOCX files. Choose a primary resume and review any extracted information before saving it."
       />
       <ResumeWorkspace />
     </div>

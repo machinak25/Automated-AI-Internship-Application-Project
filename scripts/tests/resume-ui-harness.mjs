@@ -14,7 +14,7 @@ runInNewContext(compile(shared),{module:contract,exports:contract.exports,URL});
 export const context={profile:{full_name:'Original Name',first_name:'Original',last_name:'Name',major:'Economics'},questionnaire:{programming_languages:'Original skills',declined_questions:[]}};
 export function harness(file, exported) {
   const modules=new Map(), hooks=[];let cursor=0;
-  const h={applies:[],processCalls:[],session:{userId:'synthetic-user',resumes:[{id:'synthetic-resume',file_name:'synthetic.pdf',is_default:true}],entries:[],profile:context.profile,questionnaire:context.questionnaire},reloads:0};
+  const h={applies:[],processCalls:[],prefillEnabled:true,session:{userId:'synthetic-user',resumes:[{id:'synthetic-resume',file_name:'synthetic.pdf',is_default:true}],entries:[],profile:context.profile,questionnaire:context.questionnaire},reloads:0};
   h.session.reload=async()=>{h.reloads++;};
   const react={...require('react'),useEffect(){},useState(initial){const slot=cursor++;if(!(slot in hooks))hooks[slot]=typeof initial==='function'?initial():initial;return[hooks[slot],v=>{hooks[slot]=typeof v==='function'?v(hooks[slot]):v;}];}};
   function load(file) {
@@ -28,9 +28,9 @@ export function harness(file, exported) {
       if(target.endsWith('/session-provider'))return{useSession:()=>h.session};
       if(target.endsWith('/supabase'))return{supabase:{}};
       if(target.endsWith('/use-unsaved-guard'))return{useUnsavedGuard(){}};
-      if(target.endsWith('/resume-prefill'))return{...contract.exports,RESUME_PREFILL_ENABLED:true,
-        applyResumeReview:async(jobId,fields,entries)=>{contract.exports.validateReview(fields,entries);h.applies.push({jobId,fields,entries});if(h.saveError)throw new Error(h.saveError);return{fields:fields.length,added:entries.length,skipped:0};},
-        processResume:async(...args)=>{h.processCalls.push(args);if(h.parseError)throw new Error(h.parseError);return{jobId:'synthetic-job',draft:draft()};},loadReviewContext:async()=>context};
+      if(target.endsWith('/resume-prefill'))return{...contract.exports,get RESUME_PREFILL_ENABLED(){return h.prefillEnabled;},
+        applyResumeReview:async(jobId,fields,entries)=>{contract.exports.validateReview(fields,entries);h.applies.push({jobId,fields,entries});if(h.saveError)throw new Error(h.saveError);return h.applyResult??{fields:fields.length,added:entries.length,skipped:0};},
+        processResume:async(...args)=>{h.processCalls.push(args);if(h.parseError)throw new Error(h.parseError);return{jobId:'synthetic-job',draft:draft(),status:h.jobStatus??'ready'};},loadReviewContext:async()=>context};
       if(target.includes('/components/'))return new Proxy({},{get:(_,k)=>k==='inputStyles'?()=> 'synthetic-input':({Button:'button',Card:'section',Notice:'aside',Field:'input',Select:'select'})[k]??String(k)});
       if(specifier.startsWith('@/')||specifier.startsWith('.'))return load(target+'.ts');
       return require(specifier);

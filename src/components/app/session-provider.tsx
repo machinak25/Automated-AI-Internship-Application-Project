@@ -112,7 +112,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!active) return;
 
       if (authError || !auth.user) {
-        router.replace("/login");
+        router.replace(['/auto-apply','/live-browser'].includes(window.location.pathname)
+          ? `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}` : '/login');
         return;
       }
 

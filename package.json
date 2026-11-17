@@ -10,6 +10,9 @@
     "resumes:test": "node --experimental-strip-types --test scripts/tests/*resume*.test.mjs",
     "resumes:check": "deno check --config supabase/functions/resume-prefill/deno.json supabase/functions/resume-prefill/index.ts",
     "resumes:test:edge": "deno test --config supabase/functions/resume-prefill/deno.json supabase/functions/resume-prefill/extract_test.ts",
+    "auto-apply:test": "node --test scripts/auto-apply/tests/*.test.mjs",
+    "auto-apply:serve": "node --env-file-if-exists=.env.auto-apply.local --env-file-if-exists=.env.auto-apply-password.local scripts/auto-apply/server.mjs",
+    "auto-apply:password": "node scripts/auto-apply/hash-password.mjs",
     "internships:import": "node --env-file-if-exists=.env.importers.local scripts/internships/import.mjs",
     "internships:test": "node --test scripts/internships/tests/*.test.mjs",
     "internships:pipeline": "node --env-file-if-exists=.env.importers.local scripts/internships/pipeline.mjs",
@@ -21,11 +24,14 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.3",
     "lucide-react": "^1.71.0",
     "next": "16.4.6",
     "playwright-core": "^1.65.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "unpdf": "2.1.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.16",
@@ -33,14 +39,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@xmldom/xmldom": "0.9.12",
     "deno": "2.9.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "fflate": "0.8.3",
     "firebase-tools": "^15.35.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "unpdf": "2.1.0"
+    "typescript": "^5"
   }
 }
