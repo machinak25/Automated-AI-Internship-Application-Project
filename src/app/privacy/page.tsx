@@ -22,6 +22,7 @@ export default function PrivacyPage() {
           <li><strong>Continue with Google.</strong> Google shares your name, email address, profile photo link and Google account ID with us, and confirms that your email address is verified. We use your name and email to create your account and copy only your name into your profile. We do not request access to your Gmail, Google Drive, contacts or calendar, and we never see your Google password.</li>
         </ul>
         <p>If you sign in with Google using the same email address as an existing Aplyvio account, both sign-in methods open that one account. A different email address creates a separate account.</p>
+        <p>We use the information we receive from Google only to create your account, sign you in and show your name in your profile. We do not sell it, use it for advertising, share it with employers, send it to OpenAI or use it to train or improve AI models. You can remove Aplyvio’s access at any time in your Google Account under <a href="https://myaccount.google.com/connections" className="font-medium text-brand-700 underline" rel="noopener noreferrer" target="_blank">Third-party apps &amp; services</a>; your Aplyvio account remains until you ask us to delete it.</p>
         <p>To keep you signed in, your browser stores a sign-in session for this website. We do not use advertising or analytics cookies or tracking.</p>
       </LegalSection>
 

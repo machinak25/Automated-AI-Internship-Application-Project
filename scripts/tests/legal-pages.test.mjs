@@ -14,13 +14,18 @@ test('footer and sign-up only link the legal pages once reviewed; drafts are hid
   for (const page of ['privacy', 'terms']) assert.match(readFileSync(new URL(`../../src/app/${page}/page.tsx`, import.meta.url), 'utf8'), /robots: LEGAL\.reviewed \? undefined : \{ index: false, follow: false \}/);
 });
 
-test('every owner decision is a visible placeholder until filled in (nothing invented)', () => {
-  for (const key of ['operator', 'contactEmail', 'governingLaw', 'effectiveDate', 'requestResponseDays', 'backupRetentionDays'])
-    assert.match(legal, new RegExp(`${key}: "\\[[^\\]]+\\]"`), `${key} is still a placeholder in the draft`);
+test('owner decisions: placeholders while a draft; none left once reviewed (nothing invented or half-filled)', () => {
+  const keys = ['operator', 'contactEmail', 'governingLaw', 'effectiveDate', 'requestResponseDays', 'backupRetentionDays'];
+  const reviewed = /^\s*reviewed:\s*true,/m.test(legal);
+  for (const key of keys) {
+    const value = legal.match(new RegExp(`${key}: "([^"]*)"`))?.[1];
+    assert.ok(value, `${key} present`);
+    if (reviewed) assert.doesNotMatch(value, /\[[^\]]+\]/, `${key} filled in`); else assert.match(value, /^\[[^\]]+\]$/, `${key} still a placeholder`);
+  }
 });
 
 test('the production build refuses "reviewed" legal text that still has placeholders', () => {
-  const marked = legal.replace('reviewed: false', 'reviewed: true');
+  const marked = legal.replace(/^(\s*operator: )"[^"]*"/m, '$1"[Operator legal name]"').replace('reviewed: false', 'reviewed: true');
   writeFileSync(legalFile, marked);
   try {
     const r = spawnSync('node', ['scripts/production/build-site.mjs', 'out-legal-check'], { encoding: 'utf8', cwd: new URL('../../', import.meta.url) });

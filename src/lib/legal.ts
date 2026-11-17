@@ -5,20 +5,20 @@
  */
 export const LEGAL = {
   /** Legal name of the person or business operating Aplyvio, e.g. "Aplyvio LLC" or your full name. */
-  operator: "[Operator legal name]",
+  operator: "Karthik Machina and Chinmay Mannikattil",
   /** A monitored inbox for privacy and account requests. aplyvio.com has no mail server yet (no MX record). */
-  contactEmail: "[contact email]",
+  contactEmail: "aplyvio@gmail.com",
   /** Whose law governs the Terms, e.g. "the State of California, USA". */
-  governingLaw: "[governing law]",
+  governingLaw: "the State of California, USA",
   /** Date these versions take effect, e.g. "November 20, 2026". */
-  effectiveDate: "[effective date]",
+  effectiveDate: "November 17, 2026",
   /** How many days you commit to for completing account-deletion and data-copy requests, e.g. "30". */
-  requestResponseDays: "[days]",
+  requestResponseDays: "30",
   /**
    * The longest you keep database backups (dashboard backups and manual dumps such as backups/main-*.dump), e.g. "30".
    * Deleted accounts disappear from backups only when those backups are deleted.
    */
-  backupRetentionDays: "[days]",
+  backupRetentionDays: "30",
   /**
    * Who sends account e-mails. "Supabase" today; switch to "Resend" when custom SMTP is configured.
    * Must match reality when you publish.
@@ -28,7 +28,7 @@ export const LEGAL = {
   minimumAge: "13",
   /** Where the database and résumé files are hosted (checked: Supabase MAIN, AWS us-east-2). */
   hostingRegion: "the United States (Ohio)",
-  reviewed: false,
+  reviewed: true,
 } as const;
 
 /** True when a value still contains a "[...]" placeholder. */

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · Aplyvio",
   },
   description:
-    "Aplyvio helps college students find internships, research opportunities, and fellowships from a single profile.",
+    "Aplyvio helps college students find internships and co-ops from employer career boards and prepare their applications from a single profile.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

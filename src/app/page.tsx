@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
@@ -15,6 +16,7 @@ import { DashboardPreview } from "@/components/marketing/dashboard-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { ButtonLink } from "@/components/ui/button";
+import { LEGAL } from "@/lib/legal";
 
 const OPPORTUNITIES: Array<{
   title: string;
@@ -276,6 +278,33 @@ export default function Home() {
                 />
               </ButtonLink>
             </div>
+          </div>
+        </section>
+
+        {/* Plain statement of purpose, Google sign-in and AI use (also what Google's OAuth review reads). */}
+        <section id="your-data" aria-labelledby="your-data-title" className="scroll-mt-24 border-t border-slate-200">
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+            <h2 id="your-data-title" className="text-balance text-2xl font-extrabold tracking-[-0.03em] text-navy-900 sm:text-3xl">Your data, Google sign-in and AI</h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6">
+                <h3 className="text-base font-extrabold tracking-tight text-navy-900">What Aplyvio does</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">Aplyvio helps college students find internships and co-ops from employer career boards, keep a shortlist and one profile, and prepare application answers. Students review everything and apply on the employer&apos;s own website; Aplyvio never submits applications.</p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-white p-6">
+                <h3 className="text-base font-extrabold tracking-tight text-navy-900">Sign in with Google</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">Google is used only to create and sign in to your Aplyvio account. We receive your name, email address and profile photo. We do not access your Gmail, Drive, contacts or calendar, and we do not sell Google account data or use it for advertising or AI.</p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-white p-6">
+                <h3 className="text-base font-extrabold tracking-tight text-navy-900">How Aplyvio uses AI</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">One optional feature, Fill from Resume, sends the text of a résumé you choose, only after you give consent, to OpenAI to suggest profile answers that you review before saving. Aplyvio does not create or edit images, audio or video.</p>
+              </div>
+            </div>
+            {LEGAL.reviewed && (
+              <p className="mt-6 text-sm text-slate-600">
+                Read our <Link href="/privacy" className="font-semibold text-brand-700 underline">Privacy Policy</Link> and{" "}
+                <Link href="/terms" className="font-semibold text-brand-700 underline">Terms of Service</Link>.
+              </p>
+            )}
           </div>
         </section>
       </main>

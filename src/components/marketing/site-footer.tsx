@@ -55,29 +55,21 @@ export function SiteFooter() {
                   Get started
                 </Link>
               </li>
-              {/* Linked only once the owner has reviewed the legal text (src/lib/legal.ts). */}
-              {LEGAL.reviewed && (
-                <>
-                  <li>
-                    <Link href="/privacy" className={linkClass}>
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms" className={linkClass}>
-                      Terms of Service
-                    </Link>
-                  </li>
-                </>
-              )}
             </ul>
           </div>
         </div>
       </div>
       <div className="border-t border-slate-100">
-        <p className="mx-auto max-w-6xl px-5 py-5 text-[12px] text-slate-400 sm:px-8">
-          © 2026 Aplyvio. All rights reserved.
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-[12px] text-slate-400 sm:px-8">
+          <p>© 2026 Aplyvio. All rights reserved.</p>
+          {/* Linked only once the owner has reviewed the legal text (src/lib/legal.ts). */}
+          {LEGAL.reviewed && (
+            <nav aria-label="Legal" className="flex gap-4">
+              <Link href="/privacy" className="font-medium text-slate-600 hover:text-navy-900">Privacy Policy</Link>
+              <Link href="/terms" className="font-medium text-slate-600 hover:text-navy-900">Terms of Service</Link>
+            </nav>
+          )}
+        </div>
       </div>
     </footer>
   );
