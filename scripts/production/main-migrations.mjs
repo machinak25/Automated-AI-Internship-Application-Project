@@ -102,6 +102,11 @@ try {
     for (const m of MIGRATIONS) {
       try { await q(readFileSync(`supabase/migrations/${m}.sql`, 'utf8')); check(true, `applied ${m}`); }
       catch (e) { await q('rollback').catch(() => {}); stop(`${m} failed and was rolled back (${e.code ?? ''} ${String(e.message).slice(0, 160)}). Earlier migrations in this run stay installed; rerun preflight.`); }
+      // After EACH migration: no existing row may disappear; stop at once otherwise.
+      await q('begin read only'); const now = await counts(); await q('rollback');
+      const lost = KEPT.filter(t => before[t] !== null && !(now[t] >= before[t]));
+      check(!lost.length, `existing rows intact after ${m}`, lost.length ? `fewer rows in ${lost.join(', ')}` : KEPT.map(t => `${t.split('.')[1]} ${now[t]}`).join(', '));
+      if (lost.length) stop(`row counts dropped after ${m}; restore from ${receipt.file} if needed.`);
     }
     await q('begin read only'); await verifyInstalled();
     const after = await counts(); await q('rollback');
