@@ -179,3 +179,24 @@ résumé-function checks wait for step 3), mobile layouts without horizontal scr
   OpenAI production key and hard limit, backup, legal review).
 - The final live deploy will be a fresh `node scripts/production/build-site.mjs` of the approved commit, after the
   legal details are filled in.
+
+## Fill from Resume activation runbook (prepared 2026-11-17)
+
+Each step refuses to run if its preconditions fail; steps 3–5 change MAIN only with the owner's approval flag.
+
+| # | Who | Command / action | Gate |
+|---|---|---|---|
+| 1 | Owner | Add `OPENAI_API_KEY` (production project, $20 hard limit) at https://supabase.com/dashboard/project/hkwrkcaktrfwistwdclo/functions/secrets | — |
+| 2 | Owner | Create `.env.supabase-main-admin.local` with `MAIN_DATABASE_URL` (Session pooler URI), `chmod 600` | — |
+| 3 | Claude | `node scripts/production/backup-main.mjs` → `backups/main-*.dump` + `reports/main-backup-verified.json` | row counts must match in one snapshot |
+| 4 | Claude | `node scripts/production/main-migrations.mjs` (read-only preflight), then `--apply --owner-approved` | backup < 6 h, files unmodified, prerequisites present, clean install; rows preserved |
+| 5 | Claude | `node scripts/production/activate-resume-prefill-main.mjs --owner-approved` | tables present, key present (name only); probes 401/403 |
+| 6 | Claude | `node scripts/production/build-site.mjs` (Fill from Resume on) → `npx firebase deploy --only hosting --project applyra-8a15d` | export check, MAIN-only build |
+| 7 | Claude + owner | `node scripts/production/verify-live.mjs https://aplyvio.com` (10/10); owner signs in with a real account and runs one extraction on a fictional résumé (~$0.001) | owner approval for the paid call |
+
+Rehearsals already passed: backup on TEST (11/11 tables), migration verification on TEST (15/15), TEST full flow through
+real parse requests at zero AI cost (12/12), and the MAIN-order PGlite test. Preview with Fill from Resume on:
+https://applyra-8a15d--autofill-jqmmxnrb.web.app (extraction there reports "not available" until step 5, and its preview
+origin is intentionally not in MAIN's allowed origins).
+Rollback: `RESUME_PARSING_ENABLED=false` (instant), redeploy `node scripts/production/build-site.mjs --without-resume-prefill`,
+0011 rollback SQL; 0007/0008 tables stay (inert).

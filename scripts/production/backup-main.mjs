@@ -75,5 +75,11 @@ for (const t of CRITICAL) {
   const same = stored === live[t] || (after && stored === after[t]); ok &&= Boolean(same);
   console.log(`${same ? 'OK  ' : 'FAIL'}  ${t}: ${stored} rows in backup, ${live[t]} live${after ? ` (${after[t]} after)` : ' (same snapshot)'}`);
 }
+// Record a verification receipt (counts and checksum only, no data) that the MAIN migration runner requires.
+if (ok && !REHEARSE) {
+  const { createHash } = await import('node:crypto'); const { readFileSync, writeFileSync } = await import('node:fs');
+  writeFileSync('reports/main-backup-verified.json', JSON.stringify({ file: out, sha256: createHash('sha256').update(readFileSync(out)).digest('hex'),
+    verifiedAt: new Date().toISOString(), counts: live }, null, 1), { mode: 0o600 });
+}
 console.log(`\n${ok ? 'VERIFIED' : 'NOT VERIFIED'}: ${out} (${(statSync(out).size / 1e6).toFixed(1)} MB). Keep it offline; it contains student data.`);
 process.exit(ok ? 0 : 1);
