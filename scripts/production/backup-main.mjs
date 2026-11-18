@@ -11,7 +11,7 @@
 // for each must equal the live count, read in a READ ONLY transaction. Prints table names and counts only.
 // Storage FILES (résumé PDFs) are not in any database backup; the launch migrations do not touch them.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, statSync, chmodSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, chmodSync, openSync, closeSync } from 'node:fs';
 import pg from 'pg';
 import { readEnvFile, PRODUCTION_REF, TEST_REF } from '../supabase-test/test-db.mjs';
 
@@ -41,8 +41,14 @@ const countAll = async () => { const c = {}; for (const t of CRITICAL) {
   try { await client.query('savepoint s'); c[t] = Number((await client.query(`select count(*) n from ${t}`)).rows[0].n); await client.query('release savepoint s'); }
   catch { await client.query('rollback to savepoint s'); c[t] = null; } } return c; };
 mkdirSync('backups', { recursive: true, mode: 0o700 });
-const out = `backups/${REHEARSE ? 'test-rehearsal' : 'main'}-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}Z.dump`;
-const dumpArgs = extra => [raw, '--format=custom', '--no-owner', '--no-privileges', `--file=${out}`, ...extra];
+chmodSync('backups',0o700);
+const out = `backups/${REHEARSE ? 'test-rehearsal' : 'main'}-pre-0012-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}Z.dump`;
+try{execFileSync('git',['check-ignore','-q','--',out]);}catch{stop('Backup output must be Git-ignored.');}
+closeSync(openSync(out,'wx',0o600));
+// Keep the database password out of process arguments and shell history.
+const dumpEnv={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('PG'))),PGHOST:url.hostname,PGPORT:url.port||'5432',PGUSER:user,
+  PGDATABASE:decodeURIComponent(url.pathname.slice(1)),PGPASSWORD:decodeURIComponent(url.password),PGSSLMODE:'require'};
+const dumpArgs = extra => ['--format=custom', '--no-owner', `--file=${out}`, ...extra];
 const clean = t => (t || '').split('\n').filter(l => !/password|postgresql:\/\//i.test(l)).slice(0, 4).join(' ');
 let live, after = null;
 try {
@@ -52,10 +58,10 @@ try {
   const snapshot = (await client.query('select pg_export_snapshot() id')).rows[0].id;
   live = await countAll();
   console.log(`Dumping to ${out} …`);
-  let dump = spawnSync(pgDump, dumpArgs([`--snapshot=${snapshot}`]), { encoding: 'utf8' });
+  let dump = spawnSync(pgDump, dumpArgs([`--snapshot=${snapshot}`]), { encoding: 'utf8',env:dumpEnv });
   if (dump.status !== 0 && /snapshot/i.test(dump.stderr)) {
     console.log('The connection pooler does not share snapshots; dumping without one and comparing against counts before and after.');
-    dump = spawnSync(pgDump, dumpArgs([]), { encoding: 'utf8' });
+    dump = spawnSync(pgDump, dumpArgs([]), { encoding: 'utf8',env:dumpEnv });
     await client.query('rollback'); await client.query('begin read only'); after = await countAll();
   }
   if (dump.status !== 0) stop(`pg_dump failed: ${clean(dump.stderr)}`);

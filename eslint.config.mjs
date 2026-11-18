@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     // Verification builds (APLYVIO_BUILD_DIR=out-…) are generated output too.
     "out-*/**",
+    ".aplyvio-build-stage-*/**",
     "build/**",
     "reports/**",
     "next-env.d.ts",

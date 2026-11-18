@@ -12,7 +12,9 @@ const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../../../src/components/auto-apply/apply-button.tsx', import.meta.url), 'utf8');
 function render(job) {
   const mod = { exports: {} };
-  const dependency = name => name === 'react/jsx-runtime' ? require(name) : name === 'next/link' ? 'a' : name === 'lucide-react' ? { Sparkles: 'svg' }
+  const dependency = name => name === 'react' ? {useEffect(){},useState:initial=>[initial,()=>{}]} : name === 'react/jsx-runtime' ? require(name) : name === 'next/link' ? 'a' : name === 'lucide-react' ? { Sparkles: 'svg' }
+    : name === '@/lib/one-click-apply' ? {oneClickEnabled:()=>process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED==='true',useApplyAccess:()=>({allowed:false,access:{allowed:false}}),WORKING_STATUSES:[],STAGE_LABEL:{}}
+    : name === '@/lib/supabase' ? {supabase:{}} : name === '@/lib/utils' ? {cn:(...x)=>x.filter(Boolean).join(' ')}
     : name === '@/components/ui/button' ? { buttonStyles: () => 'button' } : name === '@/lib/auto-apply-links' ? { autoApplyEnabled, autofillSupported } : (() => { throw new Error(name); })();
   runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText,
     { module: mod, exports: mod.exports, require: dependency, URL, encodeURIComponent });
@@ -21,7 +23,8 @@ function render(job) {
 const supported = { id: '33333333-3333-4333-8333-333333333333', application_url: 'https://jobs.lever.co/fictional/id' };
 
 test('feature flag: the Apply button and the beta endpoint are off unless NEXT_PUBLIC_AUTO_APPLY_ENABLED is exactly "true"', async () => {
-  const saved = { flag: process.env.NEXT_PUBLIC_AUTO_APPLY_ENABLED, url: process.env.NEXT_PUBLIC_AUTO_APPLY_API_URL };
+  const saved = { flag: process.env.NEXT_PUBLIC_AUTO_APPLY_ENABLED, url: process.env.NEXT_PUBLIC_AUTO_APPLY_API_URL,oneClick:process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED };
+  process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED='false';
   try {
     for (const value of [undefined, '', 'false', 'TRUE', '1', 'yes']) {
       if (value === undefined) delete process.env.NEXT_PUBLIC_AUTO_APPLY_ENABLED; else process.env.NEXT_PUBLIC_AUTO_APPLY_ENABLED = value;
@@ -40,8 +43,17 @@ test('feature flag: the Apply button and the beta endpoint are off unless NEXT_P
     // The backend URL alone does not activate anything.
     assert.match(readFileSync(new URL('../../../src/lib/auto-apply.ts', import.meta.url), 'utf8'), /if\(!value\|\|!autoApplyEnabled\(\)\)return null;/);
   } finally {
-    for (const [key, value] of [['NEXT_PUBLIC_AUTO_APPLY_ENABLED', saved.flag], ['NEXT_PUBLIC_AUTO_APPLY_API_URL', saved.url]]) {
+    for (const [key, value] of [['NEXT_PUBLIC_AUTO_APPLY_ENABLED', saved.flag], ['NEXT_PUBLIC_AUTO_APPLY_API_URL', saved.url],['NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED',saved.oneClick]]) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
+});
+
+test('the one-click flag cannot render an Apply action for an account denied by the backend',()=>{
+  const old=process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED;
+  try{
+    process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED='true';
+    const element=render(supported);assert.equal(typeof element.type,'function');
+    assert.equal(element.type(element.props),null,'backend-denied accounts see no one-click action');
+  }finally{if(old===undefined)delete process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED;else process.env.NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED=old;}
 });

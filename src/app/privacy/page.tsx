@@ -28,7 +28,10 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="2. What Aplyvio does">
-        <p>Aplyvio helps college students find internships and co-ops from employers’ public career boards, keep a shortlist and a single profile, and prepare application answers. Students review everything and apply on the employer’s own website. Aplyvio does not submit applications for students and does not send student information to employers.</p>
+        <p>Aplyvio helps you discover opportunities, keep your profile and résumé, and prepare applications. If your account has access to Apply with Aplyvio, you can choose to authorize automated filling and submission. After you enable that authorization, clicking Apply with Aplyvio authorizes us to open that specific application, enter your saved information, attach your selected résumé and submit on your behalf when the required questions and checks are complete. We do not send applications merely because you save a listing or upload a résumé.</p>
+        <p>Automated applications run in a browser hosted by Browser Use Cloud. The provider processes the application pages, the answers entered, the résumé used and browser interactions needed to run the application. The employer and its application provider receive information as it is entered or uploaded; this can happen before the final Submit click. Their terms and privacy notices apply to information they receive.</p>
+        <p>You choose whether Aplyvio may use saved legal/eligibility answers, acknowledge required application privacy notices, certify the accuracy of your saved information, or use or decline voluntary demographic answers. We do not infer these answers. Optional marketing, SMS and talent-network opt-ins are not accepted automatically. Questions outside your saved information and permissions pause for your answer. A CAPTCHA or login may require your action. Completing a CAPTCHA can allow the already-authorized application to submit automatically without a second confirmation.</p>
+        <p>You can cancel pending applications and turn off future automated submission in In Progress or Profile. Cancellation cannot recall information already shared or a submission already received. We show Submitted only when confirmation is found; if an attempted submission cannot be confirmed, we show an uncertain result and do not automatically submit it again. Private-beta access and safety limits can restrict or hold applications even when authorization is on.</p>
       </LegalSection>
 
       <LegalSection title="3. Information you provide when you sign up and use Aplyvio">
@@ -38,6 +41,7 @@ export default function PrivacyPage() {
           <li><strong>Questionnaire and application preferences:</strong> optional answers such as availability, start date, work authorization, sponsorship, expected pay and reusable written answers. You can decline these questions.</li>
           <li><strong>Voluntary self-identification:</strong> optional demographic answers (for example gender, ethnicity or veteran status). They are never required, never inferred by AI and never used to rank or filter opportunities.</li>
           <li><strong>Résumés and saved internships:</strong> see section 10.</li>
+          <li><strong>Applications:</strong> application run status, questions and answers supplied for an application, selected résumé metadata, standing permissions, authorization records and confirmation evidence.</li>
         </ul>
       </LegalSection>
 
@@ -59,7 +63,7 @@ export default function PrivacyPage() {
           <li>to fill in your name in a new profile, which you can edit at any time; and</li>
           <li>to send you account-related emails at that address.</li>
         </ul>
-        <p>We do not use Google account information for any other purpose. We do not use it for advertising, do not sell it, do not share it with employers, do not send it to OpenAI or any AI service, and do not use it to train or improve AI or machine-learning models. We do not use your Google profile photo.</p>
+        <p>If you keep a Google-derived name or contact email in your saved profile and authorize an application, those profile details can be shared with Browser Use Cloud and that selected employer. We do not send Google account IDs, Google sign-in tokens or Google profile photos for applications. We do not request additional Google permissions or access Gmail, Drive or other Google services. Google sign-in information is not used for advertising, sale or model training. OpenAI receives only the text of a résumé you separately choose to process, not Google authentication metadata.</p>
       </LegalSection>
 
       <LegalSection title="6. Whether and where Google account information is stored">
@@ -67,7 +71,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="7. How Google account information is shared">
-        <p>Google sends your account information directly to <strong>Supabase</strong>, which runs Aplyvio’s sign-in and database on our behalf. We do not share Google account information with anyone else, except where required by law. It is not shared with employers, OpenAI, advertisers or data brokers.</p>
+        <p>Google sends your account information directly to <strong>Supabase</strong>, which runs Aplyvio’s sign-in and database on our behalf. The saved profile/contact details you choose to use for an application may be shared with Browser Use Cloud and the selected employer as described above. We do not share Google account IDs, Google sign-in tokens or Google profile photos for applications, and do not sell Google sign-in information or provide it to advertisers, data brokers or AI services. We may disclose information where required by law.</p>
       </LegalSection>
 
       <LegalSection title="8. Google information we do not access">
@@ -89,12 +93,16 @@ export default function PrivacyPage() {
 
       <LegalSection title="12. Third-party services that process student data">
         <ul>
+          <li><strong>Browser Use Cloud:</strong> hosts the browser used for applications you authorize. Application pages, answers, the selected résumé and browser interactions are processed through that service. Aplyvio requests fresh browser sessions with recording disabled and no persistent browser profile. Recording disabled is not a promise of zero provider logs or zero retention; provider terms and retention practices apply. No zero-data-retention account setting has been independently established for this beta.</li>
+          <li><strong>Employers and their application providers:</strong> receive the application information you authorize Aplyvio to enter and submit. They act under their own privacy notices and may retain it independently after you delete your Aplyvio account. They may receive entered information before submission.</li>
+          <li><strong>Employer verification providers:</strong> Google and other providers may process browser/network information when an employer requires a verification widget. Completing a real verification remains your action.</li>
           <li><strong>Supabase</strong>: authentication (including Google Sign-In), database, private résumé storage and server functions.</li>
           <li><strong>Google</strong>: Google Sign-In, if you choose it, and Firebase Hosting, which delivers the website.</li>
           <li><strong>OpenAI</strong>: the text of a résumé you choose, only when you request Fill from Resume.</li>
           <li><strong>{LEGAL.emailProvider}</strong>: sends account emails such as email confirmation and password reset.</li>
         </ul>
-        <p>These providers process information on our behalf under their own terms and security practices. We may disclose information if required by law, or to protect the rights and safety of our users. We do not sell personal information.</p>
+        <p>Application filling and submission do not call an AI model in this implementation. OpenAI is used separately only when you request résumé extraction.</p>
+        <p>Our service providers process information on our behalf under their terms and security practices. Employers and their application providers receive your information under their own privacy notices. We may disclose information if required by law, or to protect the rights and safety of our users. We do not sell personal information.</p>
       </LegalSection>
 
       <LegalSection title="13. Security and access controls">
@@ -113,6 +121,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="15. Retention and deletion">
+        <p>Application history, saved application answers, permissions and confirmation records are kept to operate the feature and show its history. Operational usage-limit records and provider technical logs can have separate lifetimes. Deletion of account-linked application records does not delete recipient or employer copies. Pseudonymous operational usage-budget keys may remain after account deletion to enforce security and usage limits.</p>
         <ul>
           <li>Account information, including Google account information, is kept while your account exists.</li>
           <li>Résumé files are kept until you delete them or your account is deleted.</li>
@@ -134,6 +143,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="17. Cookies, sign-in sessions, analytics and advertising">
         <p>To keep you signed in, your browser stores a sign-in session for aplyvio.com. Aplyvio does not use analytics, advertising or tracking cookies, does not run third-party advertising, and does not track you across other websites.</p>
+        <p>Employer application pages and verification widgets loaded in the cloud browser may use their own cookies and storage under their own policies. The statement above about Aplyvio not running advertising or analytics does not describe those third-party pages.</p>
       </LegalSection>
 
       <LegalSection title="18. Children’s privacy and minimum age">

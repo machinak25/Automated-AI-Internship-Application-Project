@@ -40,6 +40,8 @@ export function verifiedFacts(student, { includeName = false } = {}) {
   for (const e of student.entries ?? []) {
     add(`profile_entries.${e.entry_type}`, `${ENTRY_LABEL[e.entry_type] ?? 'Experience'}: ${e.title}${e.organization ? ` at ${e.organization}` : ''}${when(e)}${e.description ? `. ${e.description}` : ''}`);
   }
+  // Lines from the student's own résumé (contact details removed by the caller): verified facts in their words.
+  for (const line of (student.resumeFacts ?? []).slice(0, 40)) add('resume', `From the résumé: ${String(line).slice(0, 300)}`);
   const skills = ['programming_languages', 'software_tools', 'technical_skills'].filter(k => !declinedQ.has(k) && q[k]).map(k => q[k]).join(', ');
   add('questionnaire.skills', skills && `Skills: ${skills}`);
   if (!declinedQ.has('languages_spoken')) add('questionnaire.languages_spoken', q.languages_spoken && `Languages spoken: ${q.languages_spoken}`);

@@ -11,6 +11,7 @@ import {
   FileText,
   FlaskConical,
   House,
+  ListTodo,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -25,6 +26,7 @@ import { Logo } from "@/components/ui/logo";
 import { INTERNSHIPS_PATH, SAVED_INTERNSHIPS_HREF } from "@/lib/internship-view";
 import { cn } from "@/lib/utils";
 import { betaEndpoint } from "@/lib/auto-apply";
+import { useApplyAccess } from "@/lib/one-click-apply";
 import { WorkspaceHeader } from './workspace-header';
 
 type NavItem = {
@@ -97,7 +99,13 @@ type AppSidebarProps = {
 export function AppSidebar({ activeHref, account, extra, onNavigate }: AppSidebarProps) {
   const [signingOut, setSigningOut] = useState(false);
   const member = account !== null && account !== "loading";
-  const groups = account === "loading" ? [] : member ? MEMBER_NAV : GUEST_NAV;
+  // "In Progress" appears only for accounts the one-click apply beta is enabled for.
+  const oneClick = useApplyAccess();
+  const memberNav = oneClick?.allowed
+    ? MEMBER_NAV.map((group, i) => i !== 0 ? group : { ...group, items: [...group.items.slice(0, 2),
+        { href: "/in-progress", label: "In Progress", icon: ListTodo }, ...group.items.slice(2)] })
+    : MEMBER_NAV;
+  const groups = account === "loading" ? [] : member ? memberNav : GUEST_NAV;
 
   return (
     <div className="flex h-full flex-col">

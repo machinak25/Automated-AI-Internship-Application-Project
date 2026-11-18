@@ -26,14 +26,20 @@ export default function TermsPage() {
       <LegalSection title="What Aplyvio does and does not do">
         <ul>
           <li>Aplyvio shows internship and co-op listings gathered from employers’ public career boards. We do not create, verify or guarantee listings, and roles may close or change at any time.</li>
-          <li>Aplyvio helps you organize your information and prepare application answers. <strong>You submit applications yourself</strong> on the employer’s website; Aplyvio does not submit them for you.</li>
+          <li>Aplyvio helps organize your information and prepare application answers. Some accounts can use Apply with Aplyvio to fill and submit a specific application automatically after enabling standing authorization and clicking Apply for that opportunity. Other applications use an employer link and are submitted by you. Uploading a résumé or saving an opportunity does not authorize submission.</li>
           <li>We do not guarantee interviews, offers or any hiring outcome, and we are not an employer, recruiter or employment agency.</li>
         </ul>
       </LegalSection>
 
+      <LegalSection title="Automated application authorization">
+        <p>Before turning on automated submission, review your saved information and the authorization options. You are responsible for truthful, current answers and for having permission to share your résumé. Aplyvio may use only the saved facts, answers and permission categories you authorize. It asks for required unknown answers and leaves optional unknown answers blank. It does not automatically accept marketing/SMS consent, arbitration or waivers, employment agreements, or unrelated permissions. Keep eligibility and legal answers current; Aplyvio does not infer them from your résumé.</p>
+        <p>Once you click Apply, the application can continue in the background while the feature remains authorized. If it pauses for a question or CAPTCHA, supplying the missing answer or completing verification permits that same authorized application to continue and submit without another final review. Browser sessions expire and may need to refill an unsubmitted application within the usage limits. Submission is not guaranteed. A confirmation is not a guarantee of an interview or hiring outcome.</p>
+        <p>You may cancel a pending application or revoke authorization for future work. Revocation/cancellation cannot withdraw a submission or undo disclosure already made. If Aplyvio cannot confirm the outcome after a submission attempt, do not immediately reapply; check with the employer to avoid duplicates. Employer rules and terms continue to apply, and Aplyvio stops when automation is prohibited or access controls require you to act.</p>
+      </LegalSection>
+
       <LegalSection title="Your information and AI suggestions">
         <p>You keep ownership of the information and files you add. You give us permission to store and process them only to provide Aplyvio to you, as described in our <Link href="/privacy" className="font-medium text-brand-700 underline">Privacy Policy</Link>.</p>
-        <p>AI suggestions, for example from Fill from Resume, can be wrong or incomplete. Review every suggestion before saving it, and check every answer before you submit it to an employer. You are responsible for the accuracy of what you submit. Eligibility, legal, consent and demographic questions are always yours to answer.</p>
+        <p>AI suggestions, for example from Fill from Resume, can be wrong or incomplete. Review every suggestion before saving it. For automated applications, review your saved information and standing permissions before enabling them and keep them current; the application may submit without a separate final review after you click Apply. You are responsible for the accuracy of the information you authorize. Eligibility, legal, consent and demographic answers come only from your own answers and permissions.</p>
       </LegalSection>
 
       <LegalSection title="Acceptable use">

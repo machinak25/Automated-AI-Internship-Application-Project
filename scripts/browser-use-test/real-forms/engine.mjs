@@ -52,7 +52,9 @@ export function inventoryInPage() {
     /^search$/i.test(clean(el.getAttribute('aria-label') || [...(el.labels || [])].map(text).join(' '))) ||
     // Controls inside an open popup (calendar, dropdown menu) aren't questions. Match roles only:
     // date inputs themselves often sit inside wrappers named "datepicker" (Ashby).
-    Boolean(el.closest('[role="dialog"], [role="listbox"], [role="grid"]'));
+    Boolean(el.closest('[role="dialog"], [role="listbox"], [role="grid"]')) ||
+    // The hidden checkbox behind a Yes/No button widget (Ashby): the buttons are the question.
+    Boolean(el.closest('.ashby-application-form-input-yesno, [data-aplyvio-buttons]'));
 
   const fields = []; const groups = new Map(); let n = 0;
   for (const el of document.querySelectorAll('input, select, textarea')) {
@@ -74,7 +76,20 @@ export function inventoryInPage() {
     const kind = el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'textarea' : el.type === 'file' ? 'file' : combobox ? 'combobox' : 'text';
     fields.push({ af: [af], kind, label, group: questionLabel(el), name: el.name || el.id || '', required: required(el, label),
       inputType: el.type, placeholder: el.placeholder || '', readOnly: el.readOnly, context: kind === 'file' ? nearbyText(el) : undefined,
-      options: kind === 'select' ? [...el.options].map(o => clean(o.text)) : undefined });
+      options: kind === 'select' ? [...el.options].map(o => clean(o.text)) : undefined,
+      ...(el.maxLength > 0 && el.maxLength < 100000 ? { maxLength: el.maxLength } : {}) });
+  }
+  // Yes/No (or other choice) BUTTON widgets, e.g. Ashby: two or more buttons with aria-pressed under one question.
+  for (const box of document.querySelectorAll('.ashby-application-form-input-yesno, [role="radiogroup"]:not(:has(input))')) {
+    const buttons = [...box.querySelectorAll('button[aria-pressed], [role="radio"]')].filter(b => !b.disabled);
+    if (buttons.length < 2) continue;
+    box.setAttribute('data-aplyvio-buttons', '1');
+    const entry = box.closest('.ashby-application-form-field-entry, [class*="fieldEntry" i], fieldset, [class*="question" i]') || box.parentElement;
+    const title = entry?.querySelector('label, legend, [class*="question-title" i], [class*="label" i]');
+    const label = clean(title ? title.innerText : box.getAttribute('aria-label'));
+    const ids = buttons.map(b => { const af = String(++n); b.setAttribute('data-applyra-af', af); return af; });
+    fields.push({ af: ids, kind: 'button-group', label, group: '', name: box.querySelector('input')?.name || '', inputType: 'buttons',
+      required: /required/i.test(String(title?.className || '')) || /[*✱]\s*$/.test(label), options: buttons.map(b => clean(b.innerText)) });
   }
   return fields;
 }
@@ -92,8 +107,17 @@ export async function verifyInPage({ af, kind }) {
   }
   if (kind === 'select') return { actual: el.options[el.selectedIndex]?.text.trim() ?? '' };
   if (kind === 'combobox') {
+    // The selected value shown by the dropdown itself (react-select style), never a wide container that also holds
+    // the NEXT question's text (which once read "If you selected other…" as the value "other").
+    const control = el.closest('[class*="control" i]') || el.parentElement;
+    const shown = [control, control?.parentElement].map(c => c?.querySelector('[class*="single-value" i], [class*="singleValue"], [class*="multi-value__label" i], [class*="multiValue"]')).find(Boolean);
+    if (shown) return { actual: [...(shown.parentElement?.querySelectorAll('[class*="single-value" i], [class*="singleValue"], [class*="multi-value__label" i]') || [shown])].map(x => x.innerText.trim()).join(', ') };
     let c = el; for (let i = 0; i < 4 && c.parentElement; i++) c = c.parentElement;
     return { actual: `${el.value} ${(c.innerText || '')}`.replace(/\s+/g, ' ').trim() };
+  }
+  if (kind === 'button-group') {
+    return { actual: af.map(id => document.querySelector(`[data-applyra-af="${id}"]`)).filter(b => b && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true'))
+      .map(b => (b.innerText || '').trim()).join(', ') };
   }
   if (kind.endsWith('-group')) {
     return { actual: af.map(id => document.querySelector(`[data-applyra-af="${id}"]`)).filter(b => b?.checked)
@@ -107,12 +131,16 @@ export function valueStateInPage({ af, kind }) {
   const els = af.map(id => document.querySelector(`[data-applyra-af="${id}"]`)).filter(Boolean);
   const el = els[0];
   if (!el) return false;
+  if (kind === 'button-group') return els.some(b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true');
   if (kind.endsWith('-group')) return els.some(b => b.checked);
   if (kind === 'file') return (el.files?.length || 0) > 0;
   if (kind === 'select') return el.value !== '' && !/^(select|choose|please select|--)/i.test(el.options[el.selectedIndex]?.text.trim() || '');
   if (kind === 'combobox') {
-    let c = el; for (let i = 0; i < 4 && c.parentElement; i++) c = c.parentElement;
-    return el.value.trim() !== '' || Boolean(c.querySelector('[class*="single-value" i], [class*="singleValue"], [class*="multi-value" i]'));
+    // Only THIS dropdown's own selected value counts (a wider container also holds other questions' answers).
+    const control = el.closest('[class*="control" i]') || el.parentElement;
+    const own = [control, control?.parentElement].some(c => c?.querySelector('[class*="single-value" i]:not(:empty), [class*="singleValue"]:not(:empty), [class*="multi-value" i]'));
+    // Widgets that keep the picked option in the input itself (no separate value element) count by their own value.
+    return own || el.value.trim() !== '';
   }
   return el.value.trim() !== '';
 }
@@ -125,7 +153,50 @@ export function bestOption(options, target) {
   return (opts.find(x => x.n === t) || opts.find(x => x.n.startsWith(t)) || opts.find(x => t.length >= 3 && x.n.includes(t)) ||
     opts.find(x => x.n.length >= 4 && t.includes(x.n)))?.i ?? -1;
 }
-const firstMatch = (options, choices) => { for (const c of choices) { const i = bestOption(options, c); if (i >= 0) return i; } return -1; };
+/**
+ * Which option means the same as `wanted`, or -1. Safer than bestOption for employer choices:
+ * punctuation/case/accents never matter ("No." = "No"), Yes/No answers match by meaning ("No, I have not" = "No"),
+ * and partial matches must end on a word boundary ("No" never matches "Non-binary"). Two equally good options = -1.
+ */
+const words = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').split(/[^a-z0-9+#]+/).filter(Boolean);
+const YES = /^(yes|y|true|i do|i am|i have|i will|i can|i agree|agree|affirmative)$/;
+const NO = /^(no|n|false|i do not|i dont|i am not|i have not|i havent|i will not|i wont|i cannot|i cant)$/;
+export function polarity(text) {
+  const w = words(text);
+  if (!w.length) return null;
+  // "Yes…"/"No…" by their first word; short phrases ("I have not") only when they are the whole answer, so
+  // "I don't wish to answer" (a decline) is never treated as "No".
+  if (w[0] === 'yes') return 'yes';
+  if (w[0] === 'no') return 'no';
+  const all = w.join(' ');
+  if (w.length <= 3 && YES.test(all)) return 'yes';
+  if (w.length <= 3 && NO.test(all)) return 'no';
+  return null;
+}
+export function chooseOption(options, wanted) {
+  const target = words(wanted).join(' ');
+  if (!target) return -1;
+  const opts = options.map((o, i) => ({ i, w: words(o).join(' ') })).filter(x => x.w);
+  const only = list => (list.length === 1 ? list[0].i : -1);
+  const exact = opts.filter(x => x.w === target);
+  if (exact.length) return exact[0].i;
+  const pol = polarity(wanted);
+  if (pol) {
+    const same = opts.filter(x => polarity(x.w) === pol);
+    if (same.length === 1) return same[0].i;
+    if (same.length > 1) { const shortest = same.filter(x => x.w === pol); if (shortest.length === 1) return shortest[0].i; }
+  }
+  const prefix = opts.filter(x => x.w.startsWith(target + ' ') || target.startsWith(x.w + ' '));
+  if (prefix.length === 1) return prefix[0].i;
+  const contains = target.length >= 4 ? opts.filter(x => ` ${x.w} `.includes(` ${target} `)) : [];
+  return only(contains);
+}
+const firstMatch = (options, choices) => {
+  for (const c of choices) { const i = chooseOption(options, c); if (i >= 0) return i; }
+  // Older loose matching only for answers without a Yes/No meaning ("No." must never become "Non-binary" or "None").
+  for (const c of choices) { if (polarity(c)) continue; const i = bestOption(options, c); if (i >= 0 && !polarity(options[i])) return i; }
+  return -1;
+};
 /**
  * Whole-word match for checkbox lists: "English (ENG)" matches "English", but "Java" never matches
  * "JavaScript" (found in the end-to-end test) and "C" never matches "C++".
@@ -213,22 +284,63 @@ async function fillDate(page, field, input, dt) {
   return { how: 'picked in calendar' };
 }
 
-async function pickFromCombobox(page, input, queries, choose) {
-  for (const query of queries) {
-    await input.click(); await input.fill(''); await input.pressSequentially(query, { delay: 40 });
-    const options = page.locator('[role="option"]:visible');
-    try { await options.first().waitFor({ timeout: 6000 }); } catch { continue; }
-    await page.waitForTimeout(500); // let async search results settle
-    const texts = (await options.allInnerTexts()).map(t => t.trim());
-    let pick;
-    try { pick = choose(texts); } catch (error) {
-      await page.keyboard.press('Escape'); await input.fill('').catch(() => {});
-      throw error;
-    }
-    if (pick.ambiguous) { await page.keyboard.press('Escape'); return pick; }
-    if (pick.index >= 0) { await options.nth(pick.index).click(); return { ...pick, chosen: texts[pick.index] }; }
+/** Runs in the page: tag and return THIS combobox's own visible options (never another dropdown's list). */
+export function comboboxOptionsInPage(input) {
+  const ids = `${input.getAttribute('aria-controls') || ''} ${input.getAttribute('aria-owns') || ''}`.split(/\s+/).filter(Boolean);
+  let opts = ids.flatMap(id => [...(document.getElementById(id)?.querySelectorAll('[role="option"]') || [])]);
+  if (!opts.length && input.id) opts = [...document.querySelectorAll('[role="option"]')].filter(o => o.id.startsWith(`react-select-${input.id}-option`));
+  if (!opts.length) {
+    // Fallback: options in the listbox nearest to this input (Lever/Ashby-style custom menus).
+    let c = input; for (let i = 0; i < 6 && c.parentElement && !opts.length; i++) { c = c.parentElement; opts = [...c.querySelectorAll('[role="option"]')]; }
   }
-  await page.keyboard.press('Escape'); await input.fill('').catch(() => {});
+  opts = opts.filter(o => o.offsetParent !== null && o.getAttribute('aria-disabled') !== 'true');
+  document.querySelectorAll('[data-aplyvio-opt]').forEach(o => o.removeAttribute('data-aplyvio-opt'));
+  return opts.slice(0, 600).map((o, i) => { o.setAttribute('data-aplyvio-opt', String(i)); return (o.innerText || o.textContent || '').replace(/\s+/g, ' ').trim(); });
+}
+async function closeMenu(page, input) {
+  await page.keyboard.press('Escape').catch(() => {});
+  await input.evaluate(el => el.blur()).catch(() => {});
+  // An open menu covers the next field and swallows its click (seen on Greenhouse): wait until it is really closed.
+  for (let i = 0; i < 10; i++) {
+    const open = await input.evaluate(el => el.getAttribute('aria-expanded') === 'true' || Boolean(document.querySelector('[role="listbox"]:not([style*="display: none"]) [data-aplyvio-opt]'))).catch(() => false);
+    if (!open) break; await page.waitForTimeout(100);
+  }
+}
+/** Open a searchable dropdown without typing and read its options (null if it shows none). */
+export async function readComboboxOptions(page, input) {
+  try {
+    await input.click({ timeout: 4000 }); await page.waitForTimeout(250);
+    const texts = await input.evaluate(comboboxOptionsInPage);
+    return texts.length ? texts : null;
+  } catch { return null; } finally { await closeMenu(page, input); }
+}
+async function pickFromCombobox(page, input, queries, choose) {
+  const clickTagged = async i => page.locator(`[data-aplyvio-opt="${i}"]`).first().click({ timeout: 4000 });
+  // 1. The full list, read without typing: exact employer wording, no search-filter surprises ("No." finds nothing).
+  try {
+    await input.click({ timeout: 4000 }); await page.waitForTimeout(250);
+    const texts = await input.evaluate(comboboxOptionsInPage);
+    if (texts.length && texts.length < 600) {
+      const pick = choose(texts);
+      if (pick?.ambiguous) { await closeMenu(page, input); return pick; }
+      if (pick?.index >= 0) { await clickTagged(pick.index); return { ...pick, chosen: texts[pick.index] }; }
+    }
+  } catch (error) { await closeMenu(page, input); if (error instanceof NeedsStudent) throw error; }
+  // 2. Long or server-searched lists: type a clean query (no trailing punctuation) and match within the results.
+  for (const raw of queries) {
+    const query = String(raw).replace(/[.,;:!?]+$/g, '').trim();
+    await input.click(); await input.fill(''); if (query) await input.pressSequentially(query, { delay: 25 });
+    let texts = [];
+    for (let t = 0; t < 12 && !texts.length; t++) { await page.waitForTimeout(250); texts = await input.evaluate(comboboxOptionsInPage); }
+    if (!texts.length) continue;
+    await page.waitForTimeout(300); // let async search results settle
+    texts = await input.evaluate(comboboxOptionsInPage);
+    let pick;
+    try { pick = choose(texts); } catch (error) { await closeMenu(page, input); await input.fill('').catch(() => {}); throw error; }
+    if (pick.ambiguous) { await closeMenu(page, input); return pick; }
+    if (pick.index >= 0) { await clickTagged(pick.index); return { ...pick, chosen: texts[pick.index] }; }
+  }
+  await closeMenu(page, input); await input.fill('').catch(() => {});
   return null;
 }
 
@@ -274,6 +386,14 @@ export async function fillAnswer(page, field, answer, { resume, resumeName, cove
       return { expected: pick.chosen, note: answer.kind === 'school' && pick.score < 1 ? `matched "${pick.chosen}"` : undefined };
     }
 
+    case 'button-group': {
+      const { index, note } = ['boolean', 'consent', 'howHeard', 'usPerson', 'pattern'].includes(answer.kind) || answer.patterns
+        ? pickIndex(field.options, answer) : { index: firstMatch(field.options, choices) };
+      if (index < 0) throw new Error(`no option matches "${displayOf(answer)}" (choices: ${field.options.join(' | ').slice(0, 120)})`);
+      await L(field.af[index]).click();
+      await page.waitForTimeout(150);
+      return { expected: field.options[index], note };
+    }
     case 'checkbox-group': case 'radio-group': {
       // A single checkbox ("I consent to…", "I'm willing to relocate"): ticked means Yes.
       if (field.kind === 'checkbox-group' && field.options.length === 1 && ['boolean', 'consent'].includes(answer.kind)) {

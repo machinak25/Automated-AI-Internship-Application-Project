@@ -1,0 +1,16 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.0",
+    "playwright-core": "npm:playwright-core@1.65.1",
+    "unpdf": "npm:unpdf@2.1.0",
+    "fflate": "npm:fflate@0.8.3",
+    "@xmldom/xmldom": "npm:@xmldom/xmldom@0.9.12"
+  },
+  "compilerOptions": {
+    "lib": [
+      "deno.ns",
+      "dom",
+      "esnext"
+    ]
+  }
+}

@@ -258,6 +258,9 @@ const RULES = [
   ['country', /^country\b|country of residence/i, d => fromData(d.p('country'), 'profile.country', 'country',
     { choices: d.p('country') === 'United States' ? ['United States', 'United States of America', 'USA', 'US'] : [d.p('country')] })],
   ['phone', /phone|mobile/i, d => fromData(d.p('phone'), 'profile.phone', 'text')],
+  // "Are you able to work onsite at the location specified…" is an on-site commitment for THIS job, not a relocation
+  // preference, even when the question mentions a relocation stipend (found on a real Greenhouse form).
+  ['onsiteAble', /(able|willing|available) to (work|be) (on.?site|in.?person|in (the )?office)|work (on.?site|in.?person) at/i, onsite],
   ['relocation', /relocat/i, d => fromData(d.q('willing_to_relocate'), 'questionnaire.willing_to_relocate', 'boolean')],
   ['onsite', /(on.?site|in.?person|in the office|in.?office).{0,80}(five|5|every|full)|(five|5) days a week/i, onsite],
   ['term', /\b(season|term|semester|cohort)\b.{0,40}(apply|applying|interested|confirm|which|select)|(which|what|confirm|select).{0,40}\b(season|term|semester|cohort)\b/i, term],

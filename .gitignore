@@ -76,6 +76,7 @@ next-env.d.ts
 .env.supabase-test-admin.local
 # Verification builds (APLYVIO_BUILD_DIR=out-…), never deployed
 /out-*/
+/.aplyvio-build-stage-*/
 
 # Local database backups (never commit)
 /backups/

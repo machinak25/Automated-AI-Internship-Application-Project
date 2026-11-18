@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Aplyvio controlled application test</title>
+<style>
+  :root { color-scheme: light; --ink: #0f1d33; --muted: #5b6577; --line: #d7dde6; --brand: #1f4fd1; --bg: #eef1f5; --card: #f8f9fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .note { font-size: 13px; color: var(--muted); background: #e7edfb; border: 1px solid #c9d6f6; border-radius: 10px; padding: 10px 12px; margin: 12px 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 28px 0 8px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=tel], input[type=url], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+  textarea { min-height: 110px; }
+  fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
+  .req { color: #b42318; } .error { color: #b42318; font-size: 13px; margin-top: 8px; display: none; }
+  button { margin-top: 24px; background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font: 600 15px/1 inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Software Engineering Intern — Controlled Test</h1>
+    <p style="margin:0;color:var(--muted)">Aplyvio Test Employer · Remote, United States</p>
+    <p class="note">This is Aplyvio’s own test form for verifying one-click applications. It is not a real job, and nothing is sent to an employer. The test server keeps only a receipt with hashes; it does not store your name, contact details or résumé contents.</p>
+    <form id="application" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="return_origin" id="return_origin">
+      <label for="first_name">First name <span class="req">*</span></label>
+      <input type="text" id="first_name" name="first_name" required autocomplete="given-name">
+      <label for="last_name">Last name <span class="req">*</span></label>
+      <input type="text" id="last_name" name="last_name" required autocomplete="family-name">
+      <label for="email">Email <span class="req">*</span></label>
+      <input type="email" id="email" name="email" required autocomplete="email">
+      <label for="phone">Phone <span class="req">*</span></label>
+      <input type="tel" id="phone" name="phone" required autocomplete="tel">
+      <label for="city">Location (city) <span class="req">*</span></label>
+      <input type="text" id="city" name="city" required>
+      <label for="resume">Resume/CV <span class="req">*</span></label>
+      <input type="file" id="resume" name="resume" accept=".pdf,.docx" required>
+      <label for="linkedin">LinkedIn profile</label>
+      <input type="url" id="linkedin" name="linkedin">
+
+      <h2>Education</h2>
+      <label for="school">School <span class="req">*</span></label>
+      <input type="text" id="school" name="school" required>
+      <label for="degree">Degree <span class="req">*</span></label>
+      <select id="degree" name="degree" required>
+        <option value="">Select...</option><option>Associate's</option><option>Bachelor's</option><option>Master's</option><option>PhD</option><option>Other</option>
+      </select>
+      <label for="graduation_year">Graduation year <span class="req">*</span></label>
+      <select id="graduation_year" name="graduation_year" required>
+        <option value="">Select...</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option>
+      </select>
+
+      <h2>Eligibility</h2>
+      <fieldset role="radiogroup" aria-labelledby="work-q">
+        <legend id="work-q">Are you legally authorized to work in the United States? <span class="req">*</span></legend>
+        <label class="choice"><input type="radio" name="work_authorized" value="Yes" required> Yes</label>
+        <label class="choice"><input type="radio" name="work_authorized" value="No"> No</label>
+      </fieldset>
+      <fieldset role="radiogroup" aria-labelledby="sponsor-q">
+        <legend id="sponsor-q">Will you now or in the future require visa sponsorship to work in the United States? <span class="req">*</span></legend>
+        <label class="choice"><input type="radio" name="sponsorship" value="Yes" required> Yes</label>
+        <label class="choice"><input type="radio" name="sponsorship" value="No"> No</label>
+      </fieldset>
+      <label for="source">How did you hear about this job?</label>
+      <select id="source" name="source">
+        <option value="">Select...</option><option>LinkedIn</option><option>Aplyvio</option><option>Referral</option><option>Company website</option><option>Other</option>
+      </select>
+
+      <div id="question-block" hidden>
+        <label for="project">What is one project you are proud of, and why? <span class="req">*</span></label>
+        <textarea id="project" name="project"></textarea>
+      </div>
+
+      <h2>Voluntary self-identification</h2>
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender">
+        <option value="">Select...</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Decline to self-identify</option>
+      </select>
+
+      <h2>Declarations</h2>
+      <label class="choice"><input type="checkbox" name="certify" value="yes" required> I certify that the information in this application is true, accurate and complete. <span class="req">*</span></label>
+      <label class="choice"><input type="checkbox" name="sms_opt_in" value="yes"> Text me (SMS) about future opportunities and job alerts.</label>
+
+      <div id="captcha-block" hidden>
+        <h2>Verification</h2>
+        <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
+        <p class="error" id="captcha-error" role="alert">Please complete the verification first.</p>
+      </div>
+
+      <button type="submit">Submit application</button>
+    </form>
+  </div>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var variant = ['auto', 'captcha', 'question'].indexOf(params.get('variant')) >= 0 ? params.get('variant') : 'auto';
+    var ref = params.get('env') === 'test' ? 'fuhcepacsnnqfovlhkof' : 'hkwrkcaktrfwistwdclo';
+    var form = document.getElementById('application');
+    form.action = 'https://' + ref + '.supabase.co/functions/v1/apply-test-receiver?variant=' + variant;
+    document.getElementById('return_origin').value = location.origin;
+    if (variant === 'question') {
+      document.getElementById('question-block').hidden = false;
+      document.getElementById('project').required = true;
+    } else document.getElementById('question-block').remove();
+    if (variant !== 'captcha') document.getElementById('captcha-block').remove();
+    if (variant === 'captcha') {
+      document.getElementById('captcha-block').hidden = false;
+      var s = document.createElement('script'); s.src = 'https://www.google.com/recaptcha/api.js'; s.async = true; s.defer = true;
+      document.head.appendChild(s);
+      form.addEventListener('submit', function (e) {
+        var field = document.querySelector('[name="g-recaptcha-response"]');
+        if (!field || !field.value) { e.preventDefault(); document.getElementById('captcha-error').style.display = 'block'; }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

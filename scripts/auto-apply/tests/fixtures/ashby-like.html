@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Marketing Internship @ Acme</title></head><body>
+<form method="post" enctype="multipart/form-data" action="/fixture-receiver?form=ashby">
+<div class="ashby-application-form-field-entry"><label for="_systemfield_name">Name</label><input id="_systemfield_name" name="_systemfield_name" required></div>
+<div class="ashby-application-form-field-entry"><label for="_systemfield_email">Email</label><input id="_systemfield_email" name="_systemfield_email" type="email" required></div>
+<div class="ashby-application-form-field-entry"><label for="_systemfield_resume">Resume</label><input id="_systemfield_resume" name="resume" type="file" required></div>
+<div class="_fieldEntry ashby-application-form-field-entry"><label class="_required ashby-application-form-question-title" for="sponsor">Will you now or in the future require employer sponsorship to maintain authorization to work in the United States?</label><div class="ashby-application-form-input-yesno"><button type="button" aria-pressed="false" data-option="yes" class="ashby-application-form-input-yesno-option">Yes</button><button type="button" aria-pressed="false" data-option="no" class="ashby-application-form-input-yesno-option">No</button><input type="checkbox" name="sponsor" style="display:none"></div></div>
+<div class="ashby-application-form-field-entry"><label for="why">Why are you interested in Acme? (100 words max)</label><textarea id="why" name="why" required maxlength="700"></textarea></div>
+<button type="submit">Submit Application</button></form>
+<script>
+for (const b of document.querySelectorAll(".ashby-application-form-input-yesno-option")) b.addEventListener("click", () => {
+  const box = b.parentElement; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  const cb = box.querySelector("input"); cb.checked = b.dataset.option === "yes"; cb.value = b.dataset.option; cb.dataset.answered = "1"; });
+document.querySelector("form").addEventListener("submit", e => {
+  const unanswered = [...document.querySelectorAll(".ashby-application-form-input-yesno input")].filter(i => !i.dataset.answered);
+  for (const i of unanswered) { const h = document.createElement("input"); h.type = "hidden"; h.name = i.name; h.value = ""; }
+  document.querySelectorAll(".ashby-application-form-input-yesno input").forEach(i => { const h = document.createElement("input"); h.type = "hidden"; h.name = i.name; h.value = i.dataset.answered ? i.value : ""; e.target.appendChild(h); });
+  if (unanswered.length) { e.preventDefault(); const err = document.createElement("div"); err.className = "error"; err.setAttribute("role", "alert"); err.textContent = "Please answer all required questions"; e.target.appendChild(err); } });
+</script></body></html>

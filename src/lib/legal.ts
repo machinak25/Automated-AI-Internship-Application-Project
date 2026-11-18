@@ -29,6 +29,10 @@ export const LEGAL = {
   /** Where the database and résumé files are hosted (checked: Supabase MAIN, AWS us-east-2). */
   hostingRegion: "the United States (Ohio)",
   reviewed: true,
+  /** Separate approval for the proposed automated-submission terms. Existing reviewed policies are unchanged. */
+  oneClickReviewed: true,
+  /** Owner approved the Google-derived profile disclosure clarification on November 17, 2026. */
+  oneClickGoogleProfileReviewed: true,
 } as const;
 
 /** True when a value still contains a "[...]" placeholder. */
