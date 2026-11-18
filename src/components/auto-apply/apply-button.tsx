@@ -80,7 +80,9 @@ function OneClickApply({job,className}:{job:Internship;className?:string}){
       className={buttonStyles({variant:'primary',size:'sm',className:'px-3 text-[12px]'})}>
       {busy?<LoaderCircle className="size-3.5 animate-spin" aria-hidden="true"/>:<Send className="size-3.5" aria-hidden="true"/>}Apply with Aplyvio
     </button>
-    <span id={`apply-note-${job.id}`} className="text-[10.5px] leading-4 text-slate-500">One click submits this application to {job.company} using your saved profile, résumé and approved answers.</span>
+    <span id={`apply-note-${job.id}`} className="text-[10.5px] leading-4 text-slate-500">{access.employerSubmission==='enabled'
+      ?<>Clicking authorizes Aplyvio to complete <strong className="font-semibold text-slate-600">and submit</strong> this application to {job.company} using your saved profile, résumé and approved answers.</>
+      :<>Clicking lets Aplyvio fill this application to {job.company}; final submission is held during the private beta.</>}</span>
     {error&&<span role="alert" className="text-[10.5px] leading-4 text-red-700">{error} <Link href="/in-progress" className="font-medium underline">Open In Progress</Link></span>}
     {run&&['failed','cancelled'].includes(run.status)&&!error&&caption(`Last attempt ${run.status}: ${run.message??''}`.slice(0,140),'text-slate-400')}
   </div>;

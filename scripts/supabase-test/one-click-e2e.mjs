@@ -43,7 +43,7 @@ async function waitFor(id, statuses, ms = 240_000) {
 
 // Standing authorization, granted by the student (RLS: own row only), as the profile settings page does.
 const standing = await supabase.from('apply_authorizations').upsert({ user_id: userId, version: 'one-click-apply-v1', auto_submit: true, certify_accuracy: true,
-  acknowledge_privacy: true, use_saved_legal_answers: true, demographic_mode: 'decline', approved_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+  acknowledge_privacy: true, use_saved_legal_answers: true, demographic_mode: 'decline', ai_written_answers: false, approved_at: new Date().toISOString(), updated_at: new Date().toISOString() });
 step('student saves standing authorization through their own session', !standing.error, standing.error?.message);
 const access = await call('/access');
 step('backend reports access + readiness', access.body.allowed === true && access.body.ready === true, JSON.stringify({ allowed: access.body.allowed, ready: access.body.ready, missing: access.body.profile?.missing }));

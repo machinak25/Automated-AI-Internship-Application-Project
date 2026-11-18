@@ -43,9 +43,12 @@ const CONFIG: Config = {
   // Per-posting submission approval: exact internship ids only. A held run for an approved posting resumes via /tick.
   approvedSubmissions: new Set(env('APPLY_APPROVED_INTERNSHIP_IDS').split(',').map(s => s.trim().toLowerCase()).filter(s => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s))),
   extraUploadHosts: parseUploadHosts(env('APPLY_EXTRA_UPLOAD_HOSTS')),
+  employerSubmitUsers: new Set(env('APPLY_EMPLOYER_SUBMISSION_USER_IDS').split(',').map(s => s.trim().toLowerCase()).filter(s => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s))),
   // AI-written answers: off unless explicitly enabled here AND opted into by the student.
   aiAnswers: env('APPLY_AI_ANSWERS') === 'enabled' && Boolean(env('OPENAI_API_KEY')),
 };
+/** Real-employer submission on the student's own click (verified Supabase user id, never an e-mail from the browser). */
+const submitsOnClick = (userId: string) => CONFIG.employerSubmission === 'enabled' || Boolean(CONFIG.employerSubmitUsers?.has(userId));
 const DAILY_APPLIES = num('APPLY_DAILY_APPLIES_PER_USER', 10, 1, 100);
 // No implicit members: both API requests and background worker steps fail closed outside this pilot scope.
 const db = supabaseDb(admin, TEST_FORM, pilotUsers(env('APPLY_ALLOWED_USER_IDS')));
@@ -174,7 +177,9 @@ async function startApply(req: Request, user: { id: string }) {
   const t = target!;
   const ins = await admin.from('application_runs').insert({ user_id: user.id, internship_id: t.internshipId, target_key: t.targetKey, kind: t.kind,
     provider: t.provider, company: t.company.slice(0, 300), title: t.title.slice(0, 500), location: t.location?.slice(0, 500) ?? null, application_url: t.url,
-    status: 'preparing', stage: 'queued', resume_id: rec.data!.id, resume_name: rec.data!.file_name, resume_sha256: resumeSha }).select('*').single();
+    status: 'preparing', stage: 'queued', resume_id: rec.data!.id, resume_name: rec.data!.file_name, resume_sha256: resumeSha,
+    // This click is the authorization to submit THIS posting, for accounts allowed to submit to real employers.
+    progress: t.kind === 'employer' && submitsOnClick(user.id) ? { clickAuthorizedSubmission: true } : {} }).select('*').single();
   if (ins.error || !ins.data) {
     if (/duplicate key/.test(ins.error?.message ?? '')) fail('already_in_progress', 409);
     fail('application_not_started', 503);
@@ -187,7 +192,7 @@ async function startApply(req: Request, user: { id: string }) {
     await consent(user.id, run.id, 'apply_authorization', run, { authorizedBy: 'apply_button_click', autoSubmit: true, kind: t.kind,
       resume: { id: rec.data!.id, sha256: resumeSha }, standing: { version: r.standing!.version, certifyAccuracy: r.standing!.certify_accuracy,
         acknowledgePrivacy: r.standing!.acknowledge_privacy, useSavedLegalAnswers: r.standing!.use_saved_legal_answers, demographicMode: r.standing!.demographic_mode,
-        approvedAt: r.standing!.approved_at }, employerSubmission: t.kind === 'employer' ? CONFIG.employerSubmission : 'test_form' });
+        approvedAt: r.standing!.approved_at }, employerSubmission: t.kind === 'employer' ? (submitsOnClick(user.id) ? 'authorized_by_this_click' : CONFIG.employerSubmission) : 'test_form' });
   } catch (e) { await admin.from('application_runs').delete().eq('id', run.id); throw e; }
   kick(run.id);
   log('apply_started', { kind: t.kind, provider: t.provider });
@@ -290,7 +295,7 @@ async function route(req: Request): Promise<Response> {
     const access = data.user.email_confirmed_at ? await db.access(data.user.id) : 'email_unverified';
     if (access !== 'allowed') return json(req, { allowed: false, reason: access });
     await limit([[`apply_access:${data.user.id}`, 60, 60]]);
-    return json(req, { allowed: true, ...(await readiness(data.user.id)), employerSubmission: CONFIG.employerSubmission, aiAnswersAvailable: CONFIG.aiAnswers });
+    return json(req, { allowed: true, ...(await readiness(data.user.id)), employerSubmission: submitsOnClick(data.user.id) ? 'enabled' : CONFIG.employerSubmission, aiAnswersAvailable: CONFIG.aiAnswers });
   }
   if (req.method === 'POST' && path === '/apply') { const user = await student(req); return json(req, { run: await startApply(req, user) }); }
 

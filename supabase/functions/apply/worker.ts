@@ -58,6 +58,8 @@ export type Config = {
   employerSubmission: 'held' | 'enabled'; hosts: HostPolicy;
   /** Real postings the owner approved for submission one by one (internship ids). Everything else stays held. */
   approvedSubmissions?: ReadonlySet<string>;
+  /** Accounts whose own Apply click authorizes submitting that one real posting (owner-only). Empty = held. */
+  employerSubmitUsers?: ReadonlySet<string>;
   /** Exact extra upload hosts per ATS (e.g. an observed Ashby storage bucket). */
   extraUploadHosts?: Record<string, string[]>;
   /** Server switch for AI-written answers (each student must also opt in). Off unless explicitly enabled. */
@@ -246,7 +248,10 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
 
   // 7. Real employers stay held before the final click until the owner enables employer submission.
   const ownerApproved = Boolean(run.internship_id && config.approvedSubmissions?.has(run.internship_id));
-  if (run.kind === 'employer' && config.employerSubmission !== 'enabled' && !ownerApproved) {
+  // The student's Apply click authorizes submission only if it was recorded as doing so at the click AND the account
+  // is still allowed now (removing it from the list holds every application immediately).
+  const clickAuthorized = run.progress?.clickAuthorizedSubmission === true && Boolean(config.employerSubmitUsers?.has(run.user_id));
+  if (run.kind === 'employer' && config.employerSubmission !== 'enabled' && !ownerApproved && !clickAuthorized) {
     await save({ status: 'needs_attention', stage: 'held_before_submit', error_code: 'submission_held', missing_questions: [],
       message: 'Filled and checked, but not submitted: during the private beta, submission to real employers needs the owner’s approval for each posting.' });
     await closeCloud(deps, run, await db.worker(run.id));
@@ -259,7 +264,7 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
   if (left() < 40_000) return { chain: true, status: 'applying' };
 
   // 9. Submit once, then look for the employer's confirmation.
-  if (run.kind === 'employer') await save({ progress: { ...run.progress, submissionAuthority: ownerApproved ? 'owner_posting_approval' : 'employer_submission_enabled' } });
+  if (run.kind === 'employer') await save({ progress: { ...run.progress, submissionAuthority: clickAuthorized ? 'student_apply_click' : ownerApproved ? 'owner_posting_approval' : 'employer_submission_enabled' } });
   return await timed('submit', () => submitOnce(page, run, target, guard, deps, save, left));
 }
 

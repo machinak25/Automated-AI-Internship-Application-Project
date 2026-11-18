@@ -57,12 +57,12 @@ test.after(async () => { chrome?.kill(); server?.close(); await rm(dir, { recurs
 
 async function freshTab() { const b = await chromium.connectOverCDP(cdpUrl); const ctx = b.contexts()[0]; const old = ctx.pages(); await ctx.newPage(); for (const p of old) await p.close(); await b.close(); }
 
-function harness(variant, { standing = STANDING, ai = null } = {}) {
+function harness(variant, { standing = STANDING, ai = null, approved = true, clickAuthorized = false, submitUsers = 'none' } = {}) {
   const target = testTarget(variant, `${origin}/apply-test`, 'test');
   const internship = randomUUID();
   const run = { id: randomUUID(), user_id: randomUUID(), internship_id: internship, target_key: `internship:${internship}`, kind: 'employer', provider: 'aplyvio_test',
     company: 'Acme Robotics', title: 'Strategy Intern', location: 'Remote, United States', application_url: target.url, status: 'preparing', stage: 'queued',
-    progress: {}, missing_questions: [], answers: {}, resume_id: 'r1', resume_name: 'Synthetic-Resume.pdf', resume_sha256: sha(RESUME),
+    progress: clickAuthorized ? { clickAuthorizedSubmission: true } : {}, missing_questions: [], answers: {}, resume_id: 'r1', resume_name: 'Synthetic-Resume.pdf', resume_sha256: sha(RESUME),
     submit_attempted_at: null, submit_clicks: 0, browser_sessions: 0, browser_cost_usd: 0, created_at: new Date().toISOString() };
   const worker = { run_id: run.id, user_id: run.user_id, cloud_id: null, cloud_expires_at: null, next_wake_at: null };
   let lease = null; const starts = []; const asked = []; let telemetry = {};
@@ -89,7 +89,8 @@ function harness(variant, { standing = STANDING, ai = null } = {}) {
   };
   const connect = async url => chromium.connectOverCDP((await (await fetch(`${url}/json/version`)).json()).webSocketDebuggerUrl);
   const config = { budgetMs: 140_000, browserMinutes: 10, globalBrowsers: 2, maxBrowsersPerRun: 3, maxSteps: 25, minutesPerUserDay: 120, minutesGlobalDay: 240,
-    idleBrowserMs: 480_000, employerSubmission: 'held', approvedSubmissions: new Set([internship]), aiAnswers: Boolean(ai), hosts: { testOrigin: origin, receiverHosts: [] } };
+    idleBrowserMs: 480_000, employerSubmission: 'held', approvedSubmissions: new Set(approved ? [internship] : []),
+    employerSubmitUsers: new Set(submitUsers === 'self' ? [run.user_id] : []), aiAnswers: Boolean(ai), hosts: { testOrigin: origin, receiverHosts: [] } };
   const timer = async (stage, fn) => { const t0 = Date.now(); try { return await fn(); } finally { db.updateTelemetry(run.id, t => ({ ...t, stagesMs: { ...(t.stagesMs ?? {}), [stage]: (t.stagesMs?.[stage] ?? 0) + Date.now() - t0 } })); } };
   const deps = { db, cloud, connect, config, ai: ai ?? undefined, timer };
   return { run, worker, starts, asked, get telemetry() { return telemetry; },
@@ -192,4 +193,25 @@ test('a stored answer the page refuses twice stops with a diagnostic instead of 
   if (run.status === 'needs_attention' && run.error_code !== 'field_fill_failed') { h.run.status = 'ready_to_resume'; h.run.missing_questions = []; run = await h.drive(); }
   assert.equal(run.error_code, 'field_fill_failed', `${run.status} ${run.error_code} ${run.message}`);
   assert.match(run.message, /Maybe/); assert.equal(run.submit_clicks, 0);
+});
+
+test('per-account click authorization: submits once; an older held run and a revoked account stay held', { timeout: 300_000 }, async () => {
+  await freshTab();
+  const ok = harness('lever', { approved: false, clickAuthorized: true, submitUsers: 'self', standing: { ...STANDING, ai_written_answers: false } });
+  let run = await ok.drive();
+  const source = run.missing_questions.find(m => /hear about/.test(m.wording)), why = run.missing_questions.find(m => /Why are you interested/.test(m.wording));
+  ok.answer([[source.id, 'LinkedIn'], [why.id, 'I want to learn consulting.']]);
+  run = await ok.drive();
+  assert.equal(run.status, 'submitted', run.message); assert.equal(run.submit_clicks, 1);
+  assert.equal(run.progress.submissionAuthority, 'student_apply_click');
+
+  await freshTab();
+  const old = harness('gh', { approved: false, clickAuthorized: false, submitUsers: 'self' });
+  let r2 = await old.drive(); old.answer([[r2.missing_questions[0].id, 'No']]); r2 = await old.drive();
+  assert.equal(r2.error_code, 'submission_held', 'a run created before the account was enabled is never submitted later'); assert.equal(r2.submit_clicks, 0);
+
+  await freshTab();
+  const revoked = harness('gh', { approved: false, clickAuthorized: true, submitUsers: 'none' });
+  let r3 = await revoked.drive(); revoked.answer([[r3.missing_questions[0].id, 'No']]); r3 = await revoked.drive();
+  assert.equal(r3.error_code, 'submission_held', 'removing the account from the list holds even click-authorized runs'); assert.equal(r3.submit_clicks, 0);
 });

@@ -14,6 +14,9 @@ import { ACTIVE_STATUSES, WORKING_STATUSES, STAGE_LABEL, STATUS_LABEL, PROFILE_F
   useApplyAccess, type ApplyRun, type MissingQuestion, type RunStatus } from '@/lib/one-click-apply';
 
 const COLUMNS = 'id, internship_id, kind, provider, company, title, location, application_url, status, stage, progress, missing_questions, answers, resume_name, error_code, message, confirmation, submit_clicks, submitted_at, created_at, updated_at, finished_at';
+// Cases Aplyvio cannot complete safely: offer the employer's own application page instead.
+const MANUAL = new Set(['employer_closed', 'employer_login', 'employer_automation_prohibited', 'employer_unavailable', 'no_supported_form', 'form_too_large',
+  'posting_unavailable', 'employer_redirect', 'submit_button_not_found', 'field_fill_failed', 'resume_upload_failed', 'browser_limit_reached', 'too_many_attempts']);
 const RETRYABLE = new Set(['automation_error', 'captcha_timeout', 'browser_unavailable', 'employer_rejected_form', 'resume_upload_failed', 'no_supported_form',
   'employer_redirect', 'submit_button_not_found', 'employer_captcha', 'retrying']);
 const TONE: Record<RunStatus, string> = {
@@ -105,6 +108,8 @@ function RunCard({ run, focused, onChange }: { run: ApplyRun; focused: boolean; 
       {run.status === 'needs_attention' && !questions.length && RETRYABLE.has(String(run.error_code)) && <Button size="sm" variant="secondary" disabled={busy} onClick={() => act('retry')}><RotateCw className="size-3.5" aria-hidden="true" />Retry</Button>}
       {ACTIVE_STATUSES.includes(run.status) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => act('cancel')}>Cancel application</Button>}
       {run.internship_id && <Link href={`/internships?job=${run.internship_id}`} className="inline-flex h-9 items-center px-2 text-[12.5px] font-medium text-slate-500 underline">View posting</Link>}
+      {MANUAL.has(String(run.error_code)) && run.kind === 'employer' && <a href={run.application_url} target="_blank" rel="noopener noreferrer nofollow"
+        className="inline-flex h-9 items-center px-2 text-[12.5px] font-medium text-brand-700 underline">Apply on the employer’s site<span className="sr-only"> (opens in a new tab)</span></a>}
     </div>
   </article>;
 }
