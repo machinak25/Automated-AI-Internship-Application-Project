@@ -97,39 +97,158 @@ const CONFIRM_URL: Record<string, RegExp> = {
   greenhouse: /\/confirmation\b|\/thank[-_]?you\b/i, lever: /\/thanks\/?$/i, ashby: /\/(application\/)?(submitted|thanks|confirmation)\b/i,
   aplyvio_test: /\/apply-test\/thanks\/?$/i,
 };
-const CONFIRM_TEXT = /thank(s| you) for (applying|submitting|your application)|application (has been |was )?(successfully )?(received|submitted|sent)|we('ve| have) received your application|successfully submitted|your application is (complete|in)/i;
-
+const CONFIRM_TEXT = /(?:^|[.!?]\s+)(thank(?:s| you) for (?:applying|submitting|your application)|(?:your )?application (?:has been |was )?(?:successfully )?(?:received|submitted|sent)|we(?:['’]ve| have) received your application|successfully submitted|your application is complete)(?=$|[.!?])/i;
 export type Outcome = { state: 'confirmed'; evidence: { kind: string; url: string; text: string; receipt?: string } }
   | { state: 'errors'; messages: string[]; invalid: string[] } | { state: 'captcha'; detail: string } | { state: 'pending'; formPresent: boolean };
 
 /** What the employer page shows after the submit click. A click alone is never treated as success. */
-export async function readOutcome(page: Page, provider: string, formUrl: string): Promise<Outcome> {
+
+export async function readOutcome(
+  page: Page,
+  provider: string,
+  formUrl: string
+): Promise<Outcome> {
   const url = page.url();
+
   const snap = await page.evaluate(() => {
-    const vis = (e: Element) => (e as HTMLElement).offsetParent !== null;
-    const text = (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 20000);
-    const formPresent = [...document.querySelectorAll('input[type=file], textarea, input[type=text], input[type=email], input[type=tel], select')]
-      .filter(vis).length >= 2;
-    const errorEls = [...document.querySelectorAll('[role=alert], [aria-live=assertive], .error, .errors, .field-error, .error-message, [class*="error" i]:not(svg):not(path), .invalid-feedback')]
-      .filter(e => vis(e)).map(e => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 3 && t.length <= 300);
-    const invalid = [...document.querySelectorAll('[aria-invalid="true"]')].filter(vis).map(e => (e as HTMLInputElement).name || e.id || '').filter(Boolean);
-    const receipt = new URLSearchParams(location.search).get('receipt') ||
-      (document.querySelector('[data-aplyvio-receipt]') as HTMLElement | null)?.dataset.aplyvioReceipt || null;
-    return { text, formPresent, errors: [...new Set(errorEls)].slice(0, 6), invalid: [...new Set(invalid)].slice(0, 20), receipt };
-  }).catch(() => ({ text: '', formPresent: true, errors: [], invalid: [], receipt: null }));
-  const clean = (u: string) => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return ''; } };
-  const urlConfirmed = url !== formUrl && (CONFIRM_URL[provider]?.test(new URL(url).pathname) ?? false);
-  const textMatch = CONFIRM_TEXT.exec(snap.text);
-  // Text alone counts only once the application form is gone (job pages often say "thank you for your interest").
-  if (urlConfirmed || (textMatch && !snap.formPresent)) {
-    return { state: 'confirmed', evidence: { kind: urlConfirmed ? 'confirmation_page' : 'confirmation_message', url: clean(url),
-      text: (textMatch?.[0] ?? snap.text.slice(0, 160)).slice(0, 200), ...(snap.receipt ? { receipt: String(snap.receipt).slice(0, 64) } : {}) } };
+    const vis = (e: Element) =>
+      (e as HTMLElement).offsetParent !== null;
+
+    const text = (document.body?.innerText || '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 20000);
+
+    const formPresent = [
+      ...document.querySelectorAll(
+        'input[type=file], textarea, input[type=text], input[type=email], input[type=tel], select'
+      )
+    ].filter(vis).length >= 2;
+
+    const errorEls = [
+      ...document.querySelectorAll(
+        '[role=alert], [aria-live=assertive], .error, .errors, .field-error, .error-message, [class*="error" i]:not(svg):not(path), .invalid-feedback'
+      )
+    ]
+      .filter(e => vis(e))
+      .map(e =>
+        (e as HTMLElement).innerText
+          .replace(/\s+/g, ' ')
+          .trim()
+      )
+      .filter(t => t.length >= 3 && t.length <= 300);
+
+    const invalid = [
+      ...document.querySelectorAll('[aria-invalid="true"]')
+    ]
+      .filter(vis)
+      .map(e => (e as HTMLInputElement).name || e.id || '')
+      .filter(Boolean);
+
+    const receipt =
+      new URLSearchParams(location.search).get('receipt') ||
+      (document.querySelector(
+        '[data-aplyvio-receipt]'
+      ) as HTMLElement | null)?.dataset.aplyvioReceipt ||
+      null;
+
+    return {
+      text,
+      formPresent,
+      errors: [...new Set(errorEls)].slice(0, 6),
+      invalid: [...new Set(invalid)].slice(0, 20),
+      receipt
+    };
+  }).catch(() => null);
+
+  // A browser read failure cannot establish submission.
+  if (!snap) {
+    return { state: 'pending', formPresent: true };
   }
-  const challenge = await page.evaluate(challengeInPage).catch(() => ({ waiting: false, kind: null }));
-  if (challenge.waiting) return { state: 'captcha', detail: String(challenge.kind) };
-  if (snap.formPresent && (snap.errors.length || snap.invalid.length)) return { state: 'errors', messages: snap.errors, invalid: snap.invalid };
-  return { state: 'pending', formPresent: snap.formPresent };
+
+  // Human-verification challenges take priority.
+  const challenge = await page
+    .evaluate(challengeInPage)
+    .catch(() => null);
+
+  if (!challenge) {
+    return { state: 'pending', formPresent: snap.formPresent };
+  }
+
+  if (challenge.waiting) {
+    return {
+      state: 'captcha',
+      detail: String(challenge.kind)
+    };
+  }
+
+  // Avoid confirming evidence from a page that changed
+  // during verification.
+  if (page.url() !== url) {
+    return { state: 'pending', formPresent: true };
+  }
+
+  // Validation errors take priority over confirmation.
+  if (
+    snap.formPresent &&
+    (snap.errors.length || snap.invalid.length)
+  ) {
+    return {
+      state: 'errors',
+      messages: snap.errors,
+      invalid: snap.invalid
+    };
+  }
+
+  // Conflicting evidence without a detectable form
+  // should remain uncertain.
+  if (snap.errors.length || snap.invalid.length) {
+    return {
+      state: 'pending',
+      formPresent: snap.formPresent
+    };
+  }
+
+  let cleanUrl: string;
+  let urlConfirmed: boolean;
+
+  try {
+    const parsed = new URL(url);
+
+    cleanUrl = parsed.origin + parsed.pathname;
+
+    urlConfirmed =
+      url !== formUrl &&
+      (CONFIRM_URL[provider]?.test(parsed.pathname) ?? false);
+  } catch {
+    return { state: 'pending', formPresent: snap.formPresent };
+  }
+
+  const textMatch = CONFIRM_TEXT.exec(snap.text);
+
+  // A confirmation URL alone is not sufficient.
+  // Require explicit confirmation text and no remaining form.
+  if (textMatch && !snap.formPresent) {
+    return {
+      state: 'confirmed',
+      evidence: {
+        kind: urlConfirmed
+          ? 'confirmation_page'
+          : 'confirmation_message',
+        url: cleanUrl,
+        text: textMatch[0].trim().slice(0, 200),
+        ...(snap.receipt
+          ? { receipt: String(snap.receipt).slice(0, 64) }
+          : {})
+      }
+    };
+  }
+
+  return {
+    state: 'pending',
+    formPresent: snap.formPresent
+  };
 }
+
 
 /** Poll the outcome after submitting, up to `ms`. */
 export async function waitForOutcome(page: Page, provider: string, formUrl: string, ms: number, isOutOfTime: () => boolean): Promise<Outcome> {
