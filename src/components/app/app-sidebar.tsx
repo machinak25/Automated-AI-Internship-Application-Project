@@ -46,7 +46,7 @@ const MEMBER_NAV: NavGroup[] = [
     items: [
       { href: INTERNSHIPS_HREF, label: "Explore internships", icon: BriefcaseBusiness },
       { href: SAVED_INTERNSHIPS_HREF, label: "Saved internships", icon: Bookmark },
-      { href: "/dashboard/applications", label: "Applications", icon: ClipboardList, soon: true },
+      { href: "/dashboard/applications", label: "Applications", icon: ClipboardList },
       // Live Browser needs the Auto-Apply backend; without one the link would only lead to an "unavailable" page.
       ...(betaEndpoint() ? [{ href: "/live-browser", label: "Live Browser", icon: MonitorPlay }] : []),
       { href: "/dashboard/fellowships", label: "Fellowships", icon: Award, soon: true },

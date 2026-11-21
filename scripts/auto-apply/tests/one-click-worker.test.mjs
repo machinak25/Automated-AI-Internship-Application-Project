@@ -107,6 +107,8 @@ test('automatic: fills, attaches the original résumé, accepts only covered dec
   const run = await h.drive();
   assert.equal(run.status, 'submitted', run.message);
   assert.equal(run.confirmation.kind, 'server_receipt'); assert.equal(run.confirmation.receiptVerified, true);
+  assert.equal(run.confirmation.verificationVersion, 2);
+assert.ok(Number.isFinite(Date.parse(run.confirmation.verifiedAt)));
   const receipt = receipts.get(run.confirmation.receipt);
   assert.equal(receipt.resume_sha256, sha(RESUME), 'the employer received exactly the stored résumé');
   assert.ok(receipt.fields_present.includes('certify'), 'accuracy certification ticked (standing permission)');
@@ -205,5 +207,7 @@ test('per-posting approval: only the approved real posting submits (once); anoth
   assert.equal(r2.status, 'submitted', r2.message); assert.equal(r2.submit_clicks, 1);
   assert.equal(r2.progress.submissionAuthority, 'owner_posting_approval');
   assert.equal(r2.confirmation.kind, 'confirmation_page');
+  assert.equal(r2.confirmation.verificationVersion, 2);
+assert.ok(Number.isFinite(Date.parse(r2.confirmation.verifiedAt)));
   assert.ok(Array.isArray(r1.progress.blockedHosts ?? []), 'blocked hosts recorded as a list when present');
 });
