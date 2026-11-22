@@ -64,17 +64,20 @@ export function inventoryInPage() {
       const key = `${el.type}:${el.name || questionLabel(el)}`;
       if (!groups.has(key)) {
         const label = questionLabel(el) || ownLabel(el);
-        const g = { af: [], kind: `${el.type}-group`, label, name: el.name, required: required(el, label), options: [] };
+        const g = { af: [], htmlIds: [], kind: `${el.type}-group`, label, name: el.name, required: required(el, label), options: [] };
         groups.set(key, g); fields.push(g);
       }
-      const g = groups.get(key); g.af.push(af); g.options.push(clean([...(el.labels || [])].map(labelText).join(' ')) || el.value);
+      const g = groups.get(key);
+      g.af.push(af);
+      if (el.id) g.htmlIds.push(el.id);
+      g.options.push(clean([...(el.labels || [])].map(labelText).join(' ')) || el.value);
       if (el.required) g.required = true;
       continue;
     }
     const label = ownLabel(el);
     const combobox = el.getAttribute('role') === 'combobox' || el.hasAttribute('aria-autocomplete') || /select__input/.test(el.className);
     const kind = el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'textarea' : el.type === 'file' ? 'file' : combobox ? 'combobox' : 'text';
-    fields.push({ af: [af], kind, label, group: questionLabel(el), name: el.name || el.id || '', required: required(el, label),
+    fields.push({ af: [af], htmlIds: el.id ? [el.id] : [], kind, label, group: questionLabel(el), name: el.name || el.id || '', required: required(el, label),
       inputType: el.type, placeholder: el.placeholder || '', readOnly: el.readOnly, context: kind === 'file' ? nearbyText(el) : undefined,
       options: kind === 'select' ? [...el.options].map(o => clean(o.text)) : undefined,
       ...(el.maxLength > 0 && el.maxLength < 100000 ? { maxLength: el.maxLength } : {}) });
@@ -88,7 +91,7 @@ export function inventoryInPage() {
     const title = entry?.querySelector('label, legend, [class*="question-title" i], [class*="label" i]');
     const label = clean(title ? title.innerText : box.getAttribute('aria-label'));
     const ids = buttons.map(b => { const af = String(++n); b.setAttribute('data-applyra-af', af); return af; });
-    fields.push({ af: ids, kind: 'button-group', label, group: '', name: box.querySelector('input')?.name || '', inputType: 'buttons',
+    fields.push({ af: ids, htmlIds: [box.id, box.querySelector('input')?.id, ...buttons.map(b => b.id)].filter(Boolean), kind: 'button-group', label, group: '', name: box.querySelector('input')?.name || '', inputType: 'buttons',
       required: /required/i.test(String(title?.className || '')) || /[*✱]\s*$/.test(label), options: buttons.map(b => clean(b.innerText)) });
   }
   return fields;

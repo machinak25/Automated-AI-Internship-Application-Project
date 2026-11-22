@@ -75,7 +75,7 @@ test('future submission instructions are not confirmation', async () => {
   assert.notEqual(result.state, 'confirmed');
 });
 
-test('validation errors override confirmation URL', async () => {
+test('validation errors on confirmation URL remain uncertain', async () => {
   const page = mockPage({
     url: 'https://example.com/confirmation',
     text: 'Please complete all required fields.',
@@ -86,7 +86,7 @@ test('validation errors override confirmation URL', async () => {
 
   const result = await readOutcome(page, 'greenhouse', FORM_URL);
 
-  assert.equal(result.state, 'errors');
+  assert.equal(result.state, 'pending');
 });
 
 test('CAPTCHA prevents premature confirmation', async () => {
@@ -130,4 +130,45 @@ test('genuine confirmation without URL change is accepted', async () => {
   const result = await readOutcome(page, 'greenhouse', FORM_URL);
 
   assert.equal(result.state, 'confirmed');
+});
+
+
+test('explicit invalid fields on original form allow recovery classification', async () => {
+  const page = mockPage({
+    url: FORM_URL,
+    text: 'Please correct your email address.',
+    formPresent: true,
+    errors: ['Invalid email address'],
+    invalid: ['email'],
+  });
+
+  const result = await readOutcome(page, 'greenhouse', FORM_URL);
+
+  assert.equal(result.state, 'errors');
+  assert.deepEqual(result.invalid, ['email']);
+});
+
+test('generic alerts alone cannot establish rejection', async () => {
+  const page = mockPage({
+    formPresent: true,
+    errors: ['Something went wrong'],
+    invalid: [],
+  });
+
+  const result = await readOutcome(page, 'greenhouse', FORM_URL);
+
+  assert.equal(result.state, 'pending');
+});
+
+test('conflicting confirmation and invalid fields remain uncertain', async () => {
+  const page = mockPage({
+    text: 'Thank you for applying!',
+    formPresent: true,
+    errors: ['Invalid email address'],
+    invalid: ['email'],
+  });
+
+  const result = await readOutcome(page, 'greenhouse', FORM_URL);
+
+  assert.equal(result.state, 'pending');
 });

@@ -1,3 +1,4 @@
+import { unansweredQuestionIds, canRetryApplication } from './recovery.ts';
 // "Apply with Aplyvio" backend (Supabase Edge Function `apply`).
 //
 // Student endpoints (Supabase session JWT, verified e-mail, owner-approved allowlist; every row filtered by owner):
@@ -224,6 +225,12 @@ async function saveAnswers(req: Request, user: { id: string }, run: Run) {
   const answers = { ...(run.answers ?? {}) } as Record<string, { value: unknown; at: string }>;
   const at = new Date().toISOString();
   const reuse: { q: MissingQuestion; value: string }[] = [];
+  const answeredNow = new Set<string>();
+  const recoveryIds = new Set<string>(
+    Array.isArray(run.progress?.rejectedIds)
+      ? run.progress.rejectedIds as string[]
+      : []
+  );
   for (const a of list) {
     const q = byId.get(String(a?.questionId ?? ''));
     if (!q) fail('invalid_question', 400);
@@ -237,10 +244,16 @@ async function saveAnswers(req: Request, user: { id: string }, run: Run) {
     }
     if (q!.category === 'consent') await consent(user.id, run.id, 'declaration_answer', run, { questionId: q!.id, wording: q!.wording.slice(0, 1000), wordingSha256: sha256Hex(q!.wording), answer: value });
     answers[q!.id] = { value, at };
+    answeredNow.add(q!.id);
     if (a.reuse === true && q!.reusable && typeof value === 'string' && libraryAllowed(q!.wording)) reuse.push({ q: q!, value });
   }
-  const unanswered = run.missing_questions.filter(q => q.required && answers[q.id] === undefined);
-  if (unanswered.length) fail('answer_all_required', 400, { remaining: unanswered.map(q => q.id) });
+  const unanswered = unansweredQuestionIds(
+    run.missing_questions,
+    answers,
+    answeredNow,
+    recoveryIds,
+  );
+  if (unanswered.length) fail('answer_all_required', 400, { remaining: unanswered });
   for (const { q, value } of reuse) {
     // Saved for future applications only because the student ticked "use this answer again".
     const key = questionKey(q.wording, run.company);
@@ -250,7 +263,17 @@ async function saveAnswers(req: Request, user: { id: string }, run: Run) {
     if (prev.data) await admin.from('answer_library').update(row).eq('id', prev.data.id).eq('user_id', user.id);
     else await admin.from('answer_library').insert({ ...row, user_id: user.id, question_key: key, scope: 'any_employer' });
   }
-  const upd = await admin.from('application_runs').update({ answers, status: 'ready_to_resume', stage: 'queued', missing_questions: [], error_code: null,
+  const fillFailures = { ...((run.progress?.fillFailures ?? {}) as Record<string, number>) };
+  for (const id of answeredNow) {
+    if (recoveryIds.has(id)) delete fillFailures[id];
+  }
+  const progress = {
+    ...run.progress,
+    fillFailures,
+    rejectedIds: [...recoveryIds].filter(id => !answeredNow.has(id)),
+  };
+
+  const upd = await admin.from('application_runs').update({ answers, progress, status: 'ready_to_resume', stage: 'queued', missing_questions: [], error_code: null,
     message: 'Answers saved. Resuming your application.', updated_at: at }).eq('id', run.id).eq('status', 'needs_attention').select('*').maybeSingle();
   if (upd.error || !upd.data) fail('application_changed', 409);
   kick(run.id);
@@ -321,7 +344,7 @@ async function route(req: Request): Promise<Response> {
     const user = await student(req); const run = await ownedRun(user.id, m[1]);
     if (m[2] === 'answers') { await limit([[`apply_answers:${user.id}`, 60, 3600]]); return json(req, { run: await saveAnswers(req, user, run) }); }
     if (m[2] === 'retry') {
-      if (run.status !== 'needs_attention' || run.missing_questions?.length || !RETRYABLE.has(String(run.error_code))) fail('not_retryable', 409);
+      if (!canRetryApplication(run, RETRYABLE)) fail('not_retryable', 409);
       await limit([[`apply_retry:${run.id}`, 5, 86_400]]);
       const u = await admin.from('application_runs').update({ status: 'ready_to_resume', stage: 'queued', error_code: null, message: 'Retrying…',
         progress: { ...(run.progress ?? {}), retries: 0 }, updated_at: new Date().toISOString() }).eq('id', run.id).eq('status', 'needs_attention').select('*').maybeSingle();

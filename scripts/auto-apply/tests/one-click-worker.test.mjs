@@ -283,3 +283,229 @@ test('eligibility failure after CAPTCHA submit preserves uncertainty', async () 
   assert.equal(h.worker.cloud_id, null);
   assert.equal(h.cloudStarts.length, 0);
 });
+
+test('recovery: rejected field requires correction while preserving other fields', { timeout: 150_000 }, async () => {
+  await freshBrowser();
+
+  const h = harness({ variant: 'question' });
+  let run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+
+  const q = run.missing_questions[0];
+  const before = [...run.progress.doneIds];
+  const receiptCount = receipts.size;
+
+  const b = await chromium.connectOverCDP(cdpUrl);
+  const page = b.contexts()[0].pages()[0];
+
+  await page.evaluate(() => {
+    const field = document.querySelector('textarea[name="project"]');
+    if (!(field instanceof HTMLTextAreaElement)) {
+      throw new Error('Project question not found');
+    }
+
+    const form = field.closest('form');
+    if (!form) throw new Error('Application form not found');
+
+    form.addEventListener('submit', event => {
+      if (field.value === 'INVALID_TEST_ANSWER') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        field.setAttribute('aria-invalid', 'true');
+      } else {
+        field.removeAttribute('aria-invalid');
+      }
+    }, true);
+  });
+
+  await b.close();
+
+  h.run.answers[q.id] = {
+    value: 'INVALID_TEST_ANSWER',
+    at: new Date().toISOString(),
+  };
+  h.run.status = 'ready_to_resume';
+  h.run.missing_questions = [];
+
+  run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+  assert.equal(run.error_code, 'employer_rejected_form');
+  assert.equal(run.submit_clicks, 1);
+  assert.equal(run.submit_attempted_at, null);
+  assert.equal(receipts.size, receiptCount);
+  assert.equal(run.missing_questions.length, 1);
+  assert.equal(run.missing_questions[0].id, q.id);
+  assert.ok(!run.progress.doneIds.includes(q.id));
+
+  for (const id of before) {
+    assert.ok(run.progress.doneIds.includes(id));
+  }
+
+  h.run.answers[q.id] = {
+    value: 'A budgeting app that helped my student club save time.',
+    at: new Date().toISOString(),
+  };
+
+  h.run.progress.rejectedIds = [];
+  h.run.status = 'ready_to_resume';
+  h.run.missing_questions = [];
+
+  run = await h.drive();
+
+  assert.equal(run.status, 'submitted', run.message);
+  assert.equal(run.submit_clicks, 2);
+  assert.equal(h.cloudStarts.length, 1);
+  assert.equal(receipts.size, receiptCount + 1);
+  assert.equal(run.confirmation.receiptVerified, true);
+
+  await h.drive();
+
+  assert.equal(run.submit_clicks, 2);
+  assert.equal(receipts.size, receiptCount + 1);
+});
+
+test('recovery: expired browser rebuilds form using saved answers without duplicate submission', { timeout: 180_000 }, async () => {
+  await freshBrowser();
+
+  const receiptCount = receipts.size;
+  const h = harness({ variant: 'question' });
+
+  let run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+  assert.equal(run.missing_questions.length, 1);
+  assert.equal(run.submit_clicks, 0);
+
+  const q = run.missing_questions[0];
+  const filledBefore = run.progress.filled;
+
+  assert.ok(filledBefore >= 10);
+  assert.equal(h.cloudStarts.length, 1);
+
+  // Simulate the original browser expiring.
+  h.worker.cloud_expires_at = new Date(Date.now() - 60000).toISOString();
+
+  await freshBrowser();
+
+  // Simulate the student saving an answer.
+  h.run.answers = {
+    ...h.run.answers,
+    [q.id]: {
+      value: 'A budgeting app that helped my student club manage expenses.',
+      at: new Date().toISOString()
+    }
+  };
+
+  h.run.status = 'ready_to_resume';
+  h.run.missing_questions = [];
+
+  run = await h.drive();
+
+  assert.equal(run.status, 'submitted', run.message);
+  assert.equal(h.cloudStarts.length, 2);
+  assert.equal(run.submit_clicks, 1);
+  assert.equal(run.confirmation.receiptVerified, true);
+  assert.equal(receipts.size, receiptCount + 1);
+
+  const receipt = receipts.get(run.confirmation.receipt);
+
+  assert.ok(receipt.fields_present.includes('project'));
+  assert.equal(receipt.resume_sha256, sha(RESUME));
+
+  // A completed application must never submit again.
+  await h.drive();
+
+  assert.equal(run.submit_clicks, 1);
+  assert.equal(receipts.size, receiptCount + 1);
+});
+
+
+test('recovery: rejected submission survives browser expiration', { timeout: 180_000 }, async () => {
+  await freshBrowser();
+
+  const h = harness({ variant: 'question' });
+  let run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+
+  const q = run.missing_questions[0];
+  const before = [...run.progress.doneIds];
+  const receiptCount = receipts.size;
+
+  const b = await chromium.connectOverCDP(cdpUrl);
+  const page = b.contexts()[0].pages()[0];
+
+  await page.evaluate(() => {
+    const field = document.querySelector('textarea[name="project"]');
+    if (!(field instanceof HTMLTextAreaElement)) {
+      throw new Error('Project question not found');
+    }
+
+    const form = field.closest('form');
+    if (!form) throw new Error('Application form not found');
+
+    form.addEventListener('submit', event => {
+      if (field.value === 'INVALID_TEST_ANSWER') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        field.setAttribute('aria-invalid', 'true');
+      } else {
+        field.removeAttribute('aria-invalid');
+      }
+    }, true);
+  });
+
+  await b.close();
+
+  h.run.answers[q.id] = {
+    value: 'INVALID_TEST_ANSWER',
+    at: new Date().toISOString(),
+  };
+  h.run.status = 'ready_to_resume';
+  h.run.missing_questions = [];
+
+  run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+  assert.equal(run.error_code, 'employer_rejected_form');
+  assert.equal(run.submit_clicks, 1);
+  assert.equal(run.submit_attempted_at, null);
+  assert.equal(receipts.size, receiptCount);
+  assert.equal(run.missing_questions.length, 1);
+  assert.equal(run.missing_questions[0].id, q.id);
+  assert.ok(!run.progress.doneIds.includes(q.id));
+
+  for (const id of before) {
+    assert.ok(run.progress.doneIds.includes(id));
+  }
+
+  // Expire the browser after the rejected submission.
+  h.worker.cloud_expires_at =
+    new Date(Date.now() - 60000).toISOString();
+
+  await freshBrowser();
+
+  h.run.answers[q.id] = {
+    value: 'A budgeting app that helped my student club save time.',
+    at: new Date().toISOString(),
+  };
+
+  h.run.progress.rejectedIds = [];
+  h.run.status = 'ready_to_resume';
+  h.run.missing_questions = [];
+
+  run = await h.drive();
+
+  assert.equal(run.status, 'submitted', run.message);
+  assert.equal(run.submit_clicks, 2);
+  assert.equal(h.cloudStarts.length, 2);
+  assert.equal(receipts.size, receiptCount + 1);
+  assert.equal(run.confirmation.receiptVerified, true);
+
+  await h.drive();
+
+  assert.equal(run.submit_clicks, 2);
+  assert.equal(receipts.size, receiptCount + 1);
+});
