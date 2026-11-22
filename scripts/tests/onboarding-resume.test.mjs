@@ -261,3 +261,8 @@ test('declined eligibility answers count; optional experience, summary and self-
   assert.equal(h.saves[0].patch.onboarding_step, 6);
   assert.ok(h.saves[0].patch.onboarding_completed_at);
 });
+test('resume-first onboarding cannot enter questions or finish without a saved resume',()=>{
+  const h=questionsStage();h.session.resumes=[];const tree=h.render();
+  const workspace=find(tree,n=>n.type==='ResumeWorkspace');assert.equal(workspace.props.requireResume,true);
+  workspace.props.onContinue();const after=h.render();assert.equal(nodes(after).some(n=>n.type==='button'&&text(n)==='Finish setup'),false);assert.equal(h.saves.length,0);
+});

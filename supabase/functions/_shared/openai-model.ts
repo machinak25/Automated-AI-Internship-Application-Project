@@ -1,4 +1,5 @@
-// Applyra's OpenAI model policy: GPT-6 Luna only, everywhere, with no fallback.
+// Aplyvio text-reasoning policy: GPT-6 Luna only, with no fallback.
+// Voice onboarding uses a separate speech-to-text model solely for transcription; see voice-onboarding/model.ts.
 // Plain TypeScript (no Deno APIs) so the edge functions and local Node checks share it.
 
 export const REQUIRED_OPENAI_MODEL = "gpt-6-luna";

@@ -1,0 +1,62 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { Mic, Square, Sparkles, Trash2 } from 'lucide-react';
+import { useSession } from '@/components/app/session-provider';
+import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/notice';
+import { saveProfile, type Profile } from '@/lib/profile';
+import { saveQuestionnaire, type QuestionnaireFields } from '@/lib/questionnaire';
+import { recordingToWav, requestVoiceSuggestions } from '@/lib/voice-onboarding';
+import { VOICE_FIELDS, voicePatches, type VoiceSuggestion, type VoiceField } from '../../../supabase/functions/_shared/voice-contract';
+
+export function VoiceOnboarding({onSaved,question,onAnswer}:{onSaved:()=>void;question?:{field:VoiceField;prompt:string};onAnswer?:(value:string)=>void}){
+  const session=useSession();const [open,setOpen]=useState(false),[supported,setSupported]=useState(false);
+  const [status,setStatus]=useState<'idle'|'requesting'|'recording'|'converting'|'processing'|'saving'>('idle');
+  const [audio,setAudio]=useState<Blob|null>(null),[elapsed,setElapsed]=useState(0);
+  const [consent,setConsent]=useState(false),[transcript,setTranscript]=useState(''),[rows,setRows]=useState<VoiceSuggestion[]>([]),[selected,setSelected]=useState<VoiceField[]>([]);
+  const [error,setError]=useState(''),[message,setMessage]=useState('');
+  const audioElement=useRef<HTMLAudioElement|null>(null);
+  const recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),alive=useRef(true),timer=useRef<ReturnType<typeof setInterval>|null>(null);
+  function stopTracks(){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(timer.current)clearInterval(timer.current);timer.current=null;}
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;const r=recorder.current;if(r&&r.state!=='inactive'){r.onstop=null;r.stop();}stream.current?.getTracks().forEach(t=>t.stop());if(timer.current)clearInterval(timer.current);};},[]);
+  useEffect(()=>{if(!audio||!audioElement.current)return;const element=audioElement.current,url=URL.createObjectURL(audio);element.src=url;return()=>{element.removeAttribute('src');URL.revokeObjectURL(url);};},[audio]);
+  const busy=status!=='idle';
+  async function record(){
+    if(busy)return;window.speechSynthesis?.cancel();setError('');setMessage('');setAudio(null);setConsent(false);setRows([]);setTranscript('');setSelected([]);setStatus('requesting');setElapsed(0);
+    try{const media=await navigator.mediaDevices.getUserMedia({audio:true});if(!alive.current){media.getTracks().forEach(t=>t.stop());return;}stream.current=media;
+      const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));const r=new MediaRecorder(media,mime?{mimeType:mime}:undefined);recorder.current=r;const chunks:Blob[]=[];let bytes=0,oversize=false,failed=false;
+      r.ondataavailable=e=>{if(e.data.size){bytes+=e.data.size;if(bytes>8*1024*1024){oversize=true;if(r.state!=='inactive')r.stop();}else chunks.push(e.data);}};
+      r.onerror=()=>{failed=true;if(r.state!=='inactive')r.stop();stopTracks();if(alive.current){setStatus('idle');setError('Recording failed. Please use the questionnaire or try again.');}};
+      r.onstop=async()=>{stopTracks();if(!alive.current)return;setStatus('converting');try{if(failed)throw Error('Recording failed. Please try again.');if(oversize)throw Error('This recording is too large. Please make a shorter recording.');const wav=await recordingToWav(new Blob(chunks,{type:r.mimeType}));if(alive.current)setAudio(wav);}catch(e){if(alive.current)setError(e instanceof Error?e.message:'Recording could not be read.');}finally{if(alive.current)setStatus('idle');}};
+      r.start(1000);setStatus('recording');const started=Date.now();timer.current=setInterval(()=>{const seconds=Math.floor((Date.now()-started)/1000);setElapsed(seconds);if(seconds>=(question?25:175)&&r.state!=='inactive')r.stop();},250);
+    }catch{stopTracks();if(alive.current){setStatus('idle');setError('Microphone access is unavailable. Allow it in your browser, or continue with the questionnaire.');}}
+  }
+  async function process(){if(!audio||!consent||busy)return;setStatus('processing');setError('');setMessage('');setSelected([]);try{const result=await requestVoiceSuggestions(audio,question?.field);if(!alive.current)return;setTranscript(result.transcript);if(question&&onAnswer){const answer=result.suggestions.find(s=>s.field===question.field);setRows([]);if(answer)onAnswer(answer.value);else setMessage('We couldn’t identify a clear answer. Record again or use Type instead.');}else setRows(result.suggestions);setAudio(null);if(!result.suggestions.length)setMessage('No supported answers were found. Please use the questionnaire below.');}catch(e){if(alive.current)setError(e instanceof Error?e.message:'Voice processing failed. Nothing was saved.');}finally{if(alive.current)setStatus('idle');}}
+  function current(field:VoiceField){return VOICE_FIELDS[field][0]==='profile'?session.profile?.[field as keyof Profile]:session.questionnaire?.[field as keyof QuestionnaireFields];}
+  async function save(){if(!selected.length||busy)return;setStatus('saving');setError('');setMessage('');let profileSaved=false;try{
+    const patches=voicePatches(rows.filter(r=>selected.includes(r.field)&&!(VOICE_FIELDS[r.field][0]==='questionnaire'&&session.questionnaire?.declined_questions.includes(r.field))));
+    if(Object.keys(patches.profile).length){const res=await saveProfile(session.userId,patches.profile as Partial<Profile>);if(res.error||!res.profile)throw Error('Profile answers could not be saved.');session.setProfile(res.profile);profileSaved=true;setSelected(s=>s.filter(f=>VOICE_FIELDS[f][0]!=='profile'));onSaved();}
+    if(Object.keys(patches.questionnaire).length){const res=await saveQuestionnaire(session.userId,patches.questionnaire as Partial<QuestionnaireFields>,session.questionnaire);if(res.error||!res.questionnaire)throw Error('Questionnaire answers could not be saved.');session.setQuestionnaire(res.questionnaire);onSaved();}
+    setSelected([]);setRows([]);setTranscript('');setConsent(false);setMessage('Your selected answers are saved. Review the remaining questions below.');
+  }catch(e){setError(`${profileSaved?'Profile answers were saved. ':''}${e instanceof Error?e.message:'Saving failed.'} Your other answers are unchanged.`);}finally{setStatus('idle');}}
+  return <section className="mb-7 rounded-3xl border border-brand-200 bg-white p-5 shadow-xs sm:p-7" aria-labelledby="voice-title">
+    <div className="flex items-start gap-3"><span className="rounded-2xl bg-brand-50 p-3 text-brand-700"><Mic className="size-5" aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 id="voice-title" className="text-lg font-semibold tracking-tight text-navy-900">{question?'Record your answer':'Tell us about yourself'}</h2><p className="mt-1 text-sm leading-6 text-slate-500">{question?'Answer just the question above, then confirm what we heard.':'Talk instead of typing. We’ll suggest answers for you to review.'}</p></div></div>
+    {!open?<Button type="button" variant="secondary" className="mt-4" onClick={()=>{setSupported(typeof navigator.mediaDevices?.getUserMedia==='function'&&typeof window.MediaRecorder!=='undefined'&&typeof window.AudioContext!=='undefined'&&typeof window.OfflineAudioContext!=='undefined');setOpen(true);}}>{question?'Answer by voice':'Try voice setup'}</Button>:<div className="mt-5 space-y-4">
+      <p className="text-sm leading-6 text-slate-600">{question?'Keep your answer under 30 seconds. We stop recording at 25 seconds to leave room for encoder timing.':'Tell us your name, school, major, graduation year, skills, and the opportunities you want. Keep it under three minutes. You can always use the usual questionnaire below.'}</p>
+      <Notice tone="info">Recordings stay in this tab until you choose to process them. Then audio is sent to OpenAI for transcription and answer matching. Aplyvio does not store the recording or transcript. Nothing is saved to your profile until you explicitly confirm your answer. Avoid sensitive information. Legal, eligibility, consent, and demographic questions must be answered manually.</Notice>
+      {!supported&&<Notice tone="info">Voice recording isn’t supported in this browser. Continue with the questionnaire, or use a current browser with microphone access over HTTPS or localhost.</Notice>}
+      <div className="flex flex-wrap items-center gap-3">
+        {status==='recording'?<Button type="button" onClick={()=>recorder.current?.stop()}><Square className="size-4" aria-hidden="true"/>Stop recording</Button>:<Button type="button" variant="secondary" onClick={()=>void record()} disabled={!supported||busy}><Mic className="size-4" aria-hidden="true"/>{audio?'Record again':'Start recording'}</Button>}
+        <span role="status" aria-live="polite" className="text-sm text-slate-500">{status==='recording'?`Recording ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')} / ${question?'0:30':'3:00'}`:status==='requesting'?'Waiting for microphone permission…':status==='converting'?'Preparing recording…':status==='processing'?'Transcribing and matching your answers…':status==='saving'?'Saving selected answers…':''}</span>
+      </div>
+      {audio&&<div className="space-y-3"><audio ref={audioElement} controls className="w-full" aria-label="Review your recording"/>
+        <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" className="mt-1 accent-brand-600" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>I agree to send this recording to OpenAI to suggest onboarding answers.</label>
+        <div className="flex flex-wrap gap-2"><Button type="button" disabled={!consent||busy} onClick={()=>void process()}><Sparkles className="size-4" aria-hidden="true"/>{question?'Review my answer':'Suggest my answers'}</Button><Button type="button" variant="ghost" disabled={busy} onClick={()=>{setAudio(null);setConsent(false);}}><Trash2 className="size-4" aria-hidden="true"/>Discard recording</Button></div></div>}
+      {transcript&&<details className="rounded-xl bg-slate-50 p-3"><summary className="cursor-pointer text-sm font-medium text-navy-900">Review transcript</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{transcript}</p><p className="mt-2 text-xs text-slate-500">Speech recognition can make mistakes. {question?'Correct the answer below before pressing Confirm my answer.':'Leave any incorrect suggestion unselected and type the correct answer below.'}</p></details>}
+      {rows.length>0&&<div className="space-y-3"><h3 className="font-semibold text-navy-900">Choose the answers to save</h3><p className="text-sm text-slate-500">All suggestions start unchecked. Selecting an existing answer explicitly replaces it.</p>
+        {rows.map(r=>{const value=current(r.field);const existing=Array.isArray(value)?value.join(', '):value==null?'':String(value);const declined=VOICE_FIELDS[r.field][0]==='questionnaire'&&session.questionnaire?.declined_questions.includes(r.field);return <label key={r.field} className="flex items-start gap-3 rounded-xl border border-slate-200 p-4"><input type="checkbox" className="mt-1 accent-brand-600" disabled={busy||declined} checked={selected.includes(r.field)} onChange={e=>setSelected(s=>e.target.checked?[...s,r.field]:s.filter(f=>f!==r.field))}/><span className="min-w-0 space-y-1 text-sm"><span className="block font-semibold text-navy-900">{VOICE_FIELDS[r.field][1]}</span><span className="block break-words text-slate-700">{r.value}</span>{existing&&<span className="block break-words text-xs text-amber-800">Currently saved: {existing}. Select to replace.</span>}<span className="block break-words text-xs text-slate-500">You said: “{r.evidence}”</span>{declined&&<span className="block text-xs text-slate-500">You previously declined this question. Change it manually below.</span>}</span></label>;})}
+        <div className="flex flex-wrap gap-2"><Button type="button" disabled={!selected.length||busy} onClick={()=>void save()}>Save selected answers ({selected.length})</Button><Button type="button" variant="ghost" disabled={busy} onClick={()=>{setRows([]);setTranscript('');setSelected([]);}}>Discard suggestions</Button></div></div>}
+      {error&&<Notice tone="error">{error}</Notice>}{message&&<Notice tone="success">{message}</Notice>}
+    </div>}
+  </section>;
+}

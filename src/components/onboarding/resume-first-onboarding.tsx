@@ -10,19 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { saveProfile } from "@/lib/profile";
 import { ONBOARDING_STEP_COUNT, SECTION_META, missingAnswers } from "@/lib/setup";
+import { VOICE_ENABLED } from "@/lib/voice-onboarding";
+import { GuidedQuestions } from "./guided-questions";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export function ResumeFirstOnboarding() {
   const session = useSession(), router = useRouter();
   const [stage, setStage] = useState<"resume" | "basics" | "questions" | "ready">(() =>
-    session.profile?.onboarding_step === ONBOARDING_STEP_COUNT && !session.profile.onboarding_completed_at ? "questions" : "resume");
+    session.resumes.length > 0 && session.profile?.onboarding_step === ONBOARDING_STEP_COUNT && !session.profile.onboarding_completed_at ? "questions" : "resume");
   const [saving, setSaving] = useState(false), [error, setError] = useState("");
   // Every required answer the resume did not supply must be answered here (or explicitly declined where offered).
   const missing = missingAnswers(session);
   const [phase, setPhase] = useState<"upload" | "extract" | "review" | "missing">("upload");
   const activePhase = stage === "ready" ? 4 : stage !== "resume" ? 3 : ["upload", "extract", "review", "missing"].indexOf(phase);
   async function finish() {
-    if (saving || missing.length > 0) return;
+    if (saving || missing.length > 0 || session.resumes.length === 0) return;
     setSaving(true); setError("");
     try {
       const { profile, error } = await saveProfile(session.userId, { onboarding_step: ONBOARDING_STEP_COUNT,
@@ -36,15 +38,15 @@ export function ResumeFirstOnboarding() {
     <ol aria-label="Resume setup steps" className="grid grid-cols-5 gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center text-[10px] font-semibold text-slate-500 sm:text-xs">
       {["Upload", "Extract", "Review", "Missing questions", "Ready"].map((name, i) => <li key={name} aria-current={activePhase === i ? "step" : undefined} className="min-w-0 break-words px-1"><span className={`mx-auto mb-2 flex size-6 items-center justify-center rounded-full ${activePhase === i ? "bg-navy-900 text-white" : "bg-brand-50 text-brand-700"}`}>{i + 1}</span>{name}</li>)}
     </ol>
-    {stage === "resume" && <ResumeWorkspace onContinue={() => setStage("basics")} onPhaseChange={setPhase} />}
-    {stage === "basics" && <OnboardingFlow skipResume onFinished={() => setStage("questions")} />}
-    {stage === "questions" && <>
+    {(stage === "resume" || session.resumes.length === 0) && <ResumeWorkspace requireResume onContinue={() => { if(session.resumes.length > 0) setStage(VOICE_ENABLED ? "questions" : "basics"); }} onPhaseChange={setPhase} />}
+    {stage === "basics" && session.resumes.length > 0 && <OnboardingFlow skipResume onFinished={() => setStage("questions")} />}
+    {stage === "questions" && session.resumes.length > 0 && <>
       <Notice tone="info">Resume-reviewed answers are already saved in these same sections. Answer every remaining question below. Eligibility, sponsorship and availability always need your own answers; where “Prefer not to answer” is offered, choosing it counts as an answer.</Notice>
-      <QuestionnaireEditor />
-      {missing.length > 0 ? <Notice tone="info"><span className="block font-semibold">Still needed before you finish ({missing.length})</span>
+      {VOICE_ENABLED ? <GuidedQuestions /> : <QuestionnaireEditor />}
+      {!VOICE_ENABLED && missing.length > 0 ? <Notice tone="info"><span className="block font-semibold">Still needed before you finish ({missing.length})</span>
         <ul className="mt-2 space-y-1">{missing.map(item => <li key={`${item.section}:${item.label}`}>
           <a href={item.href.slice(item.href.indexOf("#"))} className="underline">{SECTION_META[item.section].title}: {item.label}</a></li>)}</ul></Notice>
-        : <Notice tone="success">Every required question is answered.</Notice>}
+        : missing.length === 0 ? <Notice tone="success">Every required question is answered.</Notice> : null}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex justify-end"><Button type="button" loading={saving} disabled={missing.length > 0} onClick={() => void finish()}>Finish setup</Button></div>
     </>}

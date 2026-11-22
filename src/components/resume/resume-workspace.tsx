@@ -13,7 +13,7 @@ import type { Resume } from "@/lib/resumes";
 import { useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import { ResumeReview } from "./resume-review";
 
-export function ResumeWorkspace({ onContinue, onPhaseChange }: { onContinue?: () => void; onPhaseChange?: (phase: "upload" | "extract" | "review" | "missing") => void }) {
+export function ResumeWorkspace({ onContinue, onPhaseChange, requireResume = false }: { onContinue?: () => void; requireResume?: boolean; onPhaseChange?: (phase: "upload" | "extract" | "review" | "missing") => void }) {
   const { userId, resumes, reload } = useSession();
   const [selected, setSelected] = useState<Resume | null>(null);
   const [consentedFile, setConsentedFile] = useState<string | null>(null);
@@ -77,7 +77,8 @@ export function ResumeWorkspace({ onContinue, onPhaseChange }: { onContinue?: ()
     </Card>
     {error && <Notice tone="error">{error}</Notice>}
     {saved && <Notice tone={saved.tone}><span className="flex items-start gap-2"><FileCheck2 className="size-5 shrink-0" />{saved.text} You can edit these answers in your profile and questionnaire.</span></Notice>}
-    {onContinue && <div className="flex flex-wrap justify-end gap-3"><Button type="button" variant="secondary" disabled={busy || uploading} onClick={onContinue}>
-      {saved ? "Complete missing questions" : "Continue manually"}</Button></div>}
+    {onContinue && requireResume && !active && <Notice tone="info">A resume is required before you can continue. Upload a PDF or DOCX above.</Notice>}
+    {onContinue && <div className="flex flex-wrap justify-end gap-3"><Button type="button" variant="secondary" disabled={busy || uploading || (requireResume && !active)} onClick={onContinue}>
+      {saved ? "Complete missing questions" : requireResume ? "Continue without extraction" : "Continue manually"}</Button></div>}
   </div>;
 }

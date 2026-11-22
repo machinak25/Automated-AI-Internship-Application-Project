@@ -22,6 +22,7 @@ const valueAfter = flag => args.includes(flag) ? args[args.indexOf(flag)+1] : un
 const target=valueAfter('--target')??'main';
 if(!['main','test'].includes(target))throw Error('Use --target main|test.');
 const oneClick=args.includes('--one-click-apply');
+const voice=args.includes('--voice-onboarding');
 const publicFile=valueAfter('--public-env')??(target==='test'?'.env.frontend-test.local':'.env.production-public.local');
 const withoutResume = args.includes('--without-resume-prefill'), googlePublic = args.includes('--google-public'), google = googlePublic || args.includes('--google');
 const dir = args.find((a,i) => !a.startsWith('--')&&!['--target','--public-env'].includes(args[i-1])) ?? 'out';
@@ -36,7 +37,7 @@ if(oneClick&&target==='main'&&!/^\s*oneClickGoogleProfileReviewed:\s*true,/m.tes
 if (/^\s*reviewed:\s*true,/m.test(legal) && /:\s*"\[[^\]]+\]"/.test(legal)) fail('src/lib/legal.ts is marked reviewed but still has "[...]" placeholders.');
 const env=await publicBuildSettings(publicFile,target);
 console.log(`Legal pages: ${/^\s*reviewed:\s*true,/m.test(legal) ? 'reviewed (linked in footer and sign-up)' : 'draft (not linked, hidden from search engines)'}.`);
-const buildEnv = { ...process.env,...env, NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED:oneClick?'true':'false',NEXT_PUBLIC_RESUME_PREFILL_ENABLED: withoutResume ? 'false' : 'true', NEXT_PUBLIC_AUTO_APPLY_ENABLED: 'true', NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: google ? 'true' : 'false', NEXT_PUBLIC_GOOGLE_AUTH_LIMITED: google && !googlePublic ? 'true' : 'false' };
+const buildEnv = { ...process.env,...env, NEXT_PUBLIC_VOICE_ONBOARDING_ENABLED:voice?'true':'false', NEXT_PUBLIC_ONE_CLICK_APPLY_ENABLED:oneClick?'true':'false',NEXT_PUBLIC_RESUME_PREFILL_ENABLED: withoutResume ? 'false' : 'true', NEXT_PUBLIC_AUTO_APPLY_ENABLED: 'true', NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: google ? 'true' : 'false', NEXT_PUBLIC_GOOGLE_AUTH_LIMITED: google && !googlePublic ? 'true' : 'false' };
 for(const key of Object.keys(buildEnv))if(/SECRET|TOKEN|PASSWORD|DATABASE_URL|SERVICE_ROLE|OPENAI_API_KEY|BROWSER_USE_API_KEY/.test(key))delete buildEnv[key];
 delete buildEnv.NEXT_PUBLIC_AUTO_APPLY_API_URL;
 if (dir === 'out') delete buildEnv.APLYVIO_BUILD_DIR; else buildEnv.APLYVIO_BUILD_DIR = dir;

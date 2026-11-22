@@ -141,3 +141,10 @@ test('the workspace passes the saved/ready status into the review and shows the 
   await review.props.onSaved({fields:0,added:0,skipped:5,unchanged:0});
   const t=text(h.render());assert.ok(t.includes('Nothing new was saved'));assert.ok(!t.includes('Saved 0'));
 });
+test('required onboarding resume gate blocks continuation until a saved resume exists',()=>{
+  const h=harness(workspace,'ResumeWorkspace');h.session.resumes=[];const props={requireResume:true,onContinue(){}};
+  assert.equal(button(h.render(props),'Continue without extraction').props.disabled,true);
+  assert.match(text(h.render(props)),/A resume is required/);
+  h.session.resumes=[{id:'saved-synthetic',file_name:'fictional.pdf',storage_path:'synthetic-user/fictional.pdf',is_default:true}];
+  assert.equal(button(h.render(props),'Continue without extraction').props.disabled,false);
+});
