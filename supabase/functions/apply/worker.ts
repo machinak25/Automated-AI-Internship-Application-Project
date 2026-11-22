@@ -7,8 +7,9 @@
 // outcome becomes "submission_uncertain", never "submitted".
 // deno-lint-ignore-file no-explicit-any
 import { inventoryInPage, autofillPage, readComboboxOptions, verifyInPage, fillAnswer, polarity } from '../../../scripts/browser-use-test/real-forms/engine.mjs';
-import { decide, optionsOf, conditionalTrigger, STANDING_VERSION, type Decision, type MissingQuestion, type Standing } from './policy.ts';
+import { decide, optionsOf, questionKind, conditionalTrigger, STANDING_VERSION, type Decision, type MissingQuestion, type Standing } from './policy.ts';
 import { questionIdentity } from './identity.ts';
+import { matchRejectedFields, preserveCompletedFields } from './recovery.ts';
 import { detectBlocker, tagSubmitInPage, submitGuardScript, allowSubmit, waitForOutcome, challengeInPage, type Outcome } from './page-ops.ts';
 import { hostAllowed, inScope, afterSubmitAllowed, PARSE_OR_AUTOFILL, type RunTarget, type HostPolicy } from './targets.ts';
 import type { Cloud } from './cloud.ts';
@@ -533,13 +534,84 @@ async function settle(outcome: Outcome, run: Run, target: RunTarget, page: Page,
     return { chain: true, status: 'captcha_required' };
   }
   if (outcome.state === 'errors') {
-    // The employer refused the form and it is still on screen: nothing was submitted, a later resume may submit again.
-    await db.updateRun(run.id, { submit_attempted_at: null }); run.submit_attempted_at = null;
     await allowSubmit(page, false);
-    const text = outcome.messages.join(' · ').slice(0, 600) || 'Some fields were marked as invalid.';
-    await save({ status: 'needs_attention', stage: 'employer_rejected_form', error_code: 'employer_rejected_form',
-      message: `The employer did not accept the form: ${text}. Nothing was submitted.` });
-    return { chain: false, wake: iso(Date.now() + deps.config.idleBrowserMs), status: 'needs_attention' };
+
+    const fields: Field[] = await page
+      .evaluate(inventoryInPage)
+      .catch(() => []);
+
+    const match = matchRejectedFields(fields, outcome.invalid);
+
+    const rejected = fields.filter(field =>
+      match.matchedIds.includes(questionIdentity(field))
+    );
+
+    const recoverable =
+      run.kind === 'controlled_test' &&
+      outcome.invalid.length > 0 &&
+      rejected.length > 0 &&
+      match.unmatched.length === 0 &&
+      match.ambiguous.length === 0 &&
+      rejected.every(field =>
+        !field.readOnly &&
+        ['text', 'textarea'].includes(field.kind) &&
+        ['text', 'email', 'tel', 'url', 'number', ''].includes(
+          field.kind === 'textarea' ? '' : field.inputType ?? ''
+        )
+      );
+
+    if (!recoverable) {
+      await save({
+        status: 'submission_uncertain',
+        stage: 'stopped',
+        error_code: 'rejection_unverified',
+        finished_at: iso(Date.now()),
+        missing_questions: [],
+        message: 'The form displayed validation errors, but Aplyvio could not safely establish that another submission is allowed. Check the application manually.',
+      });
+
+      await closeCloud(deps, run, await db.worker(run.id));
+      return { chain: false, status: 'submission_uncertain' };
+    }
+
+    const missing: MissingQuestion[] = rejected.map(field => ({
+      id: questionIdentity(field),
+      wording: String(field.label || field.name || 'Rejected field').slice(0, 2000),
+      kind: questionKind(field),
+      required: true,
+      options: optionsOf(field),
+      category: 'input',
+      reason: 'The form rejected this answer. Please review and provide a valid response.',
+      proposed: null,
+      reusable: false,
+    }));
+
+    const doneIds = preserveCompletedFields(
+      run.progress?.doneIds ?? [],
+      match.matchedIds,
+    );
+
+    await save({
+      status: 'needs_attention',
+      stage: 'waiting_for_answers',
+      error_code: 'employer_rejected_form',
+      submit_attempted_at: null,
+      missing_questions: missing,
+      progress: {
+        ...run.progress,
+        doneIds,
+        filled: doneIds.length,
+        missing: missing.length,
+        rejectedIds: match.matchedIds,
+      },
+      message: `${missing.length} answer(s) need correction. Other completed fields have been preserved in the current browser session.`,
+    });
+
+    return {
+      chain: false,
+      wake: iso(Date.now() + deps.config.idleBrowserMs),
+      status: 'needs_attention',
+    };
   }
   // No confirmation, no error. If the form disappeared, the employer may or may not have it: never claim it.
   void left;

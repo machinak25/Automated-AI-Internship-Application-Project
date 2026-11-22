@@ -26,18 +26,19 @@ const TONE: Record<RunStatus, string> = {
   failed: 'border-red-200 bg-red-50 text-red-700', cancelled: 'border-slate-200 bg-slate-50 text-slate-600',
 };
 
-function StatusBadge({ status }: { status: RunStatus }) {
+function StatusBadge({ status, recovering = false }: { status: RunStatus; recovering?: boolean }) {
   const Icon = status === 'submitted' ? CircleCheck : WORKING_STATUSES.includes(status) && status !== 'captcha_required' ? LoaderCircle : status === 'cancelled' ? X : TriangleAlert;
   return <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold', TONE[status])}>
-    <Icon className={cn('size-3', Icon === LoaderCircle && 'animate-spin')} aria-hidden="true" />{STATUS_LABEL[status]}</span>;
+    <Icon className={cn('size-3', Icon === LoaderCircle && 'animate-spin')} aria-hidden="true" />{recovering ? 'Correction needed' : STATUS_LABEL[status]}</span>;
 }
 
 type Draft = { value: string | string[] | boolean | null; reuse: boolean };
-function QuestionInput({ q, draft, onChange, disabled }: { q: MissingQuestion; draft: Draft; onChange: (d: Draft) => void; disabled: boolean }) {
+function QuestionInput({ q, draft, onChange, disabled, rejected = false }: { q: MissingQuestion; draft: Draft; onChange: (d: Draft) => void; disabled: boolean; rejected?: boolean }) {
   const id = `q-${q.id.slice(0, 12)}`;
-  return <fieldset className="rounded-lg border border-slate-200 bg-slate-50/60 p-3" disabled={disabled}>
+  return <fieldset className={cn('rounded-lg border p-3', rejected ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-slate-50/60')} disabled={disabled}>
+    {rejected && <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-amber-800"><TriangleAlert className="size-3.5" aria-hidden="true" />Correction required</p>}
     <legend className="sr-only">{q.wording}</legend>
-    <p className="text-[13px] font-semibold leading-5 text-navy-900">{q.wording} <span className="font-normal text-slate-400">{q.required ? '(required)' : '(optional)'}</span></p>
+    <p className="text-[13px] font-semibold leading-5 text-navy-900">{q.wording} <span className="font-normal text-slate-400">{q.required || rejected ? '(required)' : '(optional)'}</span></p>
     <p className="mt-0.5 text-[11.5px] leading-4 text-slate-500">{q.reason}</p>
     <div className="mt-2.5">
       {q.kind === 'consent' ? <div className="space-y-1.5 text-[13px]">
@@ -69,16 +70,27 @@ function RunCard({ run, focused, onChange }: { run: ApplyRun; focused: boolean; 
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { if (focused) ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, [focused]);
   const questions = run.status === 'needs_attention' ? run.missing_questions ?? [] : [];
-  const draftOf = (q: MissingQuestion) => drafts[q.id] ?? initialDraft(q);
-  const complete = questions.every(q => { const v = draftOf(q).value; return !q.required || (v !== null && v !== '' && !(Array.isArray(v) && !v.length)); });
+  const recoveryProgress = run.progress as (typeof run.progress & { rejectedIds?: string[] }) | undefined;
+  const rejectedIds = new Set<string>(
+    Array.isArray(recoveryProgress?.rejectedIds) ? recoveryProgress.rejectedIds : []
+  );
+  const recovering = run.status === 'needs_attention' &&
+    run.error_code === 'employer_rejected_form' && questions.length > 0;
+  const isRejected = (q: MissingQuestion) => recovering && (rejectedIds.size === 0 || rejectedIds.has(q.id));
+  const draftOf = (q: MissingQuestion) => drafts[q.id] ?? initialDraft(isRejected(q) ? { ...q, proposed: null } : q);
+  const hasValue = (v: Draft['value']) => v !== null && (typeof v !== 'string' || v.trim().length > 0) && !(Array.isArray(v) && !v.length);
+  const complete = questions.every(q => {
+    if (isRejected(q)) return Boolean(drafts[q.id]) && hasValue(draftOf(q).value);
+    return !q.required || hasValue(draftOf(q).value);
+  });
   async function act(path: string, body: unknown = {}) {
     setBusy(true); setError('');
-    try { const r = await applyRequest<{ run: ApplyRun }>(`/runs/${run.id}/${path}`, body); onChange(r.run); }
-    catch (e) { setError(e instanceof ApplyApiError ? e.message : 'Something went wrong. Nothing was submitted.'); }
+    try { const r = await applyRequest<{ run: ApplyRun }>(`/runs/${run.id}/${path}`, body); if (path === 'answers') setDrafts({}); onChange(r.run); }
+    catch (e) { setError(e instanceof ApplyApiError ? e.message : 'Something went wrong. Refresh to check the current application status.'); }
     finally { setBusy(false); }
   }
   const save = () => act('answers', { answers: questions.map(q => ({ questionId: q.id, value: draftOf(q).value, reuse: draftOf(q).reuse }))
-    .filter(a => a.value !== null && a.value !== '' && !(Array.isArray(a.value) && !a.value.length)) });
+    .filter(a => hasValue(a.value)) });
   const total = run.progress?.total ?? 0, filled = Math.min(total, run.progress?.filled ?? 0);
   return <article ref={ref} id={`run-${run.id}`} className={cn('rounded-xl border bg-white p-4 shadow-xs sm:p-5', focused ? 'border-brand-300 ring-2 ring-brand-500/20' : 'border-slate-200')}>
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,24 +100,30 @@ function RunCard({ run, focused, onChange }: { run: ApplyRun; focused: boolean; 
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-slate-500"><span className="inline-flex items-center gap-1"><Clock3 className="size-3" aria-hidden="true" />Started {formatWhen(run.created_at)}</span>
           {run.resume_name && <span>Résumé: {run.resume_name}</span>}</p>
       </div>
-      <StatusBadge status={run.status} />
+      <StatusBadge status={run.status} recovering={recovering} />
     </div>
     <div className="mt-3" role="status" aria-live="polite">
       <p className="text-[12.5px] font-medium text-navy-900">{STAGE_LABEL[run.stage] ?? run.stage}</p>
-      {total > 0 && WORKING_STATUSES.includes(run.status) && <div className="mt-1.5 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100" aria-label={`${filled} of ${total} fields filled`}>
+      {total > 0 && (WORKING_STATUSES.includes(run.status) || recovering) && <div className="mt-1.5 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100" aria-label={`${filled} of ${total} fields filled`}>
         <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.round((filled / total) * 100)}%` }} /></div>}
+      {recovering && total > 0 && <p className="mt-1 text-[11.5px] text-slate-500">{filled} of {total} fields previously completed</p>}
       {run.message && <p className="mt-1.5 text-[12.5px] leading-5 text-slate-600">{run.message}</p>}
       {run.status === 'submitted' && run.confirmation && <p className="mt-1.5 text-[11.5px] leading-5 text-slate-500">Evidence: “{run.confirmation.text}”{run.confirmation.receipt ? ` · receipt ${run.confirmation.receipt.slice(0, 8)}${run.confirmation.receiptVerified ? ' (verified by the test server)' : ''}` : ''} · {formatWhen(run.submitted_at)}</p>}
     </div>
     {error && <Notice tone="error" className="mt-3">{error}</Notice>}
     {run.status === 'captcha_required' && <div className="mt-3"><ButtonLink href={`/live-browser?run=${run.id}`}><MonitorPlay className="size-4" aria-hidden="true" />Open Live Browser</ButtonLink></div>}
     {questions.length > 0 && <div className="mt-4 space-y-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Answer to continue</p>
-      {questions.map(q => <QuestionInput key={q.id} q={q} draft={draftOf(q)} disabled={busy} onChange={d => setDrafts(x => ({ ...x, [q.id]: d }))} />)}
-      <Button onClick={save} disabled={busy || !complete} loading={busy}>Save &amp; Resume</Button>
+      {recovering && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">
+        <p className="font-semibold">Your application needs a correction</p>
+        <p className="mt-1">Correct the highlighted answers to continue. Aplyvio preserves unaffected fields when the browser is still active and uses saved answers to rebuild the form if it expires.</p>
+        <p className="mt-1">Your application has not been verified as submitted.</p>
+      </div>}
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">{recovering ? 'Correct answers to continue' : 'Answer to continue'}</p>
+      {questions.map(q => <QuestionInput key={q.id} q={q} rejected={isRejected(q)} draft={draftOf(q)} disabled={busy} onChange={d => setDrafts(x => ({ ...x, [q.id]: d }))} />)}
+      <Button onClick={save} disabled={busy || !complete} loading={busy}>{recovering ? 'Save correction & resume' : 'Save & resume'}</Button>
     </div>}
     <div className="mt-3 flex flex-wrap gap-2">
-      {run.status === 'needs_attention' && !questions.length && RETRYABLE.has(String(run.error_code)) && <Button size="sm" variant="secondary" disabled={busy} onClick={() => act('retry')}><RotateCw className="size-3.5" aria-hidden="true" />Retry</Button>}
+      {run.status === 'needs_attention' && !questions.length && rejectedIds.size === 0 && RETRYABLE.has(String(run.error_code)) && <Button size="sm" variant="secondary" disabled={busy} onClick={() => act('retry')}><RotateCw className="size-3.5" aria-hidden="true" />Retry</Button>}
       {ACTIVE_STATUSES.includes(run.status) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => act('cancel')}>Cancel application</Button>}
       {run.internship_id && <Link href={`/internships?job=${run.internship_id}`} className="inline-flex h-9 items-center px-2 text-[12.5px] font-medium text-slate-500 underline">View posting</Link>}
       {MANUAL.has(String(run.error_code)) && run.kind === 'employer' && <a href={run.application_url} target="_blank" rel="noopener noreferrer nofollow"

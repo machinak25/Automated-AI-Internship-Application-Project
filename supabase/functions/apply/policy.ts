@@ -18,8 +18,22 @@ export type Standing = {
   version: string; auto_submit: boolean; certify_accuracy: boolean; acknowledge_privacy: boolean;
   use_saved_legal_answers: boolean; demographic_mode: 'leave_blank' | 'use_saved' | 'decline'; approved_at?: string;
 };
-export type Field = { af: string[]; kind: string; label?: string; group?: string; name?: string; required?: boolean;
-  inputType?: string; placeholder?: string; options?: string[]; choices?: string[]; context?: string; readOnly?: boolean; maxLength?: number };
+export type Field = {
+  af: string[];
+  htmlIds?: string[];
+  kind: string;
+  label?: string;
+  group?: string;
+  name?: string;
+  required?: boolean;
+  inputType?: string;
+  placeholder?: string;
+  options?: string[];
+  choices?: string[];
+  context?: string;
+  readOnly?: boolean;
+  maxLength?: number;
+};
 export type Target = { provider: string; company: string; title: string; location?: string | null; description?: string | null; url: string };
 export type MissingQuestion = {
   id: string; wording: string; kind: string; required: boolean; options: string[]; category: string; reason: string;

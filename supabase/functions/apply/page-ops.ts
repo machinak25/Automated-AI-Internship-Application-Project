@@ -187,10 +187,14 @@ export async function readOutcome(
     return { state: 'pending', formPresent: true };
   }
 
-  // Validation errors take priority over confirmation.
+  // Only explicit invalid-field markers on the original form
+  // qualify as a candidate for targeted recovery.
+  // Generic alerts alone cannot establish rejection.
   if (
     snap.formPresent &&
-    (snap.errors.length || snap.invalid.length)
+    snap.invalid.length > 0 &&
+    url === formUrl &&
+    !CONFIRM_TEXT.test(snap.text)
   ) {
     return {
       state: 'errors',
