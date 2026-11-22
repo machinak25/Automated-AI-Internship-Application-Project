@@ -47,7 +47,7 @@ export default function TermsPage() {
           <li>Provide truthful information, and only upload content you have the right to use.</li>
           <li>Do not misuse Aplyvio: no scraping or automated bulk access, no attempts to break security, get around usage limits or access other people’s data, and no use that harms employers or other users.</li>
           <li>Do not use Aplyvio to submit false, misleading or spam applications.</li>
-          <li>Do not upload or share sexual or intimate images of any person without their consent, or any content that sexualizes minors. Aplyvio does not generate images, audio or video, and its only AI feature suggests profile answers from a résumé you choose.</li>
+          <li>Do not upload or share sexual or intimate images of any person without their consent, or any content that sexualizes minors. Aplyvio does not generate images, audio or video. Its AI features suggest profile answers from a résumé you choose and transcribe optional voice onboarding answers you record, always for your review before anything is saved.</li>
         </ul>
         <p>We may suspend or close accounts that break these terms or put Aplyvio or others at risk.</p>
       </LegalSection>

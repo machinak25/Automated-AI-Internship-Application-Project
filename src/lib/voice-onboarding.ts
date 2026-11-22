@@ -1,6 +1,11 @@
 import { supabase } from './supabase';
 import { validateSuggestions, VOICE_CONSENT, type VoiceSuggestion, type VoiceField } from '../../supabase/functions/_shared/voice-contract';
 export const VOICE_ENABLED = process.env.NEXT_PUBLIC_VOICE_ONBOARDING_ENABLED === 'true';
+// Optional public allow-list (user ids are not secret). Empty = available to every account where the flag is on.
+const VOICE_ALLOWED_IDS = (process.env.NEXT_PUBLIC_VOICE_ALLOWED_USER_IDS ?? '').split(',').map(v=>v.trim().toLowerCase()).filter(Boolean);
+export function voiceAvailableFor(userId: string | null | undefined): boolean {
+  return VOICE_ENABLED && Boolean(userId) && (VOICE_ALLOWED_IDS.length === 0 || VOICE_ALLOWED_IDS.includes(String(userId).toLowerCase()));
+}
 export async function requestVoiceSuggestions(audio: Blob, question?: VoiceField): Promise<{transcript:string;suggestions:VoiceSuggestion[]}> {
   const {data}=await supabase.auth.getSession();if(!data.session)throw Error('Please sign in again.');
   const form=new FormData();form.set('audio',audio,'onboarding.wav');form.set('consent',VOICE_CONSENT);if(question)form.set('question',question);

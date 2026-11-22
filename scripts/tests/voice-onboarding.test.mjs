@@ -23,3 +23,12 @@ test('guided request accepts only supported target questions and caps audio at 3
 test('guided extraction cannot return other profile fields',async()=>{const f=provider();await assert.rejects(()=>suggestFromVoice(wav(),'fixture',f.fetcher,'school'),/invalid_suggestions/);});
 
 test('a saved own resume is required server-side before any paid processing',async()=>{const f=fixture({noResume:true});const r=await f.handler(req());assert.equal(r.status,409);assert.equal((await r.json()).error,'resume_required');assert.equal(f.calls.limit,0);assert.equal(f.calls.suggest,0);});
+
+test('restricted beta: only allow-listed user ids may process voice; others are refused before any provider call',async()=>{
+  const allowed=fixture({config:{allowedUsers:['fictional-user']}});
+  assert.equal((await allowed.handler(req())).status,200);assert.equal(allowed.calls.suggest,1);
+  const blocked=fixture({config:{allowedUsers:['someone-else']}});
+  const r=await blocked.handler(req());assert.equal(r.status,403);assert.equal((await r.json()).error,'not_enabled');
+  assert.equal(blocked.calls.limit,0);assert.equal(blocked.calls.suggest,0);
+  const open=fixture({config:{allowedUsers:[]}});assert.equal((await open.handler(req())).status,200);
+});

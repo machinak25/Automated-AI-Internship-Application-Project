@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="6. Whether and where Google account information is stored">
-        <p>Your Google name, email address, profile photo link and Google account ID are stored with your account by our authentication provider, Supabase, in {LEGAL.hostingRegion}. Your name is also copied into your Aplyvio profile. We keep this information while your account exists and delete it when your account is deleted (see section 15).</p>
+        <p>Your Google name, email address, profile photo link and Google account ID are stored with your account by our authentication provider, Supabase, in {LEGAL.hostingRegion}. Your name is also copied into your Aplyvio profile. We keep this information while your account exists and delete it when your account is deleted (see section 16).</p>
       </LegalSection>
 
       <LegalSection title="7. How Google account information is shared">
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="9. How to revoke Google Sign-In access">
-        <p>You can remove Aplyvio’s access at any time in your Google Account under <a href="https://myaccount.google.com/connections" className={a} rel="noopener noreferrer" target="_blank">Security → Third-party apps &amp; services</a>. Revoking access stops future Google sign-ins but does not delete your Aplyvio account or data; to delete them, email {LEGAL.contactEmail} (section 16).</p>
+        <p>You can remove Aplyvio’s access at any time in your Google Account under <a href="https://myaccount.google.com/connections" className={a} rel="noopener noreferrer" target="_blank">Security → Third-party apps &amp; services</a>. Revoking access stops future Google sign-ins but does not delete your Aplyvio account or data; to delete them, email {LEGAL.contactEmail} (section 17).</p>
       </LegalSection>
 
       <LegalSection title="10. Résumés, profiles, questionnaire answers and saved internships">
@@ -91,21 +91,25 @@ export default function PrivacyPage() {
         <p>We do not store the extracted résumé text. Suggested answers are kept privately in your account for 7 days so you can review them, then removed. Nothing is added to your profile until you approve it, and existing answers are replaced only when you explicitly approve each replacement. We keep a short record of each extraction (time, status, a fingerprint of the file and your consent) to honour your consent and our daily usage limits. You can always fill in your profile manually instead.</p>
       </LegalSection>
 
-      <LegalSection title="12. Third-party services that process student data">
+      <LegalSection title="12. Optional voice answers (speech transcription), only with your consent">
+        <p>During onboarding you can answer questions by voice instead of typing. This is optional and off by default. Only after you tick the consent box and choose to send a specific recording, Aplyvio sends that audio recording to <strong>OpenAI</strong> to convert it to text (transcription) and to suggest which onboarding answer it matches. We send only the one recording you choose; we do not send it with your name, résumé, eligibility, demographic or Google information. Aplyvio does <strong>not</strong> intentionally retain your recording or the transcript in permanent storage — they stay in your browser tab and in the one request to OpenAI. OpenAI does not use data sent through its API to train its models by default, and may keep it for up to 30 days for abuse monitoring. Your microphone turns on only when you click record and turns off when you stop. Nothing is saved until you review the suggested answer and press Confirm; a confirmed answer is then saved to your profile or questionnaire like any other answer. Eligibility, sponsorship, relocation and any legal, consent or demographic questions are never answered by voice or AI — you answer those with direct choices. You can always choose <em>Type instead</em> or use the standard questionnaire.</p>
+      </LegalSection>
+
+      <LegalSection title="13. Third-party services that process student data">
         <ul>
           <li><strong>Browser Use Cloud:</strong> hosts the browser used for applications you authorize. Application pages, answers, the selected résumé and browser interactions are processed through that service. Aplyvio requests fresh browser sessions with recording disabled and no persistent browser profile. Recording disabled is not a promise of zero provider logs or zero retention; provider terms and retention practices apply. No zero-data-retention account setting has been independently established for this beta.</li>
           <li><strong>Employers and their application providers:</strong> receive the application information you authorize Aplyvio to enter and submit. They act under their own privacy notices and may retain it independently after you delete your Aplyvio account. They may receive entered information before submission.</li>
           <li><strong>Employer verification providers:</strong> Google and other providers may process browser/network information when an employer requires a verification widget. Completing a real verification remains your action.</li>
           <li><strong>Supabase</strong>: authentication (including Google Sign-In), database, private résumé storage and server functions.</li>
           <li><strong>Google</strong>: Google Sign-In, if you choose it, and Firebase Hosting, which delivers the website.</li>
-          <li><strong>OpenAI</strong>: the text of a résumé you choose, only when you request Fill from Resume.</li>
+          <li><strong>OpenAI</strong>: the text of a résumé you choose, only when you request Fill from Resume; and the audio of a voice answer you choose, only when you use optional voice onboarding.</li>
           <li><strong>{LEGAL.emailProvider}</strong>: sends account emails such as email confirmation and password reset.</li>
         </ul>
-        <p>Application filling and submission do not call an AI model in this implementation. OpenAI is used separately only when you request résumé extraction.</p>
+        <p>Application filling and submission do not call an AI model in this implementation. OpenAI is used only when you request résumé extraction or use optional voice onboarding.</p>
         <p>Our service providers process information on our behalf under their terms and security practices. Employers and their application providers receive your information under their own privacy notices. We may disclose information if required by law, or to protect the rights and safety of our users. We do not sell personal information.</p>
       </LegalSection>
 
-      <LegalSection title="13. Security and access controls">
+      <LegalSection title="14. Security and access controls">
         <ul>
           <li>Database access rules (row-level security) let each signed-in student read and change only their own records.</li>
           <li>Résumé files are kept in private storage that only the owning account can access.</li>
@@ -116,11 +120,11 @@ export default function PrivacyPage() {
         <p>No system is perfectly secure, so please use a strong, unique password.</p>
       </LegalSection>
 
-      <LegalSection title="14. Where data is stored">
+      <LegalSection title="15. Where data is stored">
         <p>Aplyvio’s database and résumé files are hosted by Supabase in {LEGAL.hostingRegion}. The website itself is delivered by Firebase Hosting. Our providers may process information in the United States and other countries where they operate.</p>
       </LegalSection>
 
-      <LegalSection title="15. Retention and deletion">
+      <LegalSection title="16. Retention and deletion">
         <p>Application history, saved application answers, permissions and confirmation records are kept to operate the feature and show its history. Operational usage-limit records and provider technical logs can have separate lifetimes. Deletion of account-linked application records does not delete recipient or employer copies. Pseudonymous operational usage-budget keys may remain after account deletion to enforce security and usage limits.</p>
         <ul>
           <li>Account information, including Google account information, is kept while your account exists.</li>
@@ -131,7 +135,7 @@ export default function PrivacyPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="16. Your rights: access, correction, export and deletion">
+      <LegalSection title="17. Your rights: access, correction, export and deletion">
         <ul>
           <li><strong>Access and correction:</strong> view and edit your profile, questionnaire and preferences at any time in your account.</li>
           <li><strong>Deletion of files:</strong> delete uploaded résumés from the Résumé page.</li>
@@ -141,16 +145,16 @@ export default function PrivacyPage() {
         <p>Depending on where you live, you may have additional rights, such as to object to certain processing. We will respond to verified requests as required by applicable law.</p>
       </LegalSection>
 
-      <LegalSection title="17. Cookies, sign-in sessions, analytics and advertising">
+      <LegalSection title="18. Cookies, sign-in sessions, analytics and advertising">
         <p>To keep you signed in, your browser stores a sign-in session for aplyvio.com. Aplyvio does not use analytics, advertising or tracking cookies, does not run third-party advertising, and does not track you across other websites.</p>
         <p>Employer application pages and verification widgets loaded in the cloud browser may use their own cookies and storage under their own policies. The statement above about Aplyvio not running advertising or analytics does not describe those third-party pages.</p>
       </LegalSection>
 
-      <LegalSection title="18. Children’s privacy and minimum age">
+      <LegalSection title="19. Children’s privacy and minimum age">
         <p>Aplyvio is not intended for anyone under {LEGAL.minimumAge}, and we do not knowingly collect their information. If you believe someone under {LEGAL.minimumAge} has created an account, email {LEGAL.contactEmail} and we will delete it.</p>
       </LegalSection>
 
-      <LegalSection title="19. Changes to this policy and contact">
+      <LegalSection title="20. Changes to this policy and contact">
         <p>This policy is effective {LEGAL.effectiveDate}. We will post any update on this page with a new effective date, and tell you about significant changes by email or in the app. Questions: {LEGAL.contactEmail}. See also our <Link href="/terms" className={a}>Terms of Service</Link>.</p>
       </LegalSection>
     </LegalPage>

@@ -1,6 +1,6 @@
 import { MAX_AUDIO_BYTES, VOICE_CONSENT, VOICE_FIELDS, validateAudio, type VoiceField } from '../_shared/voice-contract.ts';
 import { suggestFromVoice } from './model.ts';
-export type VoiceConfig={enabled:boolean;key:string;origins:string[]};
+export type VoiceConfig={enabled:boolean;key:string;origins:string[];allowedUsers:string[]};
 export type VoiceDeps={authenticate:(authorization:string)=>Promise<string|null>;hasResume:(userId:string)=>Promise<boolean>;limit:(userId:string,guided:boolean)=>Promise<boolean>;suggest:typeof suggestFromVoice};
 export function createVoiceHandler(config:VoiceConfig,deps:VoiceDeps){return async(req:Request)=>{
   const origin=req.headers.get('origin'); const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin',
@@ -14,6 +14,8 @@ export function createVoiceHandler(config:VoiceConfig,deps:VoiceDeps){return asy
     const authorization=req.headers.get('authorization')??'';
     if(!/^Bearer \S+$/i.test(authorization)||authorization.length>10000)return reply({error:'sign_in_required'},401);
     const user=await deps.authenticate(authorization);if(!user)return reply({error:'sign_in_required'},401);
+    // Restricted beta: when an allow-list is configured, only those verified user ids may process voice.
+    if(config.allowedUsers?.length&&!config.allowedUsers.includes(user))return reply({error:'not_enabled'},403);
     if(!await deps.hasResume(user))return reply({error:'resume_required'},409);
     if(!req.headers.get('content-type')?.startsWith('multipart/form-data'))return reply({error:'invalid_audio'},400);
     const reader=req.body?.getReader();if(!reader)return reply({error:'invalid_audio'},400);
