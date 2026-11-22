@@ -85,7 +85,7 @@ export function canRetryApplication(
   run: {
     status: string;
     missing_questions?: readonly unknown[];
-    progress?: { rejectedIds?: unknown };
+    progress?: { [key: string]: unknown; rejectedIds?: unknown };
     submit_attempted_at?: string | null;
     error_code?: string | null;
   },

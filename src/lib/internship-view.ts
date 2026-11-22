@@ -26,6 +26,7 @@ export const OPPORTUNITY_TYPE_OPTIONS = [
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
+  { value: "best_match", label: "Best match" },
   { value: "deadline", label: "Application deadline" },
 ];
 

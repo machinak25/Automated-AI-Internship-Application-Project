@@ -68,11 +68,15 @@ function harness({ variant = 'auto', standing = STANDING, kind = 'controlled_tes
     submit_attempted_at: null, submit_clicks: 0, browser_sessions: 0, browser_cost_usd: 0, created_at: new Date().toISOString() };
   const worker = { run_id: run.id, user_id: run.user_id, cloud_id: null, cloud_expires_at: null, next_wake_at: null };
   let lease = null; const events = []; const cloudStarts = [];
+  let eligibility = { allowed: true };
   const db = {
     async claim(_id, token) { if (lease && lease !== token) return false; lease = token; return true; },
     async release(_id, token, next) { if (lease === token) lease = null; worker.next_wake_at = next; },
     async getRun() { return structuredClone(run); },
     async updateRun(_id, patch) { if (FINAL.has(run.status) && run.status !== patch.status) return null; Object.assign(run, structuredClone(patch)); if (patch.status) events.push(patch.status); return structuredClone(run); },
+    async checkEligibility() {
+      return eligibility;
+    },
     async markSubmitAttempt() { if (run.submit_attempted_at || run.submit_clicks >= 3) return false; run.submit_attempted_at = new Date().toISOString(); run.submit_clicks++; return true; },
     async worker() { return { ...worker }; },
     async setWorker(_id, patch) { Object.assign(worker, patch); },
@@ -98,7 +102,10 @@ function harness({ variant = 'auto', standing = STANDING, kind = 'controlled_tes
     idleBrowserMs: 480_000, employerSubmission, hosts: { testOrigin: origin, receiverHosts: [] }, approvedSubmissions: new Set(approved) };
   const deps = { db, cloud, connect, config };
   async function drive(max = 6) { for (let i = 0; i < max; i++) { const r = await workStep(run.id, deps); if (!r.chain) break; } return run; }
-  return { run, worker, drive, events, cloudStarts, target };
+  return {
+    run, worker, drive, events, cloudStarts, target,
+    setEligibility(value) { eligibility = value; }
+  };
 }
 
 test('automatic: fills, attaches the original résumé, accepts only covered declarations, submits once, verifies the receipt', { timeout: 120_000 }, async () => {
@@ -210,6 +217,71 @@ test('per-posting approval: only the approved real posting submits (once); anoth
   assert.equal(r2.confirmation.verificationVersion, 2);
 assert.ok(Number.isFinite(Date.parse(r2.confirmation.verifiedAt)));
   assert.ok(Array.isArray(r1.progress.blockedHosts ?? []), 'blocked hosts recorded as a list when present');
+});
+
+
+test('eligibility failure prevents browser creation', async () => {
+  const h = harness({ kind: 'employer' });
+
+  h.setEligibility({
+    allowed: false,
+    code: 'eligibility_blocked',
+    message: 'Mandatory requirement failed.'
+  });
+
+  const run = await h.drive();
+
+  assert.equal(run.status, 'failed');
+  assert.equal(run.submit_clicks, 0);
+  assert.equal(h.cloudStarts.length, 0);
+});
+
+test('eligibility failure during resume closes browser', async () => {
+  const h = harness({ kind: 'employer' });
+
+  h.run.status = 'ready_to_resume';
+  h.worker.cloud_id = 'existing-browser';
+  h.worker.cloud_expires_at =
+    new Date(Date.now() + 600000).toISOString();
+
+  h.setEligibility({
+    allowed: false,
+    code: 'eligibility_blocked',
+    message: 'Eligibility changed.'
+  });
+
+  const run = await h.drive();
+
+  assert.equal(run.status, 'failed');
+  assert.equal(run.submit_clicks, 0);
+  assert.equal(h.worker.cloud_id, null);
+  assert.equal(h.cloudStarts.length, 0);
+});
+
+test('eligibility failure after CAPTCHA submit preserves uncertainty', async () => {
+  const h = harness({ kind: 'employer' });
+
+  h.run.status = 'captcha_required';
+  h.run.stage = 'captcha_after_submit';
+  h.run.submit_clicks = 1;
+  h.run.submit_attempted_at = null;
+
+  h.worker.cloud_id = 'existing-browser';
+  h.worker.cloud_expires_at =
+    new Date(Date.now() + 600000).toISOString();
+
+  h.setEligibility({
+    allowed: false,
+    code: 'eligibility_unavailable',
+    message: 'Eligibility could not be confirmed.'
+  });
+
+  const run = await h.drive();
+
+  assert.equal(run.status, 'submission_uncertain');
+  assert.equal(run.submit_clicks, 1);
+  assert.equal(h.worker.cloud_id, null);
+  assert.equal(h.cloudStarts.length, 0);
 });
 
 test('recovery: rejected field requires correction while preserving other fields', { timeout: 150_000 }, async () => {

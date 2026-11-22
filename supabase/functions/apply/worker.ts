@@ -13,6 +13,7 @@ import { matchRejectedFields, preserveCompletedFields } from './recovery.ts';
 import { detectBlocker, tagSubmitInPage, submitGuardScript, allowSubmit, waitForOutcome, challengeInPage, type Outcome } from './page-ops.ts';
 import { hostAllowed, inScope, afterSubmitAllowed, PARSE_OR_AUTOFILL, type RunTarget, type HostPolicy } from './targets.ts';
 import type { Cloud } from './cloud.ts';
+import type { EligibilityDecision } from './eligibility-policy.ts';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import type { Field, StudentAnswer } from './policy.ts';
 
@@ -45,6 +46,7 @@ export type Db = {
   access(userId: string): Promise<string>;
   standing(userId: string): Promise<Standing | null>;
   target(run: Run): Promise<RunTarget>;
+  checkEligibility(run: Run): Promise<EligibilityDecision>;
   applicant(userId: string, standing: Standing): Promise<unknown>;
   resume(userId: string, resumeId: string): Promise<ResumeFile>;
   testReceipt(id: string): Promise<{ id: string; resume_sha256: string | null; created_at: string; variant: string } | null>;
@@ -161,6 +163,35 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
     throw stop('authorization_missing', 'failed', 'Your one-click apply authorization was turned off, so Aplyvio stopped. Nothing was submitted.');
   const target = await db.target(run);
   if (!run.resume_id) throw stop('resume_missing', 'failed', 'No résumé was selected for this application.');
+
+  // Recheck eligibility before resuming an employer application.
+  // Never restart an application whose submission is uncertain.
+  if (run.kind === 'employer' &&
+      (!run.submit_attempted_at || run.status === 'captcha_required')) {
+    const eligibility = await db.checkEligibility(run);
+
+    if (!eligibility.allowed) {
+      if (run.submit_attempted_at ||
+          run.stage === 'captcha_after_submit') {
+        await save({
+          status: 'submission_uncertain',
+          stage: 'stopped',
+          error_code: eligibility.code,
+          finished_at: iso(Date.now()),
+          message: 'Eligibility could not be confirmed after a submission attempt. Aplyvio will not submit again. Check the employer for confirmation.',
+        });
+
+        await closeCloud(deps, run, w);
+        return { chain: false, status: 'submission_uncertain' };
+      }
+
+      throw stop(
+        eligibility.code,
+        'failed',
+        `${eligibility.message} Application stopped before submission.`
+      );
+    }
+  }
 
   // 2. A browser: the one holding this application if it is still alive, otherwise a new one (bounded by limits).
   const timed = deps.timer ?? (async <T>(_s: string, fn: () => Promise<T>) => await fn());
@@ -489,6 +520,19 @@ async function submitOnce(page: Page, run: Run, target: RunTarget, guard: { subm
   if (!tagged.ok) throw stop('submit_button_not_found', 'needs_attention', `Aplyvio could not find a single Submit button (${tagged.reason}). Nothing was submitted.`);
   const formUrl = page.url();
   await save({ stage: 'submitting', progress: { ...run.progress, formUrl } });
+  // Recheck saved eligibility immediately before an employer submission.
+  if (run.kind === 'employer') {
+    const eligibility = await deps.db.checkEligibility(run);
+
+    if (!eligibility.allowed) {
+      throw stop(
+        eligibility.code,
+        'failed',
+        `${eligibility.message} Nothing was submitted.`
+      );
+    }
+  }
+
   // Recorded BEFORE the click, so a crash can never lead to a second, blind submission.
   if (!(await deps.db.markSubmitAttempt(run.id))) throw stop('submit_limit', 'needs_attention', 'Aplyvio will not press Submit again for this application.');
   run.submit_attempted_at = iso(Date.now());

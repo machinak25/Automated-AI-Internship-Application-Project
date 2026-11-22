@@ -91,7 +91,7 @@ export function inventoryInPage() {
     const title = entry?.querySelector('label, legend, [class*="question-title" i], [class*="label" i]');
     const label = clean(title ? title.innerText : box.getAttribute('aria-label'));
     const ids = buttons.map(b => { const af = String(++n); b.setAttribute('data-applyra-af', af); return af; });
-    fields.push({ af: ids, htmlIds: [box.id, box.querySelector('input')?.id, ...buttons.map(b => b.id)].filter(Boolean), kind: 'button-group', label, group: '', name: box.querySelector('input')?.name || '', inputType: 'buttons',
+    fields.push({ af: ids, htmlIds: [box.id, box.querySelector('input')?.id ?? '', ...buttons.map(b => b.id)].filter(Boolean), kind: 'button-group', label, group: '', name: box.querySelector('input')?.name || '', inputType: 'buttons',
       required: /required/i.test(String(title?.className || '')) || /[*✱]\s*$/.test(label), options: buttons.map(b => clean(b.innerText)) });
   }
   return fields;
