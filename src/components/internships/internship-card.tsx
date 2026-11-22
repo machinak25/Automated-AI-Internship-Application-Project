@@ -1,5 +1,9 @@
 "use client";
 
+import type { MatchResult } from "@/lib/internship-matching";
+import { MatchSummary } from "./match-summary";
+
+
 import { useMemo, type MouseEvent, type ReactNode } from "react";
 import { ArrowUpRight, Banknote, CalendarDays, CircleCheck, MapPin, Monitor } from "lucide-react";
 import { findRequirements, parseDescription, statedPay } from "@/lib/internship-description";
@@ -32,6 +36,7 @@ function publicationLabel(value: string | null, firstSeen: string) {
 }
 
 type InternshipCardProps = {
+  match?: MatchResult | null;
   job: Internship;
   href: string;
   selected: boolean;
@@ -41,7 +46,7 @@ type InternshipCardProps = {
 };
 
 /** Wide employer-led cards adapt to the feed's width, including split-view mode. */
-export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen }: InternshipCardProps) {
+export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen, match }: InternshipCardProps) {
   const { requirements, pay } = useMemo(() => ({
     requirements: findRequirements(parseDescription(job.description)),
     pay: statedPay(job.description),
@@ -82,6 +87,12 @@ export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen
         {pay && <Fact icon={<Banknote />} label="Pay stated in the posting"><span title="Quoted from the employer's posting">{pay}</span></Fact>}
         {deadline && <Fact icon={<CalendarDays />} label="Application deadline">{deadline}</Fact>}
       </dl>
+
+      {match && (
+        <div className="mx-4 mt-3">
+          <MatchSummary match={match} />
+        </div>
+      )}
 
       {requirements && (
         <div className="mx-4 mt-3 hidden @3xl:block">

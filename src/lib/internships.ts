@@ -48,7 +48,11 @@ export type InternshipFilters = {
   savedOnly: boolean;
 };
 
-export function queryInternships(filters: InternshipFilters, userId: string | null) {
+export function queryInternships(
+  filters: InternshipFilters,
+  userId: string | null,
+  pageSize = INTERNSHIP_PAGE_SIZE
+) {
   const columns = filters.savedOnly
     ? `${INTERNSHIP_COLUMNS},saved_internships!inner(user_id)`
     : INTERNSHIP_COLUMNS;
@@ -68,7 +72,7 @@ export function queryInternships(filters: InternshipFilters, userId: string | nu
   if (filters.savedOnly) query = query.eq("saved_internships.user_id", userId ?? "00000000-0000-0000-0000-000000000000");
   if (filters.sort === "deadline") query = query.order("application_deadline", { ascending: true, nullsFirst: false });
   query = query.order("sort_date", { ascending: false }).order("id", { ascending: true });
-  return query.range(filters.page * INTERNSHIP_PAGE_SIZE, (filters.page + 1) * INTERNSHIP_PAGE_SIZE - 1);
+  return query.range(filters.page * pageSize, (filters.page + 1) * pageSize - 1);
 }
 
 export function internshipDate(value: string | null) {
@@ -85,4 +89,74 @@ export function employerUrl(value: string) {
         !/^\d+(\.\d+){3}$/.test(url.hostname)) return url.href;
   } catch { /* Treat malformed source links as unavailable. */ }
   return null;
+}
+
+/**
+ * Fetch every filtered listing before personalized ranking.
+ * Never silently return incomplete ranking results.
+ */
+export async function fetchAllFilteredInternships(
+  filters: InternshipFilters,
+  userId: string | null,
+  signal?: AbortSignal
+): Promise<Internship[]> {
+  const batchSize = 250;
+  const maxResults = 10000;
+  const results: Internship[] = [];
+  const seen = new Set<string>();
+
+  for (let page = 0; ; page++) {
+    if (signal?.aborted) {
+      throw new Error("Ranking request cancelled.");
+    }
+
+    let query = queryInternships(
+      { ...filters, sort: "newest", page },
+      userId,
+      batchSize
+    );
+
+    if (signal) {
+      query = query.abortSignal(signal);
+    }
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    if (count === null || count > maxResults) {
+      throw new Error(
+        "Unable to rank all results. Narrow your filters."
+      );
+    }
+
+    const rows = (data ?? []) as unknown as Internship[];
+
+    for (const row of rows) {
+      if (seen.has(row.id)) {
+        throw new Error(
+          "Listings changed during ranking. Please retry."
+        );
+      }
+
+      seen.add(row.id);
+      results.push(row);
+    }
+
+    if (results.length > maxResults) {
+      throw new Error("Too many results to rank.");
+    }
+
+    if (rows.length < batchSize || results.length >= count) {
+      if (results.length !== count) {
+        throw new Error(
+          "Incomplete ranking results. Please retry."
+        );
+      }
+
+      return results;
+    }
+  }
 }

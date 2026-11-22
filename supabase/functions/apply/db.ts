@@ -7,6 +7,8 @@ import { sha256Hex } from './identity.ts';
 import { employerTarget, testTarget, type TestVariant } from './targets.ts';
 import type { Db, Run, Telemetry } from './worker.ts';
 import type { Standing } from './policy.ts';
+import { checkSavedEligibility } from './matching-db.ts';
+import { eligibilityDecision } from './eligibility-policy.ts';
 
 const FINAL_LIST = '(submitted,failed,submission_uncertain,cancelled)';
 
@@ -65,6 +67,34 @@ export function supabaseDb(admin: SupabaseClient, testForm: { url: string; env: 
       if (r.error || !r.data) throw Object.assign(new Error('posting_unavailable'), { code: 'posting_unavailable' });
       return employerTarget(r.data);
     },
+    async checkEligibility(run) {
+      try {
+        if (run.kind !== 'employer' || !run.internship_id) {
+          return eligibilityDecision(null);
+        }
+
+        const r = await admin.from('internships')
+          .select('*')
+          .eq('id', run.internship_id)
+          .eq('is_active', true)
+          .eq('is_approved', true)
+          .maybeSingle();
+
+        if (r.error || !r.data) {
+          return eligibilityDecision(null);
+        }
+
+        return await checkSavedEligibility(
+          admin,
+          run.user_id,
+          r.data,
+          'user_initiated'
+        );
+      } catch {
+        return eligibilityDecision(null);
+      }
+    },
+
     async applicant(userId, standing) {
       const data = await loadApplicant(admin, userId);
       if (standing.demographic_mode === 'use_saved') {

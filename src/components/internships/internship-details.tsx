@@ -1,5 +1,9 @@
 "use client";
 
+import type { MatchResult } from "@/lib/internship-matching";
+import { MatchSummary } from "./match-summary";
+
+
 import { useMemo, useState, type ReactNode, type Ref } from "react";
 import { ArrowLeft, BriefcaseBusiness, Check, ExternalLink, Link2, ListChecks, LoaderCircle, X } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -169,6 +173,7 @@ function CopyLinkButton() {
 }
 
 type InternshipDetailsProps = {
+  match?: MatchResult | null;
   job: Internship | null;
   loading: boolean;
   error: string | null;
@@ -189,6 +194,7 @@ type InternshipDetailsProps = {
  * scroll position.
  */
 export function InternshipDetails({
+  match,
   job,
   loading,
   error,
@@ -332,6 +338,12 @@ export function InternshipDetails({
                 </DetailFact>
                 {pay && <DetailFact label="Pay (quoted from posting)">{pay}</DetailFact>}
               </dl>
+
+              {match && (
+                <div className="mt-6">
+                  <MatchSummary match={match} detailed />
+                </div>
+              )}
 
               <h3 className="mt-6 text-[14px] font-semibold text-navy-900">
                 About this opportunity

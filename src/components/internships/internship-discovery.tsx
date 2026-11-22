@@ -25,14 +25,17 @@ import {
   INTERNSHIP_COLUMNS,
   INTERNSHIP_PAGE_SIZE,
   queryInternships,
+  fetchAllFilteredInternships,
   type Internship,
   type InternshipFilters,
 } from "@/lib/internships";
+import { rankInternships } from "@/lib/internship-ranking";
 import { displayName, fetchProfile } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { DiscoveryRail, type Shortlist, type ShortlistItem } from "./discovery-rail";
 import { FilterToolbar } from "./filter-toolbar";
+import { useInternshipMatching } from "./use-internship-matching";
 import { InternshipCard, InternshipCardSkeleton } from "./internship-card";
 import { InternshipDetails } from "./internship-details";
 import type { SaveState } from "./listing-parts";
@@ -80,6 +83,8 @@ export function InternshipDiscovery() {
   const [auth, setAuth] = useState<Auth>({ loading: true, userId: null, email: "" });
   const authUser = useRef<string | null>(null);
   const userId = auth.userId;
+  const matching = useInternshipMatching(userId);
+  const { getMatch, ready: matchingReady, error: matchingError, refresh: refreshMatching } = matching;
   const [profileName, setProfileName] = useState<{ userId: string; name: string } | null>(null);
 
   useEffect(() => {
@@ -116,7 +121,10 @@ export function InternshipDiscovery() {
 
   const savedOnly = state.savedOnly && Boolean(userId);
   /** "Saved only" needs an account: wait for the session, then ask the visitor to sign in. */
-  const needsAccount = state.savedOnly && !userId;
+  const bestMatch = state.sort === "best_match";
+  const needsAccount = (state.savedOnly || bestMatch) && !userId;
+  const waitingForMatching =
+    bestMatch && Boolean(userId) && !matchingReady && !matchingError;
   const resultsKey = JSON.stringify({
     search: state.search,
     location: state.location,
@@ -126,7 +134,7 @@ export function InternshipDiscovery() {
     sort: state.sort,
     page: state.page,
     savedOnly,
-    userId: savedOnly ? userId : null,
+    userId: savedOnly || bestMatch ? userId : null,
   });
 
   // ---- Listings ------------------------------------------------------------
@@ -135,11 +143,49 @@ export function InternshipDiscovery() {
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (needsAccount) return;
+    if (needsAccount || waitingForMatching) return;
     const controller = new AbortController();
     const parsed = JSON.parse(resultsKey) as InternshipFilters & { userId: string | null };
     async function load() {
       try {
+        if (parsed.sort === "best_match") {
+          if (!matchingReady) {
+            setResults({
+              key: resultsKey,
+              jobs: [],
+              count: 0,
+              error: "Personalized matching is unavailable. Please try again.",
+            });
+            return;
+          }
+
+          const allJobs = await fetchAllFilteredInternships(
+            parsed,
+            parsed.userId,
+            controller.signal
+          );
+
+          if (controller.signal.aborted) return;
+
+          const ranked = rankInternships(allJobs, getMatch);
+          const start = parsed.page * INTERNSHIP_PAGE_SIZE;
+          const jobs = ranked.slice(start, start + INTERNSHIP_PAGE_SIZE);
+
+          if (jobs.length === 0 && ranked.length > 0 && parsed.page > 0) {
+            replace({ page: 0 });
+            return;
+          }
+
+          setResults({
+            key: resultsKey,
+            jobs,
+            count: ranked.length,
+            error: null,
+          });
+
+          return;
+        }
+
         const { data, count, error } = await queryInternships(parsed, parsed.userId).abortSignal(
           controller.signal
         );
@@ -170,12 +216,25 @@ export function InternshipDiscovery() {
     }
     void load();
     return () => controller.abort();
-  }, [resultsKey, needsAccount, retry, replace]);
+  }, [
+    resultsKey,
+    needsAccount,
+    waitingForMatching,
+    matchingReady,
+    getMatch,
+    retry,
+    replace,
+  ]);
 
   const fresh = results.key === resultsKey;
   // While new results load, the previous ones stay on screen (dimmed) so the
   // feed doesn't flash empty on every keystroke.
-  const shown = needsAccount ? null : fresh || (results.key && !results.error) ? results : null;
+  const shown =
+    needsAccount || waitingForMatching || (bestMatch && !fresh)
+      ? null
+      : fresh || (results.key && !results.error)
+        ? results
+        : null;
   const updating = !needsAccount && !fresh;
   const listJob = (validSelection && shown?.jobs.find((job) => job.id === selectedId)) || null;
   const needsDetailFetch = validSelection && !listJob;
@@ -526,7 +585,7 @@ export function InternshipDiscovery() {
                 <div role="status" aria-live="polite">
                   {needsAccount ? (
                     <p className="text-sm font-semibold text-navy-900">
-                      Saved internships
+                      {bestMatch ? "Personalized matches" : "Saved internships"}
                     </p>
                   ) : !shown ? (
                     <p className="text-sm font-semibold text-navy-900">
@@ -552,7 +611,9 @@ export function InternshipDiscovery() {
                   <p className="mt-1 text-[11px] text-slate-500">
                     {state.sort === "deadline"
                       ? "Sorted by application deadline"
-                      : "Newest first"}{" "}
+                      : bestMatch
+                        ? "Best personalized matches first"
+                        : "Newest first"}{" "}
                     · Posted by employers · You apply on their site
                   </p>
                 </div>
@@ -586,8 +647,10 @@ export function InternshipDiscovery() {
                 ) : (
                   <EmptyState
                     icon={<Bookmark aria-hidden="true" />}
-                    title="Sign in to see your saved internships"
-                    description="Your shortlist is kept with your account. Log in, or keep browsing every published internship."
+                    title={bestMatch ? "Sign in to see your best matches" : "Sign in to see your saved internships"}
+                    description={bestMatch
+                      ? "Personalized ranking uses your profile and application preferences."
+                      : "Your shortlist is kept with your account. Log in, or keep browsing every published internship."}
                     action={
                       <div className="flex flex-wrap justify-center gap-2">
                         <ButtonLink href="/login" size="sm">
@@ -609,7 +672,10 @@ export function InternshipDiscovery() {
                     variant="secondary"
                     size="sm"
                     className="mt-4"
-                    onClick={() => setRetry((current) => current + 1)}
+                    onClick={() => {
+                      if (bestMatch && matchingError) refreshMatching();
+                      setRetry((current) => current + 1);
+                    }}
                   >
                     Try again
                   </Button>
@@ -651,6 +717,7 @@ export function InternshipDiscovery() {
                     {shown.jobs.map((job) => (
                       <li key={job.id}>
                         <InternshipCard
+                          match={matching.getMatch(job)}
                           job={job}
                           href={hrefFor({ job: job.id })}
                           selected={job.id === selectedId}
@@ -694,6 +761,7 @@ export function InternshipDiscovery() {
 
           {selectedId ? (
             <InternshipDetails
+              match={detailJob ? matching.getMatch(detailJob) : null}
               key={selectedId}
               job={detailJob}
               loading={detailLoading}

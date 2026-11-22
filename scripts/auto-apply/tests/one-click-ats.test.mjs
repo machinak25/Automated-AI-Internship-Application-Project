@@ -72,6 +72,9 @@ function harness(variant, { standing = STANDING, ai = null, approved = true, cli
     async getRun() { return structuredClone(run); },
     async updateRun(_i, patch) { if (FINAL.has(run.status) && run.status !== patch.status) return null; Object.assign(run, structuredClone(patch));
       if (patch.missing_questions?.length) asked.push(...patch.missing_questions.map(q => q.wording)); return structuredClone(run); },
+    async checkEligibility() {
+      return { allowed: true };
+    },
     async markSubmitAttempt() { if (run.submit_attempted_at || run.submit_clicks >= 3) return false; run.submit_attempted_at = new Date().toISOString(); run.submit_clicks++; return true; },
     async worker() { return { ...worker }; }, async setWorker(_i, p) { Object.assign(worker, p); },
     async clearBrowser(_i, id) { if (worker.cloud_id !== id) return false; worker.cloud_id = null; worker.cloud_expires_at = null; return true; },

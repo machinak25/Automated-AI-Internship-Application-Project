@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 import { connectCdp } from './pw-native.ts';
 import { browserUseCloud, safeLiveUrl } from './cloud.ts';
 import { supabaseDb } from './db.ts';
+import { checkSavedEligibility } from './matching-db.ts';
 import { workStep, closeCloud, ACTIVE, FINAL, type Config, type Run, type Telemetry } from './worker.ts';
 import { cleanStudentAnswer, STANDING_VERSION, type MissingQuestion } from './policy.ts';
 import { employerTarget, testTarget, TEST_VARIANTS, type RunTarget, type TestVariant } from './targets.ts';
@@ -160,6 +161,22 @@ async function startApply(req: Request, user: { id: string }) {
     const job = await admin.from('internships').select('*').eq('id', body.internshipId).eq('is_active', true).eq('is_approved', true).maybeSingle();
     if (job.error || !job.data) fail('internship_unavailable', 404);
     try { target = employerTarget(job.data!); } catch { fail('unsupported_application', 422); }
+
+    // Recalculate eligibility using saved applicant and employer data.
+    const eligibility = await checkSavedEligibility(
+      admin,
+      user.id,
+      job.data!,
+      'user_initiated'
+    );
+
+    if (!eligibility.allowed) {
+      fail(
+        eligibility.code,
+        eligibility.code === 'eligibility_unavailable' ? 503 : 409,
+        { message: eligibility.message }
+      );
+    }
   }
   // Duplicate check first (no quota used for an existing application).
   const existing = await admin.from('application_runs').select('id, status').eq('user_id', user.id).eq('target_key', target!.targetKey)
@@ -329,6 +346,20 @@ async function route(req: Request): Promise<Response> {
     // live: the provider's viewer, only while a challenge waits for this student. Never stored or logged.
     if (run.status !== 'captcha_required') fail('live_view_not_needed', 409);
     await limit([[`apply_live:${run.id}`, 30, 600]]);
+    if (run.kind === 'employer') {
+      const eligibility = await db.checkEligibility(run);
+
+      if (!eligibility.allowed) {
+        kick(run.id);
+
+        fail(
+          eligibility.code,
+          eligibility.code === 'eligibility_unavailable' ? 503 : 409,
+          { message: eligibility.message }
+        );
+      }
+    }
+
     const w = await db.worker(run.id);
     const s = w.cloud_id && w.cloud_id !== 'pending' ? await cloud().get(w.cloud_id).catch(() => null) : null;
     const url = s?.status === 'active' ? safeLiveUrl(s.liveUrl) : null;
