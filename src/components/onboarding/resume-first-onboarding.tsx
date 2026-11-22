@@ -11,7 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { saveProfile } from "@/lib/profile";
 import { ONBOARDING_STEP_COUNT, SECTION_META, missingAnswers } from "@/lib/setup";
 import { voiceAvailableFor } from "@/lib/voice-onboarding";
-import { GuidedQuestions } from "./guided-questions";
+import { OnboardingVoice } from "./onboarding-voice";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export function ResumeFirstOnboarding() {
@@ -43,7 +43,7 @@ export function ResumeFirstOnboarding() {
     {stage === "basics" && session.resumes.length > 0 && <OnboardingFlow skipResume onFinished={() => setStage("questions")} />}
     {stage === "questions" && session.resumes.length > 0 && <>
       <Notice tone="info">Resume-reviewed answers are already saved in these same sections. Answer every remaining question below. Eligibility, sponsorship and availability always need your own answers; where “Prefer not to answer” is offered, choosing it counts as an answer.</Notice>
-      {voiceOn ? <GuidedQuestions /> : <QuestionnaireEditor />}
+      {voiceOn ? <OnboardingVoice /> : <QuestionnaireEditor />}
       {!voiceOn && missing.length > 0 ? <Notice tone="info"><span className="block font-semibold">Still needed before you finish ({missing.length})</span>
         <ul className="mt-2 space-y-1">{missing.map(item => <li key={`${item.section}:${item.label}`}>
           <a href={item.href.slice(item.href.indexOf("#"))} className="underline">{SECTION_META[item.section].title}: {item.label}</a></li>)}</ul></Notice>

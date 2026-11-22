@@ -9,7 +9,7 @@ import { saveQuestionnaire, type QuestionnaireFields } from '@/lib/questionnaire
 import { remainingOnboardingQuestions, confirmedQuestionValue, GUIDED_QUESTION_COUNT, type GuidedQuestion } from '@/lib/onboarding-questions';
 import { VoiceOnboarding } from './voice-onboarding';
 
-function QuestionCard({question,readAloud,onReadAloud}:{question:GuidedQuestion;readAloud:boolean;onReadAloud:()=>void}){
+function QuestionCard({question,readAloud,onReadAloud,onSkip}:{question:GuidedQuestion;readAloud:boolean;onReadAloud:()=>void;onSkip?:()=>void}){
   const session=useSession();const [answer,setAnswer]=useState<string|string[]|boolean>('');
   const [saving,setSaving]=useState(false),[error,setError]=useState(''),[typing,setTyping]=useState(!question.voiceField);
   useEffect(()=>{
@@ -53,14 +53,17 @@ function QuestionCard({question,readAloud,onReadAloud}:{question:GuidedQuestion;
     </div>}
     <div className="mt-5 rounded-2xl bg-brand-50 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Your answer</p><p className="mt-1 break-words text-sm font-medium text-navy-900" aria-live="polite">{display||'Record an answer or choose “Type instead”.'}</p><p className="mt-2 text-xs leading-5 text-slate-500">Nothing is saved until you confirm. You can correct the answer first.</p></div>
     {error&&<Notice tone="error" className="mt-3">{error}</Notice>}
-    <Button type="button" className="mt-5" loading={saving} disabled={saving||display===''} onClick={()=>void confirm()}><Check className="size-4" aria-hidden="true"/>Confirm my answer</Button>
+    <div className="mt-5 flex flex-wrap items-center gap-2"><Button type="button" loading={saving} disabled={saving||display===''} onClick={()=>void confirm()}><Check className="size-4" aria-hidden="true"/>Confirm my answer</Button>
+      {onSkip&&<Button type="button" variant="ghost" disabled={saving} onClick={onSkip}>Skip for now</Button>}</div>
   </section>;
 }
-export function GuidedQuestions({showProgress=false}:{showProgress?:boolean}={}){const session=useSession();const[readAloud,setReadAloud]=useState(false);const remaining=remainingOnboardingQuestions(session);const answered=GUIDED_QUESTION_COUNT-remaining.length;
+export function GuidedQuestions({showProgress=false}:{showProgress?:boolean}={}){const session=useSession();const[readAloud,setReadAloud]=useState(false);const[deferred,setDeferred]=useState<Set<string>>(new Set());const remaining=remainingOnboardingQuestions(session);const answered=GUIDED_QUESTION_COUNT-remaining.length;
+  // 'Skip for now' moves a question to the end rather than dropping it, so nothing required is ever lost.
+  const ordered=[...remaining.filter(q=>!deferred.has(q.field)),...remaining.filter(q=>deferred.has(q.field))];
   if(!session.resumes.length)return <Notice tone="info">Upload your resume before answering the remaining questions.</Notice>;
   if(!remaining.length)return <Notice tone="success">All required answers are confirmed. You can finish setup below.</Notice>;
   return <div className="space-y-4">
     {showProgress&&<div><div className="flex items-center justify-between text-xs font-semibold text-slate-500"><span>Question {answered+1} of {GUIDED_QUESTION_COUNT}</span><span>{remaining.length} left</span></div><div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-500 transition-all" style={{width:`${Math.round((answered/GUIDED_QUESTION_COUNT)*100)}%`}}/></div></div>}
     <p role="status" className="text-sm text-slate-500">{remaining.length} remaining {remaining.length===1?'question':'questions'}. We skip answers already saved from your resume.</p>
-    <QuestionCard key={remaining[0].field} question={remaining[0]} readAloud={readAloud} onReadAloud={()=>setReadAloud(true)}/></div>;
+    <QuestionCard key={ordered[0].field} question={ordered[0]} readAloud={readAloud} onReadAloud={()=>setReadAloud(true)} onSkip={ordered.length>1?()=>setDeferred(d=>new Set(d).add(ordered[0].field)):undefined}/></div>;
 }
