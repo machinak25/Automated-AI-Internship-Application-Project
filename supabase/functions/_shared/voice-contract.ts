@@ -39,6 +39,43 @@ export function validateSuggestions(raw: unknown, transcript: string): VoiceSugg
     return {field,value,evidence:r.evidence};
   });
 }
+// Discrete experience items a free-form answer may mention. Saved to the existing profile_entries table.
+// Only student-stated facts: title/description/organization must be exact contiguous quotes; dates are never inferred.
+export const ENTRY_TYPES = ['work','internship','project','leadership','extracurricular','volunteer','accomplishment'] as const;
+export type VoiceEntryType = typeof ENTRY_TYPES[number];
+export type VoiceEntry = { entry_type: VoiceEntryType; title: string; organization: string | null; description: string | null; evidence: string };
+export const ENTRY_GROUP: Record<VoiceEntryType, string> = {
+  work: 'Experience and leadership', internship: 'Experience and leadership', leadership: 'Experience and leadership',
+  volunteer: 'Experience and leadership', extracurricular: 'Experience and leadership',
+  project: 'Projects and accomplishments', accomplishment: 'Projects and accomplishments',
+};
+export function validateEntries(raw: unknown, transcript: string): VoiceEntry[] {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw Error('invalid_suggestions');
+  if (raw.length > 12) throw Error('invalid_suggestions');
+  const t = transcript.toLowerCase();
+  const seen = new Set<string>();
+  return raw.map(row => {
+    if (!row || typeof row !== 'object') throw Error('invalid_suggestions');
+    const r = row as Record<string, unknown>;
+    const has = (v: unknown) => typeof v === 'string' && v.trim().length > 0 && v.length <= 2000 && t.includes(v.toLowerCase());
+    if (typeof r.entry_type !== 'string' || !(ENTRY_TYPES as readonly string[]).includes(r.entry_type)) throw Error('invalid_suggestions');
+    if (!has(r.title) || !has(r.evidence)) throw Error('invalid_suggestions');
+    if (r.description != null && !has(r.description)) throw Error('invalid_suggestions');
+    if (r.organization != null && !has(r.organization)) throw Error('invalid_suggestions');
+    const key = `${r.entry_type}|${String(r.title).trim().toLowerCase()}`;
+    if (seen.has(key)) throw Error('invalid_suggestions'); seen.add(key);
+    return { entry_type: r.entry_type as VoiceEntryType, title: String(r.title).trim(),
+      organization: r.organization != null ? String(r.organization).trim() : null,
+      description: r.description != null ? String(r.description).trim() : null, evidence: String(r.evidence) };
+  });
+}
+/** A profile_entries row from a confirmed voice entry: only stated fields; dates are never inferred. */
+export function entryInput(e: VoiceEntry) {
+  return { entry_type: e.entry_type, title: e.title.slice(0, 200), organization: e.organization ? e.organization.slice(0, 200) : null,
+    location: null, start_month: null, start_year: null, end_month: null, end_year: null, is_current: false,
+    description: e.description ? e.description.slice(0, 2000) : null };
+}
 export function voicePatches(rows: VoiceSuggestion[]) {
   const profile: Record<string,unknown> = {}, questionnaire: Record<string,unknown> = {};
   for (const r of rows) {

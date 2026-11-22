@@ -26,6 +26,7 @@ const QUESTIONS: GuidedQuestion[] = [
   {field:'earliest_start_date',group:'questionnaire',label:'Start date',prompt:'What is your earliest available start date? Say the month, day and year.',kind:'date',voiceField:'earliest_start_date'},
   {field:'hours_per_week',group:'questionnaire',label:'Hours per week',prompt:'How many hours per week are you available to work?',kind:'number',voiceField:'hours_per_week'},
 ];
+export const GUIDED_QUESTION_COUNT = QUESTIONS.length;
 export function remainingOnboardingQuestions(data:AccountData):GuidedQuestion[]{
   return QUESTIONS.filter(q=>{
     if(q.field==='full_name')return !fullNameOf(data.profile).trim();

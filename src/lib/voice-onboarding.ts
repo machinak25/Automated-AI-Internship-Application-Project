@@ -1,12 +1,12 @@
 import { supabase } from './supabase';
-import { validateSuggestions, VOICE_CONSENT, type VoiceSuggestion, type VoiceField } from '../../supabase/functions/_shared/voice-contract';
+import { validateSuggestions, validateEntries, VOICE_CONSENT, type VoiceSuggestion, type VoiceEntry, type VoiceField } from '../../supabase/functions/_shared/voice-contract';
 export const VOICE_ENABLED = process.env.NEXT_PUBLIC_VOICE_ONBOARDING_ENABLED === 'true';
 // Optional public allow-list (user ids are not secret). Empty = available to every account where the flag is on.
 const VOICE_ALLOWED_IDS = (process.env.NEXT_PUBLIC_VOICE_ALLOWED_USER_IDS ?? '').split(',').map(v=>v.trim().toLowerCase()).filter(Boolean);
 export function voiceAvailableFor(userId: string | null | undefined): boolean {
   return VOICE_ENABLED && Boolean(userId) && (VOICE_ALLOWED_IDS.length === 0 || VOICE_ALLOWED_IDS.includes(String(userId).toLowerCase()));
 }
-export async function requestVoiceSuggestions(audio: Blob, question?: VoiceField): Promise<{transcript:string;suggestions:VoiceSuggestion[]}> {
+export async function requestVoiceSuggestions(audio: Blob, question?: VoiceField): Promise<{transcript:string;suggestions:VoiceSuggestion[];entries:VoiceEntry[]}> {
   const {data}=await supabase.auth.getSession();if(!data.session)throw Error('Please sign in again.');
   const form=new FormData();form.set('audio',audio,'onboarding.wav');form.set('consent',VOICE_CONSENT);if(question)form.set('question',question);
   let res:Response;
@@ -14,7 +14,8 @@ export async function requestVoiceSuggestions(audio: Blob, question?: VoiceField
   const body=await res.json().catch(()=>({}));
   if(!res.ok){const messages:Record<string,string>={resume_required:'Upload your resume before answering by voice.',not_enabled:'Voice onboarding is not enabled yet. You can continue with the questionnaire.',daily_limit:'Voice usage is temporarily limited. Guided questions allow up to 25 attempts per day and six per minute. Please continue manually or try later.',sign_in_required:'Please sign in again.',no_speech:'No clear speech was found. Try a shorter recording in a quiet place.',invalid_audio:'This recording could not be read. Try again or use the questionnaire.'};throw Error(messages[body.error]??'Voice processing failed. Nothing was saved. Please use the questionnaire or try again.');}
   if(typeof body.transcript!=='string'||body.transcript.length>16000)throw Error('The voice service returned an invalid response. Nothing was saved.');
-  return {transcript:body.transcript,suggestions:validateSuggestions(body,body.transcript)};
+  const entries=question?[]:(Array.isArray(body.entries)?validateEntries(body.entries,body.transcript):[]);
+  return {transcript:body.transcript,suggestions:validateSuggestions(body,body.transcript),entries};
 }
 // Mono, 16 kHz, 16-bit PCM. The server independently verifies the header and three-minute sample limit.
 export function pcmWav(samples:Float32Array):Uint8Array {

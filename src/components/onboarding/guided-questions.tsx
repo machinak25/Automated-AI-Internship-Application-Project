@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { saveProfile, type Profile } from '@/lib/profile';
 import { saveQuestionnaire, type QuestionnaireFields } from '@/lib/questionnaire';
-import { remainingOnboardingQuestions, confirmedQuestionValue, type GuidedQuestion } from '@/lib/onboarding-questions';
+import { remainingOnboardingQuestions, confirmedQuestionValue, GUIDED_QUESTION_COUNT, type GuidedQuestion } from '@/lib/onboarding-questions';
 import { VoiceOnboarding } from './voice-onboarding';
 
 function QuestionCard({question,readAloud,onReadAloud}:{question:GuidedQuestion;readAloud:boolean;onReadAloud:()=>void}){
@@ -56,9 +56,11 @@ function QuestionCard({question,readAloud,onReadAloud}:{question:GuidedQuestion;
     <Button type="button" className="mt-5" loading={saving} disabled={saving||display===''} onClick={()=>void confirm()}><Check className="size-4" aria-hidden="true"/>Confirm my answer</Button>
   </section>;
 }
-export function GuidedQuestions(){const session=useSession();const[readAloud,setReadAloud]=useState(false);const remaining=remainingOnboardingQuestions(session);
+export function GuidedQuestions({showProgress=false}:{showProgress?:boolean}={}){const session=useSession();const[readAloud,setReadAloud]=useState(false);const remaining=remainingOnboardingQuestions(session);const answered=GUIDED_QUESTION_COUNT-remaining.length;
   if(!session.resumes.length)return <Notice tone="info">Upload your resume before answering the remaining questions.</Notice>;
   if(!remaining.length)return <Notice tone="success">All required answers are confirmed. You can finish setup below.</Notice>;
-  return <div className="space-y-4"><p role="status" className="text-sm text-slate-500">{remaining.length} remaining {remaining.length===1?'question':'questions'}. We skip answers already saved from your resume.</p>
+  return <div className="space-y-4">
+    {showProgress&&<div><div className="flex items-center justify-between text-xs font-semibold text-slate-500"><span>Question {answered+1} of {GUIDED_QUESTION_COUNT}</span><span>{remaining.length} left</span></div><div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-brand-500 transition-all" style={{width:`${Math.round((answered/GUIDED_QUESTION_COUNT)*100)}%`}}/></div></div>}
+    <p role="status" className="text-sm text-slate-500">{remaining.length} remaining {remaining.length===1?'question':'questions'}. We skip answers already saved from your resume.</p>
     <QuestionCard key={remaining[0].field} question={remaining[0]} readAloud={readAloud} onReadAloud={()=>setReadAloud(true)}/></div>;
 }

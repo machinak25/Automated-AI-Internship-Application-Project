@@ -17,6 +17,8 @@ import {
 import { confirmDiscard, useUnsavedGuard } from "@/lib/use-unsaved-guard";
 import { cn } from "@/lib/utils";
 import { SECTION_FORMS } from "./sections";
+import { VoiceQuestionnaire } from "./voice-questionnaire";
+import { voiceAvailableFor } from "@/lib/voice-onboarding";
 import { StatusDot } from "./status-badge";
 import { AnswerSources } from "@/components/resume/answer-sources";
 import { RESUME_PREFILL_ENABLED } from "@/lib/resume-prefill";
@@ -92,6 +94,7 @@ export function QuestionnaireEditor() {
       />
 
       <AnswerSources />
+      {voiceAvailableFor(session.userId) && <VoiceQuestionnaire />}
       {RESUME_PREFILL_ENABLED && <Card tone="sage" className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="max-w-xl">
           <h2 className="text-sm font-semibold text-navy-900">Start with your resume</h2>
