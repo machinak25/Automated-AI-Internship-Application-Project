@@ -16,7 +16,15 @@ export type ApplyRun = {
   id: string; internship_id: string | null; kind: "employer" | "controlled_test"; provider: string; company: string; title: string; location: string | null;
   application_url: string; status: RunStatus; stage: string; progress: { filled?: number; total?: number; missing?: number };
   missing_questions: MissingQuestion[]; answers: Record<string, { value: unknown; at: string }>; resume_name: string | null; error_code: string | null; message: string | null;
-  confirmation: { kind?: string; url?: string; text?: string; receipt?: string; receiptVerified?: boolean; verifiedAt?: string } | null;
+  confirmation: {
+  kind?: string;
+  url?: string;
+  text?: string;
+  receipt?: string;
+  receiptVerified?: boolean;
+  verifiedAt?: string;
+  verificationVersion?: number;
+} | null;
   submit_clicks: number; submitted_at: string | null; created_at: string; updated_at: string; finished_at: string | null;
 };
 export type Standing = { version: string; auto_submit: boolean; certify_accuracy: boolean; acknowledge_privacy: boolean; use_saved_legal_answers: boolean;

@@ -501,8 +501,12 @@ async function submitOnce(page: Page, run: Run, target: RunTarget, guard: { subm
 async function settle(outcome: Outcome, run: Run, target: RunTarget, page: Page, deps: Deps,
   save: (p: Record<string, unknown>) => Promise<Run>, left: () => number): Promise<StepResult> {
   const { db } = deps;
-  if (outcome.state === 'confirmed') {
-    const evidence: Record<string, unknown> = { ...outcome.evidence, verifiedAt: iso(Date.now()) };
+    if (outcome.state === 'confirmed') {
+    const evidence: Record<string, unknown> = {
+      ...outcome.evidence,
+      verifiedAt: iso(Date.now()),
+      verificationVersion: 2,
+    };
     if (run.kind === 'controlled_test') {
       // The controlled form's server keeps a receipt: the submission counts only if it really arrived with this résumé.
       const receipt = outcome.evidence.receipt ? await db.testReceipt(outcome.evidence.receipt) : null;
