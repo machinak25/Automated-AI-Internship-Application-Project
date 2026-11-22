@@ -26,7 +26,7 @@ const voice=args.includes('--voice-onboarding');
 const voiceUsers=(valueAfter('--voice-users')??'').split(',').map(v=>v.trim().toLowerCase()).filter(v=>/^[0-9a-f-]{36}$/.test(v)).join(',');
 const publicFile=valueAfter('--public-env')??(target==='test'?'.env.frontend-test.local':'.env.production-public.local');
 const withoutResume = args.includes('--without-resume-prefill'), googlePublic = args.includes('--google-public'), google = googlePublic || args.includes('--google');
-const dir = args.find((a,i) => !a.startsWith('--')&&!['--target','--public-env'].includes(args[i-1])) ?? 'out';
+const dir = args.find((a,i) => !a.startsWith('--')&&!['--target','--public-env','--voice-users'].includes(args[i-1])) ?? 'out';
 if (!/^out(-[a-z0-9-]+)?$/.test(dir)) { console.error('Output folder must be out or out-<name>.'); process.exit(1); }
 const fail = message => { console.error(`STOPPED: ${message}`); process.exit(1); };
 if(target==='test'&&dir==='out')fail('TEST builds must use a separate out-<name> output.');
