@@ -16,6 +16,7 @@ import { syntheticResumePdf } from '../../browser-use-test/autofill/synthetic-re
 import { resumeStudentOf } from '../../browser-use-test/autofill/synthetic-applyra-student.mjs';
 import { workStep, FINAL } from '../../../supabase/functions/apply/worker.ts';
 import { testTarget } from '../../../supabase/functions/apply/targets.ts';
+import { questionKey } from '../../../src/lib/answer-matching.ts';
 import { receive } from '../../../supabase/functions/apply-test-receiver/handler.ts';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -60,7 +61,7 @@ async function freshBrowser() {
   await blank.goto('about:blank'); await b.close();
 }
 
-function harness({ variant = 'auto', standing = STANDING, kind = 'controlled_test', employerSubmission = 'held', internshipId = null, approved = [] } = {}) {
+function harness({ variant = 'auto', standing = STANDING, kind = 'controlled_test', employerSubmission = 'held', internshipId = null, approved = [], library = [] } = {}) {
   const target = testTarget(variant, `${origin}/apply-test`, 'test');
   const run = { id: randomUUID(), user_id: randomUUID(), internship_id: internshipId, target_key: target.targetKey, kind, provider: target.provider,
     company: target.company, title: target.title, location: target.location, application_url: target.url, status: 'preparing', stage: 'queued',
@@ -88,6 +89,7 @@ function harness({ variant = 'auto', standing = STANDING, kind = 'controlled_tes
     async standing() { return standing; },
     async target() { return target; },
     async applicant() { return SYNTHETIC_APPLYRA_STUDENT; },
+    async answerLibrary() { return structuredClone(library); },
     async resume() { return { buffer: Buffer.from(RESUME), name: 'Synthetic-Resume.pdf', mimeType: 'application/pdf', sha256: sha(RESUME) }; },
     async testReceipt(id) { return receipts.get(id) ?? null; },
     async idleBrowsers() { return []; },
@@ -146,6 +148,68 @@ test('unanswered required question: pauses with exact wording, keeps the form, r
   assert.ok(receipts.get(run.confirmation.receipt).fields_present.includes('project'));
 });
 
+test('approved answer library: reuses a project answer', { timeout: 150_000 }, async () => {
+  await freshBrowser();
+
+  const answer = 'I built a student budgeting application that helped our club save time.';
+  const library = [{
+    id: randomUUID(),
+    question_text: 'What is one project you are proud of, and why?',
+    question_key: questionKey('What is one project you are proud of, and why?'),
+    answer_text: answer,
+    answer_kind: 'text',
+    scope: 'any_employer',
+    scope_value: null,
+    context: {},
+    provenance: 'student_written',
+    last_confirmed_at: new Date().toISOString(),
+  }];
+
+  const h = harness({ variant: 'question', library });
+  const run = await h.drive();
+
+  assert.equal(run.status, 'submitted', run.message);
+  assert.equal(run.missing_questions.length, 0);
+  assert.ok(receipts.get(run.confirmation.receipt).fields_present.includes('project'));
+  assert.ok(
+    Object.values(run.answers).some(a =>
+      a.source === 'approved_library' && a.value === answer
+    ),
+    'Approved answer should persist in application state'
+  );
+});
+
+test('approved answer library: blocks expired and employer-restricted answers', { timeout: 180_000 }, async () => {
+  const question = 'What is one project you are proud of, and why?';
+  const base = {
+    id: randomUUID(),
+    question_text: question,
+    question_key: questionKey(question),
+    answer_text: 'A student budgeting app that helped my club.',
+    answer_kind: 'text',
+    scope: 'any_employer',
+    scope_value: null,
+    context: {},
+    provenance: 'student_written',
+    last_confirmed_at: new Date().toISOString(),
+  };
+
+  for (const entry of [
+    { ...base, last_confirmed_at: '2024-01-01T00:00:00Z' },
+    { ...base, scope: 'employer', scope_value: 'Different Employer' },
+  ]) {
+    await freshBrowser();
+    const h = harness({ variant: 'question', library: [entry] });
+    const run = await h.drive();
+
+    assert.equal(run.status, 'needs_attention', run.message);
+    assert.equal(run.missing_questions.length, 1);
+    assert.match(run.missing_questions[0].wording, /What is one project you are proud of/);
+    assert.equal(run.submit_clicks, 0);
+    assert.ok(!Object.values(run.answers).some(a => a.source === 'approved_library'));
+  }
+});
+
 test('declaration not covered by standing permissions: asked with the employer’s exact wording, never ticked', { timeout: 120_000 }, async () => {
   await freshBrowser();
   const h = harness({ standing: { ...STANDING, certify_accuracy: false } });
@@ -171,6 +235,52 @@ test('legal answers are asked when the standing permission is off; real employer
   const held = harness({ kind: 'employer', employerSubmission: 'held' });
   const r2 = await held.drive();
   assert.equal(r2.status, 'needs_attention'); assert.equal(r2.error_code, 'submission_held'); assert.equal(r2.submit_clicks, 0);
+});
+
+test('approved answer library: cannot bypass legal or consent permissions', { timeout: 120_000 }, async () => {
+  await freshBrowser();
+
+  const questions = [
+    'Are you legally authorized to work in the United States?',
+    'Will you now or in the future require visa sponsorship to work in the United States?',
+    'I certify that the information in this application is true, accurate and complete.',
+  ];
+
+  const library = questions.map(question => ({
+    id: randomUUID(),
+    question_text: question,
+    question_key: questionKey(question),
+    answer_text: 'Yes',
+    answer_kind: 'text',
+    scope: 'any_employer',
+    scope_value: null,
+    context: {},
+    provenance: 'student_written',
+    last_confirmed_at: new Date().toISOString(),
+  }));
+
+  const h = harness({
+    library,
+    standing: {
+      ...STANDING,
+      use_saved_legal_answers: false,
+      certify_accuracy: false,
+    },
+  });
+
+  const run = await h.drive();
+
+  assert.equal(run.status, 'needs_attention', run.message);
+  assert.equal(run.submit_clicks, 0);
+
+  const categories = run.missing_questions.map(q => q.category);
+  assert.equal(categories.filter(c => c === 'legal').length, 2);
+  assert.ok(categories.includes('consent'));
+
+  assert.ok(
+    !Object.values(run.answers).some(a => a.source === 'approved_library'),
+    'Protected answers must never be reused from the library'
+  );
 });
 
 test('CAPTCHA: pauses for the student, then submits automatically once the student completes it', { timeout: 180_000 }, async t => {

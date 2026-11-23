@@ -1,3 +1,4 @@
+import { jobCountryOf, termFromTitle } from '../../../scripts/browser-use-test/real-forms/question-matcher.mjs';
 // One-click apply worker. Each call does a bounded slice of work on one run, then saves where it is:
 //   preparing/ready_to_resume -> applying (open form, fill, attach résumé) -> submit -> confirm -> submitted
 //   applying -> needs_attention (a required question has no truthful saved answer: asked in the In Progress tab)
@@ -16,6 +17,7 @@ import type { Cloud } from './cloud.ts';
 import type { EligibilityDecision } from './eligibility-policy.ts';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import type { Field, StudentAnswer } from './policy.ts';
+import { findLibraryAnswer, libraryAllowed, type LibraryEntry } from '../../../src/lib/answer-matching.ts';
 
 export const ACTIVE = ['preparing', 'applying', 'captcha_required', 'needs_attention', 'ready_to_resume'];
 export const FINAL = new Set(['submitted', 'failed', 'submission_uncertain', 'cancelled']);
@@ -48,6 +50,7 @@ export type Db = {
   target(run: Run): Promise<RunTarget>;
   checkEligibility(run: Run): Promise<EligibilityDecision>;
   applicant(userId: string, standing: Standing): Promise<unknown>;
+  answerLibrary(userId: string): Promise<LibraryEntry[]>;
   resume(userId: string, resumeId: string): Promise<ResumeFile>;
   testReceipt(id: string): Promise<{ id: string; resume_sha256: string | null; created_at: string; variant: string } | null>;
   /** Private, backend-only cost/timing telemetry for one run (read-modify-write under the run lease). */
@@ -263,11 +266,12 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
   // 6. Fill everything that has a truthful answer; collect what does not.
   await save({ status: 'applying', stage: 'filling', message: null, error_code: null });
   const data = await db.applicant(run.user_id, standing);
+  const library = await db.answerLibrary(run.user_id);
   const resume = await db.resume(run.user_id, run.resume_id);
   try {
     if (run.resume_sha256 && resume.sha256 !== run.resume_sha256)
       throw stop('resume_changed', 'needs_attention', 'Your résumé file changed after you clicked Apply. Nothing was submitted. Apply again to use the current file.');
-    const filled = await fillForm(page, run, target, data, standing, resume, save, left, deps);
+    const filled = await fillForm(page, run, target, data, standing, resume, save, left, deps, library);
     if (guard.blocked.size) await save({ progress: { ...run.progress, blockedHosts: [...guard.blocked] } });
     if (filled.yielded) return { chain: true, status: 'applying' };
     if (filled.uploadProblem) throw stop('resume_upload_failed', 'needs_attention', `${filled.uploadProblem} Nothing was submitted.`);
@@ -401,7 +405,7 @@ export function wordBudget(wording: string, maxLength?: number) {
   return Math.max(25, Math.min(fromWords * 0.9, Number.isFinite(fromChars) ? Math.floor(fromChars / 7) : Infinity, 150));
 }
 async function fillForm(page: Page, run: Run, target: RunTarget, data: unknown, standing: Standing, resume: ResumeFile,
-  save: (p: Record<string, unknown>) => Promise<Run>, left: () => number, deps: Deps): Promise<Filled> {
+  save: (p: Record<string, unknown>) => Promise<Run>, left: () => number, deps: Deps, library: LibraryEntry[]): Promise<Filled> {
   const done = new Set<string>(run.progress?.doneIds ?? []);
   const seen = new Set<string>(); const missing = new Map<string, MissingQuestion>();
   const failures: Record<string, number> = { ...(run.progress?.fillFailures as Record<string, number> ?? {}) };
@@ -418,6 +422,33 @@ async function fillForm(page: Page, run: Run, target: RunTarget, data: unknown, 
     const decisions = new Map<string, Decision>();
     const decideAll = () => { for (const f of fields) { const d = decide(f, data, target, standing, answers); decisions.set(d.id, d); } };
     decideAll();
+
+    // Reuse only current, approved, context-matching answers for ordinary questions.
+    // Never override an explicit run answer or any protected policy category.
+    let reused = false;
+    for (const d of decisions.values()) {
+      if (answers[d.id] || done.has(d.id) || d.action !== 'missing') continue;
+      if (!['input', 'essay'].includes(d.category)) continue;
+      if (!['text', 'textarea', 'select', 'radio-group', 'button-group'].includes(d.field.kind)) continue;
+      if (!libraryAllowed(d.wording)) continue;
+
+      const match = findLibraryAnswer(library, d.wording, {
+        employer: target.company,
+        jobCountry: jobCountryOf(target.location ?? ''),
+        facts: { term: termFromTitle(target.title) },
+        options: optionsOf(d.field),
+      });
+
+      if (match.status !== 'reuse') continue;
+      answers[d.id] = {
+        value: match.answer,
+        at: new Date().toISOString(),
+        source: 'approved_library',
+      };
+      reused = true;
+    }
+    if (reused) { await save({ answers }); decideAll(); }
+
     // Searchable dropdowns show no options until opened: read them only where an answer depends on them.
     const needChoices = fields.filter(f => f.kind === 'combobox' && !f.choices && (() => { const d = decisions.get(questionIdentity(f));
       return d && !seen.has(d.id) && !done.has(d.id) && (d.action === 'missing' || d.category === 'consent'

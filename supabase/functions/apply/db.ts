@@ -95,6 +95,14 @@ export function supabaseDb(admin: SupabaseClient, testForm: { url: string; env: 
       }
     },
 
+    async answerLibrary(userId) {
+      const r = await admin.from('answer_library')
+        .select('id, question_text, question_key, answer_text, answer_kind, scope, scope_value, context, provenance, source_label, last_confirmed_at')
+        .eq('user_id', userId)
+        .limit(500);
+      must(r, 'answer_library_read_failed');
+      return (r.data ?? []) as import('../../../src/lib/answer-matching.ts').LibraryEntry[];
+    },
     async applicant(userId, standing) {
       const data = await loadApplicant(admin, userId);
       if (standing.demographic_mode === 'use_saved') {
