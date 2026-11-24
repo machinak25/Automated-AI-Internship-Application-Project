@@ -7,10 +7,15 @@ export type MatchingListing = {
   opportunity_type: string;
 };
 import type { MatchingJob } from "./internship-matching.ts";
+import { detectInternshipCountry } from "./internship-country.ts";
 
 export function toMatchingJob(
   internship: MatchingListing
 ): MatchingJob {
+  const detection = detectInternshipCountry(
+    internship.location
+  );
+
   const workMode =
     internship.work_mode === "on-site"
       ? "on_site"
@@ -36,9 +41,12 @@ export function toMatchingJob(
     description: internship.description ?? "",
     location: internship.location,
 
-    // Employment country is not a structured field.
-    // Do not infer authorization jurisdiction.
-    countryCode: null,
+    // Only explicit country evidence is accepted.
+    // Inferred or ambiguous locations require review.
+    countryCode:
+      detection.confidence === "explicit"
+        ? detection.countryCode
+        : null,
 
     workMode,
 

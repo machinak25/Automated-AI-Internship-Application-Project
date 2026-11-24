@@ -33,6 +33,12 @@ import { rankInternships } from "@/lib/internship-ranking";
 import { displayName, fetchProfile } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import {
+  useApplyAccess,
+  startBatchApply,
+  ApplyApiError,
+  type BatchApplyResult,
+} from "@/lib/one-click-apply";
 import { DiscoveryRail, type Shortlist, type ShortlistItem } from "./discovery-rail";
 import { FilterToolbar } from "./filter-toolbar";
 import { useInternshipMatching } from "./use-internship-matching";
@@ -83,6 +89,84 @@ export function InternshipDiscovery() {
   const [auth, setAuth] = useState<Auth>({ loading: true, userId: null, email: "" });
   const authUser = useRef<string | null>(null);
   const userId = auth.userId;
+  const applyAccess = useApplyAccess();
+  const batchAllowed = Boolean(
+    userId &&
+    applyAccess?.allowed &&
+    applyAccess.ready &&
+    applyAccess.standing?.batch_apply_enabled
+  );
+
+  const [batchJobs, setBatchJobs] = useState<Internship[]>([]);
+  const [batchReview, setBatchReview] = useState(false);
+  const [batchResume, setBatchResume] = useState("");
+  const [batchConfirmed, setBatchConfirmed] = useState(false);
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchError, setBatchError] = useState("");
+  const [batchResults, setBatchResults] = useState<BatchApplyResult[]>([]);
+  const batchLock = useRef(false);
+  const batchGeneration = useRef(0);
+
+  async function executeBatch() {
+    if (!batchAllowed || !batchConfirmed || batchLock.current ||
+        !batchJobs.length || !batchResume) return;
+
+    batchLock.current = true;
+    const generation = batchGeneration.current;
+    setBatchBusy(true);
+    setBatchConfirmed(false);
+    setBatchError("");
+    setBatchResults([]);
+
+    try {
+      const response = await startBatchApply(
+        batchJobs.map(job => job.id),
+        batchResume
+      );
+
+      if (generation !== batchGeneration.current) return;
+
+      setBatchResults(response.results);
+      const started = new Set(
+        response.results.filter(item => item.ok)
+          .map(item => item.internshipId)
+      );
+      setBatchJobs(current =>
+        current.filter(job => !started.has(job.id))
+      );
+    } catch {
+      if (generation === batchGeneration.current)
+        setBatchError("Batch status could not be confirmed. Check In Progress before retrying.");
+    } finally {
+      batchLock.current = false;
+      setBatchBusy(false);
+    }
+  }
+
+
+  useEffect(() => {
+    batchGeneration.current += 1;
+    setBatchJobs([]);
+    setBatchReview(false);
+    setBatchConfirmed(false);
+    setBatchResume("");
+    setBatchResults([]);
+    setBatchError("");
+  }, [userId, batchAllowed]);
+
+  useEffect(() => {
+    setBatchConfirmed(false);
+  }, [batchJobs, batchResume]);
+
+  function toggleBatch(job: Internship) {
+    if (!batchAllowed || batchLock.current) return;
+    setBatchJobs(current => {
+      if (current.some(item => item.id === job.id))
+        return current.filter(item => item.id !== job.id);
+      if (current.length >= 10) return current;
+      return [...current, job];
+    });
+  }
   const matching = useInternshipMatching(userId);
   const { getMatch, ready: matchingReady, error: matchingError, refresh: refreshMatching } = matching;
   const [profileName, setProfileName] = useState<{ userId: string; name: string } | null>(null);
@@ -624,6 +708,142 @@ export function InternshipDiscovery() {
                 )}
               </div>
 
+              {batchAllowed && (batchJobs.length > 0 || batchResults.length > 0) && (
+                <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-navy-900">
+                        {batchJobs.length} of 10 internships selected
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Review your selections before applying.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="sm" disabled={batchBusy} onClick={() => {
+                        setBatchResults([]);
+                        setBatchError("");
+                        setBatchJobs([]);
+                        setBatchReview(false);
+                      }}>
+                        Clear
+                      </Button>
+                      <Button size="sm" onClick={() => setBatchReview(v => !v)}>
+                        {batchReview ? "Close review" : "Review batch"}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {batchReview && (
+                    <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                      <p className="text-sm font-semibold text-navy-900">
+                        Review selected internships
+                      </p>
+
+                      {batchJobs.map(job => (
+                        <div key={job.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium">{job.title}</p>
+                            <p className="text-xs text-slate-500">{job.company}</p>
+                          </div>
+                          <Button variant="ghost" size="sm" onClick={() => toggleBatch(job)}>
+                            Remove
+                          </Button>
+                        </div>
+                      ))}
+
+                      <p className="text-xs text-slate-500">
+                        Aplyvio checks each application individually.
+                        Applications requiring additional information may pause for your review.
+                      </p>
+
+                      {batchJobs.length > 0 && (
+                        <div className="space-y-3 border-t border-slate-200 pt-3">
+                          <label className="block text-sm font-medium">
+                            Résumé for this batch
+                            <select
+                              value={batchResume}
+                              disabled={batchBusy}
+                              onChange={e => setBatchResume(e.target.value)}
+                              className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"
+                            >
+                              <option value="">Select a résumé</option>
+                              {applyAccess?.allowed && applyAccess.resumes.map(resume => (
+                                <option key={resume.id} value={resume.id}>
+                                  {resume.name}{resume.isDefault ? " (Default)" : ""}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <label className="flex items-start gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={batchConfirmed}
+                              disabled={batchBusy}
+                              onChange={e => setBatchConfirmed(e.target.checked)}
+                              className="mt-1"
+                            />
+                            I authorize Aplyvio to complete and submit applications
+                            to these selected internships using my chosen résumé
+                            and approved application information.
+                          </label>
+
+                          <Button
+                            disabled={batchBusy || !batchConfirmed || !batchResume}
+                            onClick={executeBatch}
+                          >
+                            {batchBusy
+                              ? "Starting applications..."
+                              : `Apply to ${batchJobs.length} selected internships`}
+                          </Button>
+                        </div>
+                      )}
+
+                      {batchError && (
+                        <Notice tone="error">{batchError}</Notice>
+                      )}
+
+                      {batchResults.length > 0 && (
+                        <div className="space-y-2 border-t border-slate-200 pt-3">
+                          <p className="text-sm font-semibold">Batch results</p>
+                          <p className="text-sm text-slate-600">
+                            {batchResults.filter(item => item.ok).length} started ·{" "}
+                            {batchResults.filter(item => !item.ok).length} not started
+                          </p>
+
+                          {batchResults.map(item => (
+                            <div key={item.internshipId} className="rounded-lg border p-3 text-sm">
+                              {item.ok ? (
+                                <>
+                                  <p className="font-medium">{item.run.title}</p>
+                                  <p className="text-xs text-slate-500">{item.run.company}</p>
+                                  <p className="text-green-700">Application started</p>
+                                </>
+                              ) : (
+                                <>
+                                  <p className="font-medium">
+                                    {batchJobs.find(job => job.id === item.internshipId)?.title ?? "Internship"}
+                                  </p>
+                                  <p className="text-red-600">
+                                    {new ApplyApiError(item.error).message}
+                                  </p>
+                                </>
+                              )}
+                            </div>
+                          ))}
+
+                          <p className="text-xs text-slate-500">
+                            Started applications are not necessarily submitted.
+                            Check In Progress for their latest status.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {(saveError || bookmarkError) && (
                 <div className="mb-4">
                   <Notice tone="error">{saveError || bookmarkError}</Notice>
@@ -717,6 +937,9 @@ export function InternshipDiscovery() {
                     {shown.jobs.map((job) => (
                       <li key={job.id}>
                         <InternshipCard
+                          batchSelected={batchJobs.some(item => item.id === job.id)}
+                          batchDisabled={batchJobs.length >= 10 && !batchJobs.some(item => item.id === job.id)}
+                          onToggleBatch={batchAllowed ? () => toggleBatch(job) : undefined}
                           match={matching.getMatch(job)}
                           job={job}
                           href={hrefFor({ job: job.id })}

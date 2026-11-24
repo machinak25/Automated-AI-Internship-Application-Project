@@ -137,3 +137,55 @@ test('0013: AI-answer opt-in defaults OFF, telemetry is backend-only, re-runnabl
   assert.deepEqual((await L.asService(() => q('select telemetry from public.application_run_workers'))).rows[0].telemetry, {});
   await assert.rejects(L.asService(() => q(`update public.application_run_workers set telemetry = '[]'::jsonb`)), /check/);
 });
+
+test('0014: application modes default safely and enforce limits', async () => {
+  const L = await fresh();
+  const q = (t, p) => L.db.query(t, p);
+
+  await L.db.exec(await sql('0012_one_click_apply'));
+
+  await L.asStudent(A, () => q(
+    "insert into public.apply_authorizations(user_id, version, auto_submit) values ($1, 'one-click-apply-v1', true)", [A]
+  ));
+
+  await L.db.exec(await sql('0014_application_modes'));
+  await L.db.exec(await sql('0014_application_modes'));
+
+  const auth = (await q(
+    'select batch_apply_enabled, automatic_apply_enabled, automatic_daily_limit from public.apply_authorizations where user_id = $1', [A]
+  )).rows[0];
+
+  assert.equal(auth.batch_apply_enabled, false);
+  assert.equal(auth.automatic_apply_enabled, false);
+  assert.equal(auth.automatic_daily_limit, 3);
+
+  for (const limit of [0, -1, 11]) {
+    await assert.rejects(
+      L.asStudent(A, () => q(
+        'update public.apply_authorizations set automatic_daily_limit = $1 where user_id = $2',
+        [limit, A]
+      )), /check/
+    );
+  }
+
+  const run = await L.asService(() => q(
+    `insert into public.application_runs(${RUN_COLS})
+     values ($1, 'mode-test', 'employer', 'lever', 'X', 'Intern', 'https://jobs.lever.co/x/1', 'preparing')
+     returning application_mode, batch_id`, [A]
+  ));
+
+  assert.equal(run.rows[0].application_mode, 'manual');
+  assert.equal(run.rows[0].batch_id, null);
+
+  await assert.rejects(
+    L.asService(() => q(
+      "update public.application_runs set application_mode = 'invalid' where user_id = $1", [A]
+    )), /check/
+  );
+
+  await assert.rejects(
+    L.asStudent(A, () => q(
+      "update public.application_runs set application_mode = 'automatic'"
+    )), /permission denied/
+  );
+});

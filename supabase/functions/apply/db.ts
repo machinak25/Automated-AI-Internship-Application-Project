@@ -88,7 +88,9 @@ export function supabaseDb(admin: SupabaseClient, testForm: { url: string; env: 
           admin,
           run.user_id,
           r.data,
-          'user_initiated'
+          run.application_mode === 'automatic'
+            ? 'autopilot'
+            : 'user_initiated'
         );
       } catch {
         return eligibilityDecision(null);

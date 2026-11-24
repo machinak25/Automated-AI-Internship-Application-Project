@@ -36,6 +36,9 @@ function publicationLabel(value: string | null, firstSeen: string) {
 }
 
 type InternshipCardProps = {
+  batchSelected?: boolean;
+  batchDisabled?: boolean;
+  onToggleBatch?: () => void;
   match?: MatchResult | null;
   job: Internship;
   href: string;
@@ -46,7 +49,7 @@ type InternshipCardProps = {
 };
 
 /** Wide employer-led cards adapt to the feed's width, including split-view mode. */
-export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen, match }: InternshipCardProps) {
+export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen, match, batchSelected, batchDisabled, onToggleBatch }: InternshipCardProps) {
   const { requirements, pay } = useMemo(() => ({
     requirements: findRequirements(parseDescription(job.description)),
     pay: statedPay(job.description),
@@ -63,6 +66,16 @@ export function InternshipCard({ job, href, selected, save, onToggleSave, onOpen
     )}>
       {selected && <div aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-brand-600"/>}
       <div className="flex items-start gap-3 px-4 pt-4">
+        {onToggleBatch && (
+          <input
+            type="checkbox"
+            checked={Boolean(batchSelected)}
+            disabled={batchDisabled}
+            onChange={onToggleBatch}
+            aria-label={`Select ${job.title} at ${job.company} for batch application`}
+            className="relative z-10 mt-3 size-4 shrink-0 cursor-pointer accent-brand-600 disabled:cursor-not-allowed"
+          />
+        )}
         <CompanyMark company={job.company} boardId={job.board_id} className="size-10 rounded-lg text-sm" />
         <div className="min-w-0 flex-1">
           <p className="break-words text-[12px] font-medium leading-5 text-slate-500">{job.company}</p>

@@ -12,7 +12,11 @@ export type MissingQuestion = {
   id: string; wording: string; kind: string; required: boolean; options: string[]; category: string; reason: string;
   proposed?: string | boolean | null; reusable: boolean;
 };
+export type ApplicationMode = "manual" | "batch" | "automatic";
+
 export type ApplyRun = {
+  application_mode?: ApplicationMode;
+  batch_id?: string | null;
   id: string; internship_id: string | null; kind: "employer" | "controlled_test"; provider: string; company: string; title: string; location: string | null;
   application_url: string; status: RunStatus; stage: string; progress: { filled?: number; total?: number; missing?: number };
   missing_questions: MissingQuestion[]; answers: Record<string, { value: unknown; at: string }>; resume_name: string | null; error_code: string | null; message: string | null;
@@ -27,7 +31,10 @@ export type ApplyRun = {
 } | null;
   submit_clicks: number; submitted_at: string | null; created_at: string; updated_at: string; finished_at: string | null;
 };
-export type Standing = { version: string; auto_submit: boolean; certify_accuracy: boolean; acknowledge_privacy: boolean; use_saved_legal_answers: boolean;
+export type Standing = {
+  batch_apply_enabled?: boolean;
+  automatic_apply_enabled?: boolean;
+  automatic_daily_limit?: number; version: string; auto_submit: boolean; certify_accuracy: boolean; acknowledge_privacy: boolean; use_saved_legal_answers: boolean;
   demographic_mode: "leave_blank" | "use_saved" | "decline"; ai_written_answers?: boolean; approved_at?: string };
 export type ApplyAccess = { allowed: true; ready: boolean; profile: { complete: boolean; missing: string[] }; resumes: { id: string; name: string; isDefault: boolean }[];
   primaryResumeId: string | null; standing: Standing | null; employerSubmission: "held" | "enabled"; aiAnswersAvailable?: boolean } | { allowed: false; reason: string };
@@ -107,3 +114,23 @@ export const PROFILE_FIELD_LABEL: Record<string, string> = {
   major: "major", graduation_year: "graduation year", onboarding: "onboarding",
 };
 export const formatWhen = (iso: string | null) => iso ? new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
+
+export type BatchApplyResult =
+  | { internshipId: string; ok: true; run: ApplyRun }
+  | { internshipId: string; ok: false; error: string };
+
+export type BatchApplyResponse = {
+  batchId: string;
+  results: BatchApplyResult[];
+};
+
+export async function startBatchApply(
+  internshipIds: string[],
+  resumeId?: string
+): Promise<BatchApplyResponse> {
+  return applyRequest<BatchApplyResponse>("/batch", {
+    internshipIds,
+    resumeId,
+  });
+}

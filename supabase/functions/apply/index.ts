@@ -15,6 +15,9 @@ import { connectCdp } from './pw-native.ts';
 import { browserUseCloud, safeLiveUrl } from './cloud.ts';
 import { supabaseDb } from './db.ts';
 import { checkSavedEligibility } from './matching-db.ts';
+import { selectAutomaticInternships } from './automatic-selection.ts';
+import { loadApplicant } from '../../../scripts/auto-apply/applicant.mjs';
+
 import { workStep, closeCloud, ACTIVE, FINAL, type Config, type Run, type Telemetry } from './worker.ts';
 import { cleanStudentAnswer, STANDING_VERSION, type MissingQuestion } from './policy.ts';
 import { employerTarget, testTarget, TEST_VARIANTS, type RunTarget, type TestVariant } from './targets.ts';
@@ -36,6 +39,9 @@ const TEST_FORM = { url: env('APPLY_TEST_FORM_URL', 'https://aplyvio.com/apply-t
 const RECEIVER_HOST = `${TEST_FORM.env === 'test' ? 'fuhcepacsnnqfovlhkof' : 'hkwrkcaktrfwistwdclo'}.supabase.co`;
 const num = (k: string, d: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number(env(k, String(d))) || d));
 const CONFIG: Config = {
+  automaticApplyEnabled:
+    env('APPLY_AUTOMATIC_ENABLED') === 'true',
+
   budgetMs: num('APPLY_STEP_BUDGET_MS', 110_000, 30_000, 130_000), browserMinutes: num('APPLY_BROWSER_MINUTES', 12, 3, 30),
   globalBrowsers: num('APPLY_GLOBAL_BROWSERS', 2, 1, 5), maxBrowsersPerRun: num('APPLY_BROWSERS_PER_RUN', 3, 1, 5), maxSteps: 30,
   minutesPerUserDay: num('APPLY_MINUTES_USER_DAY', 120, 10, 600), minutesGlobalDay: num('APPLY_MINUTES_GLOBAL_DAY', 180, 10, 2000),
@@ -51,6 +57,9 @@ const CONFIG: Config = {
 };
 /** Real-employer submission on the student's own click (verified Supabase user id, never an e-mail from the browser). */
 const submitsOnClick = (userId: string) => CONFIG.employerSubmission === 'enabled' || Boolean(CONFIG.employerSubmitUsers?.has(userId));
+const AUTOMATIC_APPLY_ENABLED =
+  Deno.env.get('APPLY_AUTOMATIC_ENABLED') === 'true';
+
 const DAILY_APPLIES = num('APPLY_DAILY_APPLIES_PER_USER', 10, 1, 100);
 // No implicit members: both API requests and background worker steps fail closed outside this pilot scope.
 const db = supabaseDb(admin, TEST_FORM, pilotUsers(env('APPLY_ALLOWED_USER_IDS')));
@@ -145,10 +154,30 @@ async function readiness(userId: string) {
     standing: ok ? standing : null, ready: missing.length === 0 && list.length > 0 && Boolean(ok) };
 }
 
-async function startApply(req: Request, user: { id: string }) {
+async function startApply(req: Request, user: { id: string }, batchId: string | null = null) {
   const body = await req.json().catch(() => ({}));
   const r = await readiness(user.id);
   if (!r.standing) fail('authorization_required', 409);
+
+  const mode = body.mode === undefined ? 'manual' : body.mode;
+
+  if (mode !== 'manual' && mode !== 'batch' && mode !== 'automatic')
+    fail('invalid_application_mode', 400);
+
+  if (mode === 'batch' && r.standing!.batch_apply_enabled !== true)
+    fail('batch_authorization_missing', 403);
+
+  if (mode === 'batch' && !batchId)
+    fail('batch_endpoint_required', 400);
+
+  if (mode !== 'batch' && batchId)
+    fail('invalid_application_mode', 400);
+
+  if (mode === 'automatic')
+    fail('automatic_scheduler_required', 403);
+
+  if (mode !== 'manual' && typeof body.test === 'string')
+    fail('invalid_application_mode', 400);
   if (!r.profile.complete) fail('profile_incomplete', 409, { missing: r.profile.missing });
   if (!r.resumes.length) fail('resume_required', 409);
   const resumeId = typeof body.resumeId === 'string' ? body.resumeId : r.primaryResumeId;
@@ -195,6 +224,8 @@ async function startApply(req: Request, user: { id: string }) {
   const t = target!;
   const ins = await admin.from('application_runs').insert({ user_id: user.id, internship_id: t.internshipId, target_key: t.targetKey, kind: t.kind,
     provider: t.provider, company: t.company.slice(0, 300), title: t.title.slice(0, 500), location: t.location?.slice(0, 500) ?? null, application_url: t.url,
+    application_mode: mode,
+    batch_id: batchId,
     status: 'preparing', stage: 'queued', resume_id: rec.data!.id, resume_name: rec.data!.file_name, resume_sha256: resumeSha,
     // This click is the authorization to submit THIS posting, for accounts allowed to submit to real employers.
     progress: t.kind === 'employer' && submitsOnClick(user.id) ? { clickAuthorizedSubmission: true } : {} }).select('*').single();
@@ -207,7 +238,7 @@ async function startApply(req: Request, user: { id: string }) {
   try {
     if (w.error) fail('application_not_started', 503);
     // Durable record of the click's authorization before anything is sent anywhere.
-    await consent(user.id, run.id, 'apply_authorization', run, { authorizedBy: 'apply_button_click', autoSubmit: true, kind: t.kind,
+    await consent(user.id, run.id, 'apply_authorization', run, { authorizedBy: mode === 'batch' ? 'batch_approval' : 'apply_button_click', autoSubmit: true, kind: t.kind,
       resume: { id: rec.data!.id, sha256: resumeSha }, standing: { version: r.standing!.version, certifyAccuracy: r.standing!.certify_accuracy,
         acknowledgePrivacy: r.standing!.acknowledge_privacy, useSavedLegalAnswers: r.standing!.use_saved_legal_answers, demographicMode: r.standing!.demographic_mode,
         approvedAt: r.standing!.approved_at }, employerSubmission: t.kind === 'employer' ? (submitsOnClick(user.id) ? 'authorized_by_this_click' : CONFIG.employerSubmission) : 'test_form' });
@@ -215,6 +246,270 @@ async function startApply(req: Request, user: { id: string }) {
   kick(run.id);
   log('apply_started', { kind: t.kind, provider: t.provider });
   return publicRun(run);
+}
+
+async function startAutomatic(userId: string, internshipId: string) {
+  if (!ENABLED || !AUTOMATIC_APPLY_ENABLED) return null;
+
+  if (await db.access(userId) !== 'allowed') return null;
+
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error || !data.user?.email_confirmed_at ||
+      data.user.is_anonymous) return null;
+
+  const r = await readiness(userId);
+
+  if (!r.ready || !r.primaryResumeId ||
+      !r.standing?.automatic_apply_enabled) return null;
+
+  const job = await admin.from('internships')
+    .select('*')
+    .eq('id', internshipId)
+    .eq('is_active', true)
+    .eq('is_approved', true)
+    .eq('opportunity_type', 'internship')
+    .maybeSingle();
+
+  if (job.error || !job.data) return null;
+
+  if (job.data.application_deadline != null) {
+    const deadline = Date.parse(job.data.application_deadline);
+    if (!Number.isFinite(deadline) || deadline <= Date.now())
+      return null;
+  }
+
+  const eligibility = await checkSavedEligibility(
+    admin, userId, job.data, 'autopilot'
+  );
+
+  if (!eligibility.allowed) return null;
+
+  let target: RunTarget;
+
+  try {
+    target = employerTarget(job.data);
+  } catch {
+    return null;
+  }
+
+  const rec = await admin.from('resumes')
+    .select('id, file_name, storage_path, file_size, mime_type')
+    .eq('id', r.primaryResumeId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (rec.error || !rec.data ||
+      !String(rec.data.storage_path).startsWith(userId + '/'))
+    return null;
+
+  const file = await admin.storage.from('resumes')
+    .download(rec.data.storage_path);
+
+  if (file.error || !file.data) return null;
+
+  const bytes = Buffer.from(await file.data.arrayBuffer());
+  let resumeSha: string;
+
+  try {
+    verifyResumeBytes(rec.data, bytes);
+    resumeSha = sha256Hex(bytes);
+  } catch {
+    return null;
+  } finally {
+    bytes.fill(0);
+  }
+
+  const created = await admin.rpc('create_automatic_application', {
+    p_user: userId,
+    p_job: internshipId,
+    p_resume: rec.data.id,
+    p_sha: resumeSha,
+    p_provider: target.provider,
+    p_company: target.company,
+    p_title: target.title,
+    p_location: target.location ?? null,
+    p_url: target.url,
+    p_origin: new URL(target.url).origin,
+    p_daily_limit: Math.floor(DAILY_APPLIES)
+  });
+
+  if (created.error) {
+    log('automatic_creation_failed');
+    return null;
+  }
+
+  if (typeof created.data !== 'string') return null;
+
+  log('automatic_application_created');
+  return created.data;
+}
+
+async function scheduleAutomatic(): Promise<number> {
+  if (!ENABLED || !AUTOMATIC_APPLY_ENABLED) return 0;
+
+  const minute = Math.floor(Date.now() / 60_000);
+
+  const userCount = await admin.from('apply_authorizations')
+    .select('user_id', { count: 'exact', head: true })
+    .eq('auto_submit', true)
+    .eq('automatic_apply_enabled', true)
+    .eq('version', STANDING_VERSION);
+
+  if (userCount.error || !userCount.count) return 0;
+
+  const userPageSize = 25;
+  const userPage = minute % Math.ceil(userCount.count / userPageSize);
+  const userStart = userPage * userPageSize;
+
+  const users = await admin.from('apply_authorizations')
+    .select('user_id, automatic_daily_limit')
+    .eq('auto_submit', true)
+    .eq('automatic_apply_enabled', true)
+    .eq('version', STANDING_VERSION)
+    .order('user_id')
+    .range(userStart, userStart + userPageSize - 1);
+
+  if (users.error || !users.data) return 0;
+
+  const jobCount = await admin.from('internships')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true)
+    .eq('is_approved', true)
+    .eq('opportunity_type', 'internship');
+
+  if (jobCount.error || !jobCount.count) return 0;
+
+  const jobPageSize = 500;
+  const jobPages = Math.ceil(jobCount.count / jobPageSize);
+  const jobPage = Math.floor(
+    minute / Math.ceil(userCount.count / userPageSize)
+  ) % jobPages;
+  const jobStart = jobPage * jobPageSize;
+
+  const jobs = await admin.from('internships')
+    .select('*')
+    .eq('is_active', true)
+    .eq('is_approved', true)
+    .eq('opportunity_type', 'internship')
+    .order('id')
+    .range(jobStart, jobStart + jobPageSize - 1);
+
+  if (jobs.error || !jobs.data) return 0;
+
+  let created = 0;
+
+  const offset = minute % Math.max(users.data.length, 1);
+  const orderedUsers = [
+    ...users.data.slice(offset),
+    ...users.data.slice(0, offset)
+  ];
+
+  for (const user of orderedUsers) {
+    if (created >= 5) break;
+
+    try {
+      if (await db.access(user.user_id) !== 'allowed')
+        continue;
+
+      const applicant = await loadApplicant(admin, user.user_id);
+
+      const applied = new Set<string>();
+      const candidateIds = jobs.data.map(job => job.id);
+      let historyFailed = false;
+
+      for (let i = 0; i < candidateIds.length; i += 50) {
+        const ids = candidateIds.slice(i, i + 50);
+
+        const previous = await admin.from('application_runs')
+          .select('internship_id')
+          .eq('user_id', user.user_id)
+          .eq('kind', 'employer')
+          .in('internship_id', ids);
+
+        if (previous.error) {
+          historyFailed = true;
+          break;
+        }
+
+        for (const row of previous.data ?? []) {
+          if (typeof row.internship_id === 'string')
+            applied.add(row.internship_id);
+        }
+      }
+
+      if (historyFailed) continue;
+
+      const selected = selectAutomaticInternships(
+        applicant,
+        jobs.data,
+        applied,
+        Math.min(user.automatic_daily_limit, 5 - created)
+      );
+
+      for (const job of selected) {
+        if (created >= 5) break;
+
+        const runId = await startAutomatic(user.user_id, job.id);
+
+        if (runId) {
+          created++;
+          await kick(runId);
+        }
+      }
+    } catch {
+      log('automatic_scheduler_user_failed');
+    }
+  }
+
+  return created;
+}
+
+async function startBatch(req: Request, user: { id: string }) {
+  const body = await req.json().catch(() => ({}));
+  const ids = body.internshipIds;
+
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 10)
+    fail('invalid_batch_size', 400);
+
+  if (!ids.every((id: unknown) => typeof id === 'string' &&
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)))
+    fail('invalid_internship', 400);
+
+  if (new Set(ids).size !== ids.length)
+    fail('duplicate_batch_internships', 400);
+
+  const r = await readiness(user.id);
+
+  if (!r.standing || r.standing.batch_apply_enabled !== true)
+    fail('batch_authorization_missing', 403);
+
+  const batchId = crypto.randomUUID();
+  const results = [];
+
+  for (const internshipId of ids) {
+    try {
+      const itemRequest = new Request(req.url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          internshipId,
+          resumeId: body.resumeId,
+          mode: 'batch'
+        })
+      });
+
+      const run = await startApply(itemRequest, user, batchId);
+      results.push({ internshipId, ok: true, run });
+    } catch (e) {
+      results.push({
+        internshipId,
+        ok: false,
+        error: e instanceof HttpError ? e.message : 'operation_failed'
+      });
+    }
+  }
+
+  return { batchId, results };
 }
 
 async function saveAnswers(req: Request, user: { id: string }, run: Run) {
@@ -324,7 +619,19 @@ async function route(req: Request): Promise<Response> {
       }
     }
     await Promise.all(due.map(x => kick(x.run_id)));
-    return new Response(JSON.stringify({ kicked: due.length }), { headers: { 'content-type': 'application/json' } });
+
+    let automaticCreated = 0;
+
+    try {
+      automaticCreated = await scheduleAutomatic();
+    } catch {
+      log('automatic_scheduler_failed');
+    }
+
+    return new Response(JSON.stringify({
+      kicked: due.length,
+      automaticCreated
+    }), { headers: { 'content-type': 'application/json' } });
   }
 
   if (req.method === 'GET' && path === '/access') {
@@ -338,6 +645,11 @@ async function route(req: Request): Promise<Response> {
     return json(req, { allowed: true, ...(await readiness(data.user.id)), employerSubmission: submitsOnClick(data.user.id) ? 'enabled' : CONFIG.employerSubmission, aiAnswersAvailable: CONFIG.aiAnswers });
   }
   if (req.method === 'POST' && path === '/apply') { const user = await student(req); return json(req, { run: await startApply(req, user) }); }
+
+  if (req.method === 'POST' && path === '/batch') {
+    const user = await student(req);
+    return json(req, await startBatch(req, user));
+  }
 
   const m = /^\/runs\/([a-f0-9-]{36})\/(answers|retry|cancel|kick|live)$/.exec(path);
   if (req.method === 'POST' && m) {

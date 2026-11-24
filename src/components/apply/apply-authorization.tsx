@@ -7,7 +7,11 @@ import { supabase } from '@/lib/supabase';
 import type { Standing } from '@/lib/one-click-apply';
 
 const VERSION = 'one-click-apply-v1';
-const DEFAULTS: Standing = { version: VERSION, auto_submit: false, certify_accuracy: false, acknowledge_privacy: false, use_saved_legal_answers: false, demographic_mode: 'leave_blank' };
+const DEFAULTS: Standing = {
+  batch_apply_enabled: false,
+  automatic_apply_enabled: false,
+  automatic_daily_limit: 3,
+  version: VERSION, auto_submit: false, certify_accuracy: false, acknowledge_privacy: false, use_saved_legal_answers: false, demographic_mode: 'leave_blank' };
 
 /**
  * Standing permissions for one-click apply, granted during profile setup (never during an application).
@@ -29,6 +33,9 @@ export function ApplyAuthorizationPanel({ userId, onSaved, compact = false, aiAv
   async function save() {
     setBusy(true); setMessage(null);
     const { ai_written_answers, ...rest } = form;
+    rest.batch_apply_enabled = Boolean(form.auto_submit && form.batch_apply_enabled);
+    rest.automatic_apply_enabled = Boolean(form.auto_submit && form.automatic_apply_enabled);
+    rest.automatic_daily_limit = Math.max(1, Math.min(10, Math.trunc(form.automatic_daily_limit || 3)));
     const row = { ...rest, ...(aiAvailable ? { ai_written_answers: Boolean(ai_written_answers) } : {}), user_id: userId, version: VERSION, approved_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     const { data, error } = await supabase.from('apply_authorizations').upsert(row).select('*').single();
     setBusy(false);
@@ -55,6 +62,25 @@ export function ApplyAuthorizationPanel({ userId, onSaved, compact = false, aiAv
       <div className="mt-4 space-y-2.5">
         {box('auto_submit', 'Complete and submit applications when I click Apply with Aplyvio',
           'Aplyvio fills the employer’s form with my saved profile, the résumé I choose, my questionnaire answers and the declarations below, then submits it. Each click covers only that one application.')}
+        {box('batch_apply_enabled', 'Allow batch applications',
+          'Apply to multiple internships that I explicitly select and approve.', !form.auto_submit)}
+        {box('automatic_apply_enabled', 'Allow automatic applications',
+          'Authorize future automatic applications to eligible internships within my daily limit. Automatic scheduling is not active yet.', !form.auto_submit)}
+        {form.automatic_apply_enabled && form.auto_submit && (
+          <label className="block rounded-lg border border-slate-200 bg-white p-3 text-[13px]">
+            <span className="font-semibold text-navy-900">Daily automatic application limit</span>
+            <select
+              className="mt-2 block w-full rounded-md border border-slate-200 p-2"
+              value={form.automatic_daily_limit ?? 3}
+              disabled={busy}
+              onChange={e => set({ automatic_daily_limit: Number(e.target.value) })}
+            >
+              {Array.from({ length: 10 }, (_, i) => i + 1).map(n => (
+                <option key={n} value={n}>{n} per day</option>
+              ))}
+            </select>
+          </label>
+        )}
         {box('certify_accuracy', 'Confirm accuracy statements for me',
           'Tick required statements such as “I certify the information I provided is true, accurate and complete”.', !form.auto_submit)}
         {box('acknowledge_privacy', 'Acknowledge employer privacy notices for the application',

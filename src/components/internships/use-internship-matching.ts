@@ -14,7 +14,6 @@ import { fetchQuestionnaire } from "@/lib/questionnaire";
 import type { Internship } from "@/lib/internships";
 import { toMatchingJob } from "@/lib/internship-matching-adapter";
 export { toMatchingJob } from "@/lib/internship-matching-adapter";
-import { detectInternshipCountry } from "@/lib/internship-country";
 
 import {
   evaluateInternship,
@@ -129,25 +128,10 @@ export function useInternshipMatching(
         job: toMatchingJob(internship),
       });
 
-      const detection = detectInternshipCountry(
-        internship.location
-      );
-
       return {
         ...result,
-        hardChecks: result.hardChecks.map(check =>
-          check.id === "job_country" && detection.countryCode
-            ? {
-                ...check,
-                reason:
-                  `Listing country: ${detection.countryCode} (${detection.confidence}). Employment jurisdiction needs confirmation.`,
-                evidence: detection.evidence ?? undefined,
-              }
-            : check
-        ),
 
-        // Discovery results cannot authorize submission.
-        // Backend enforcement will be implemented separately.
+        // Only the backend can authorize submission.
         canAutoApply: false,
       };
     },
