@@ -14,7 +14,12 @@ import { matchQuestion, questionText, displayOf, jobCountryOf, termFromTitle } f
 import { questionIdentity } from './identity.ts';
 import { chooseOption } from '../../../scripts/browser-use-test/real-forms/engine.mjs';
 
+export type ApplicationMode = 'manual' | 'batch' | 'automatic';
+
 export type Standing = {
+  batch_apply_enabled?: boolean;
+  automatic_apply_enabled?: boolean;
+  automatic_daily_limit?: number;
   version: string; auto_submit: boolean; certify_accuracy: boolean; acknowledge_privacy: boolean;
   use_saved_legal_answers: boolean; demographic_mode: 'leave_blank' | 'use_saved' | 'decline'; approved_at?: string;
 };

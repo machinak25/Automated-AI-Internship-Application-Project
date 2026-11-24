@@ -79,8 +79,13 @@ function harness(variant, { standing = STANDING, ai = null, approved = true, cli
     async worker() { return { ...worker }; }, async setWorker(_i, p) { Object.assign(worker, p); },
     async clearBrowser(_i, id) { if (worker.cloud_id !== id) return false; worker.cloud_id = null; worker.cloud_expires_at = null; return true; },
     async claimBrowser() { worker.cloud_id = 'pending'; return true; }, async reserveBudget() { return true; }, async refundBudget() {},
-    async access() { return 'allowed'; }, async standing() { return standing; }, async target() { return target; },
+    async access() { return 'allowed'; }, async standing() {
+      return typeof standing === 'function'
+        ? standing(run)
+        : standing;
+    }, async target() { return target; },
     async applicant() { return structuredClone(SYNTHETIC_APPLYRA_STUDENT); },
+    async answerLibrary() { return []; },
     async resume() { return { buffer: Buffer.from(RESUME), name: 'Synthetic-Resume.pdf', mimeType: 'application/pdf', sha256: sha(RESUME) }; },
     async testReceipt() { return null; }, async idleBrowsers() { return []; },
     async updateTelemetry(_i, fn) { telemetry = fn(telemetry); },
@@ -91,12 +96,14 @@ function harness(variant, { standing = STANDING, ai = null, approved = true, cli
     async stop() { return 0.0012; },
   };
   const connect = async url => chromium.connectOverCDP((await (await fetch(`${url}/json/version`)).json()).webSocketDebuggerUrl);
-  const config = { budgetMs: 140_000, browserMinutes: 10, globalBrowsers: 2, maxBrowsersPerRun: 3, maxSteps: 25, minutesPerUserDay: 120, minutesGlobalDay: 240,
+  const config = {
+    automaticApplyEnabled: true,
+    budgetMs: 140_000, browserMinutes: 10, globalBrowsers: 2, maxBrowsersPerRun: 3, maxSteps: 25, minutesPerUserDay: 120, minutesGlobalDay: 240,
     idleBrowserMs: 480_000, employerSubmission: 'held', approvedSubmissions: new Set(approved ? [internship] : []),
     employerSubmitUsers: new Set(submitUsers === 'self' ? [run.user_id] : []), aiAnswers: Boolean(ai), hosts: { testOrigin: origin, receiverHosts: [] } };
   const timer = async (stage, fn) => { const t0 = Date.now(); try { return await fn(); } finally { db.updateTelemetry(run.id, t => ({ ...t, stagesMs: { ...(t.stagesMs ?? {}), [stage]: (t.stagesMs?.[stage] ?? 0) + Date.now() - t0 } })); } };
   const deps = { db, cloud, connect, config, ai: ai ?? undefined, timer };
-  return { run, worker, starts, asked, get telemetry() { return telemetry; },
+  return { run, worker, starts, asked, config, get telemetry() { return telemetry; },
     async drive(max = 6) { for (let i = 0; i < max; i++) { const r = await workStep(run.id, deps); if (!r.chain) break; } return run; },
     answer(list) { const q = Object.fromEntries(run.missing_questions.map(m => [m.id, m]));
       for (const [id, value] of list) run.answers[id] = { value: cleanStudentAnswer(q[id], value), at: new Date().toISOString() };
@@ -217,4 +224,151 @@ test('per-account click authorization: submits once; an older held run and a rev
   const revoked = harness('gh', { approved: false, clickAuthorized: true, submitUsers: 'none' });
   let r3 = await revoked.drive(); revoked.answer([[r3.missing_questions[0].id, 'No']]); r3 = await revoked.drive();
   assert.equal(r3.error_code, 'submission_held', 'removing the account from the list holds even click-authorized runs'); assert.equal(r3.submit_clicks, 0);
+});
+
+test('batch and automatic modes require explicit authorization', { timeout: 200_000 }, async () => {
+  for (const mode of ['batch', 'automatic']) {
+    const h = harness('gh', { standing: { ...STANDING } });
+    h.run.application_mode = mode;
+
+    const run = await h.drive();
+
+    assert.equal(run.error_code, `${mode}_authorization_missing`);
+    assert.equal(run.submit_clicks, 0);
+    assert.equal(h.starts.length, 0);
+  }
+});
+
+for (const mode of ['batch', 'automatic']) {
+  test(`${mode}: authorized application can submit`, { timeout: 200_000 }, async () => {
+    await freshTab();
+
+    const standing = {
+      ...STANDING,
+      [`${mode}_apply_enabled`]: true,
+    };
+
+    const h = harness('gh', { standing });
+    h.run.application_mode = mode;
+
+    let run = await h.drive();
+    assert.equal(run.status, 'needs_attention', run.message);
+    assert.ok(run.missing_questions.length > 0);
+
+    h.answer([[run.missing_questions[0].id, 'No']]);
+
+    run = await h.drive();
+    assert.equal(run.status, 'submitted', run.message);
+    assert.equal(run.submit_clicks, 1);
+  });
+
+  test(`${mode}: revoked authorization prevents submission`, { timeout: 200_000 }, async () => {
+    await freshTab();
+
+    const standing = {
+      ...STANDING,
+      [`${mode}_apply_enabled`]: true,
+    };
+
+    const h = harness('gh', { standing });
+    h.run.application_mode = mode;
+
+    let run = await h.drive();
+    assert.equal(run.status, 'needs_attention', run.message);
+    assert.ok(run.missing_questions.length > 0);
+
+    h.answer([[run.missing_questions[0].id, 'No']]);
+
+    standing[`${mode}_apply_enabled`] = false;
+
+    run = await h.drive();
+    assert.equal(run.error_code, `${mode}_authorization_missing`);
+    assert.equal(run.submit_clicks, 0);
+  });
+}
+
+for (const mode of ['batch', 'automatic']) {
+  test(`${mode}: mid-execution revocation blocks final submission`, { timeout: 200_000 }, async () => {
+    await freshTab();
+
+    let revokedAtSubmit = false;
+    const before = submissions.size;
+
+    const h = harness('gh', {
+      standing: run => {
+        if (run.stage === 'submitting')
+          revokedAtSubmit = true;
+
+        return {
+          ...STANDING,
+          [`${mode}_apply_enabled`]: !revokedAtSubmit,
+        };
+      },
+    });
+
+    h.run.application_mode = mode;
+
+    let run = await h.drive();
+    assert.equal(run.status, 'needs_attention', run.message);
+    assert.ok(run.missing_questions.length > 0);
+
+    h.answer([[run.missing_questions[0].id, 'No']]);
+
+    run = await h.drive();
+
+    assert.equal(revokedAtSubmit, true);
+    assert.equal(run.error_code, `${mode}_authorization_missing`);
+    assert.equal(run.submit_clicks, 0);
+    assert.equal(run.submit_attempted_at, null);
+    assert.equal(submissions.size, before);
+  });
+}
+
+
+test('emergency shutoff: blocks automatic browser creation', async () => {
+  const h = harness('gh', {
+    standing: {
+      ...STANDING,
+      automatic_apply_enabled: true,
+    },
+  });
+
+  h.run.application_mode = 'automatic';
+  h.config.automaticApplyEnabled = false;
+
+  const before = submissions.size;
+  const run = await h.drive();
+
+  assert.equal(run.error_code, 'automatic_mode_disabled');
+  assert.equal(run.submit_clicks, 0);
+  assert.equal(h.starts.length, 0);
+  assert.equal(submissions.size, before);
+});
+
+test('emergency shutoff: blocks automatic resume', { timeout: 90000 }, async () => {
+  await freshTab();
+
+  const h = harness('gh', {
+    standing: {
+      ...STANDING,
+      automatic_apply_enabled: true,
+    },
+  });
+
+  h.run.application_mode = 'automatic';
+
+  let run = await h.drive();
+  assert.equal(run.status, 'needs_attention');
+  assert.ok(run.missing_questions.length > 0);
+
+  h.answer([[run.missing_questions[0].id, 'No']]);
+
+  h.config.automaticApplyEnabled = false;
+
+  const before = submissions.size;
+  run = await h.drive();
+
+  assert.equal(run.error_code, 'automatic_mode_disabled');
+  assert.equal(run.submit_clicks, 0);
+  assert.equal(submissions.size, before);
 });

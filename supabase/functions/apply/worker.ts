@@ -23,6 +23,8 @@ export const ACTIVE = ['preparing', 'applying', 'captcha_required', 'needs_atten
 export const FINAL = new Set(['submitted', 'failed', 'submission_uncertain', 'cancelled']);
 
 export type Run = {
+  application_mode?: 'manual' | 'batch' | 'automatic';
+  batch_id?: string | null;
   id: string; user_id: string; internship_id: string | null; target_key: string; kind: 'employer' | 'controlled_test';
   provider: string; company: string; title: string; location: string | null; application_url: string; status: string; stage: string;
   progress: { steps?: number; retries?: number; doneIds?: string[]; [key: string]: unknown }; missing_questions: MissingQuestion[]; answers: Record<string, StudentAnswer>;
@@ -70,6 +72,9 @@ export type Config = {
   extraUploadHosts?: Record<string, string[]>;
   /** Server switch for AI-written answers (each student must also opt in). Off unless explicitly enabled. */
   aiAnswers?: boolean;
+  /** Automatic applications require explicit server enablement. */
+  automaticApplyEnabled?: boolean;
+
 };
 export type Deps = { db: Db; cloud: Cloud; connect: (cdpUrl: string) => Promise<Browser>; config: Config; log?: (event: string, fields?: Record<string, unknown>) => void   /** Grounded answer writer (OpenAI), present only when the server enables it. */
   ai?: { draft(args: { question: string; maxWords: number; target: RunTarget; data: unknown }): Promise<{ text: string | null; missing: string[] }> };
@@ -164,6 +169,26 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
   const standing = await db.standing(run.user_id);
   if (!standing || standing.version !== STANDING_VERSION || !standing.auto_submit)
     throw stop('authorization_missing', 'failed', 'Your one-click apply authorization was turned off, so Aplyvio stopped. Nothing was submitted.');
+  const mode = run.application_mode ?? 'manual';
+
+  if (mode === 'automatic' &&
+      config.automaticApplyEnabled !== true)
+    throw stop('automatic_mode_disabled', 'needs_attention',
+      'Automatic applications are disabled by the server.');
+
+
+  if (!['manual', 'batch', 'automatic'].includes(mode))
+    throw stop('invalid_application_mode', 'failed',
+      'Invalid application mode.');
+
+  if (mode === 'batch' && standing.batch_apply_enabled !== true)
+    throw stop('batch_authorization_missing', 'failed',
+      'Batch application authorization is disabled.');
+
+  if (mode === 'automatic' && standing.automatic_apply_enabled !== true)
+    throw stop('automatic_authorization_missing', 'failed',
+      'Automatic application authorization is disabled.');
+
   const target = await db.target(run);
   if (!run.resume_id) throw stop('resume_missing', 'failed', 'No résumé was selected for this application.');
 
@@ -298,6 +323,26 @@ async function advance(run: Run, w: WorkerRow, deps: Deps, token: string, left: 
   const challenge = await page.evaluate(challengeInPage).catch(() => ({ waiting: false }));
   if (challenge.waiting) return await enterCaptcha(run, save, 'captcha_before_submit');
   if (left() < 40_000) return { chain: true, status: 'applying' };
+
+  // Recheck current authorization immediately before submission.
+  if (mode === 'automatic' &&
+      config.automaticApplyEnabled !== true)
+    throw stop('automatic_mode_disabled', 'needs_attention',
+      'Automatic applications are disabled by the server.');
+
+  const latestStanding = await db.standing(run.user_id);
+
+  if (!latestStanding || latestStanding.version !== STANDING_VERSION || !latestStanding.auto_submit)
+    throw stop('authorization_revoked', 'needs_attention',
+      'Application authorization was revoked. Nothing was submitted.');
+
+  if (mode === 'batch' && latestStanding.batch_apply_enabled !== true)
+    throw stop('batch_authorization_revoked', 'needs_attention',
+      'Batch authorization was revoked. Nothing was submitted.');
+
+  if (mode === 'automatic' && latestStanding.automatic_apply_enabled !== true)
+    throw stop('automatic_authorization_revoked', 'needs_attention',
+      'Automatic authorization was revoked. Nothing was submitted.');
 
   // 9. Submit once, then look for the employer's confirmation.
   if (run.kind === 'employer') await save({ progress: { ...run.progress, submissionAuthority: clickAuthorized ? 'student_apply_click' : ownerApproved ? 'owner_posting_approval' : 'employer_submission_enabled' } });
@@ -563,6 +608,42 @@ async function submitOnce(page: Page, run: Run, target: RunTarget, guard: { subm
       );
     }
   }
+
+  // Recheck authorization immediately before submission.
+  const latestAccess = await deps.db.access(run.user_id);
+  if (latestAccess !== 'allowed')
+    throw stop('beta_access_ended', 'failed',
+      'Account access was revoked. Nothing was submitted.');
+
+  const latestStanding = await deps.db.standing(run.user_id);
+
+  if (!latestStanding ||
+      latestStanding.version !== STANDING_VERSION ||
+      !latestStanding.auto_submit)
+    throw stop('authorization_missing', 'failed',
+      'Application authorization was revoked. Nothing was submitted.');
+
+  const mode = run.application_mode ?? 'manual';
+
+  if (mode === 'automatic' &&
+      deps.config.automaticApplyEnabled !== true)
+    throw stop('automatic_mode_disabled', 'needs_attention',
+      'Automatic applications are disabled by the server.');
+
+
+  if (!['manual', 'batch', 'automatic'].includes(mode))
+    throw stop('invalid_application_mode', 'failed',
+      'Invalid application mode. Nothing was submitted.');
+
+  if (mode === 'batch' &&
+      latestStanding.batch_apply_enabled !== true)
+    throw stop('batch_authorization_missing', 'failed',
+      'Batch authorization was revoked. Nothing was submitted.');
+
+  if (mode === 'automatic' &&
+      latestStanding.automatic_apply_enabled !== true)
+    throw stop('automatic_authorization_missing', 'failed',
+      'Automatic authorization was revoked. Nothing was submitted.');
 
   // Recorded BEFORE the click, so a crash can never lead to a second, blind submission.
   if (!(await deps.db.markSubmitAttempt(run.id))) throw stop('submit_limit', 'needs_attention', 'Aplyvio will not press Submit again for this application.');

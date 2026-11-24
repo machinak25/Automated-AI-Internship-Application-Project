@@ -1,4 +1,4 @@
-import type { MatchResult } from "./internship-matching";
+import type { MatchResult } from "./internship-matching.ts";
 
 const ELIGIBILITY_ORDER = {
   eligible: 0,
