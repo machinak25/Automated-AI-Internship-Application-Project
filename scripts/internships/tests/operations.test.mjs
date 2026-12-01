@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { downloadDirectory, validateSourceConfig } from '../directory-source.mjs';
 import { renderSummary } from '../pipeline-summary.mjs';
 import { validateConfig } from '../source-policy.mjs';
+import { main as pipelineMain } from '../pipeline.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const json = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
@@ -74,8 +75,14 @@ test('deliberately enabling the prepared hourly cron retains opt-in gates; remov
 test('the prepared hourly worker can cover 2,000 boards daily without overlapping workers', async () => {
   const text = await readFile(new URL('.github/workflows/automated-internships.yml', root), 'utf8');
   const limit = Number(text.match(/BOARD_LIMIT:.*\|\| '(\d+)'/)?.[1]);
-  assert.ok(limit >= Math.ceil(2000 / 24) && limit <= 100, 'daily capacity must fit the existing CLI safety limit');
+  assert.equal(limit, 100, 'the prepared repair uses the existing 100-board batch limit');
   assert.match(text, new RegExp(`board_limit:[\\s\\S]*?default: '${limit}'`));
+  for (const [value, expected] of [['1', 0], ['100', 0], ['0', 1], ['101', 1]]) {
+    assert.equal(await pipelineMain({ args: ['validate-config', '--board-limit', value], env: {},
+      loadConfig: async () => ({ version: 1, sources: [], boards: [] }), loadDescriptions: async () => [],
+      createClient: () => { throw new Error('Validation must never connect to a database.'); },
+      log: () => {}, logError: () => {} }), expected, `explicit board limit ${value}`);
+  }
   assert.match(text, /group: applyra-internship-pipeline\s*\n\s*cancel-in-progress: false/);
   assert.match(text, /timeout-minutes: 30/);
   assertScheduleGates(text, 'automated-internships.yml');
@@ -93,4 +100,14 @@ test('prepared directory pipeline config (if present) is valid, disabled and dis
   }
   const keys = config.sources.flatMap(s => s.boardAllowlist.map(b => `${b.provider}:${b.boardId.toLowerCase()}`));
   assert.equal(new Set(keys).size, keys.length, 'no board appears twice across shards');
+});
+
+test('catch-up uses the existing schedule, single worker, bounded chunks and manual one-batch default', async () => {
+  const text = await readFile(new URL('.github/workflows/automated-internships.yml', root), 'utf8');
+  assert.match(text, /batch_count:[\s\S]*?default: '1'/);
+  assert.match(text, /BATCH_COUNT:.*github\.event_name == 'schedule' && '10' \|\| inputs\.batch_count \|\| '1'/);
+  assert.match(text, /--board-limit "\$BOARD_LIMIT" --batch-count "\$BATCH_COUNT" --budget-minutes 20/);
+  assert.match(text, /group: applyra-internship-pipeline\s*\n\s*cancel-in-progress: false/);
+  assert.equal((text.match(/^\s*- cron:/gm) || []).length, 1);
+  assertScheduleGates(text, 'automated-internships.yml');
 });

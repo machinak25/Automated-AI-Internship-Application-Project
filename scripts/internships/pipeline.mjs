@@ -15,11 +15,26 @@ export const PIPELINE_RPC = 'internship_pipeline_v2';
 export const LEGACY_PIPELINE_RPC = 'internship_pipeline';
 const MIGRATION_0006 = 'Migration 0006 is not installed, or the database could not be reached. Apply supabase/migrations/0006_pipeline_operations.sql (test project first), then retry.';
 
+// Only this exact, confirmed PostgreSQL rejection is a known source safety hold.
+// All other SQL/HTTP/network failures remain ambiguous and require attention.
+export class PipelineDatabaseError extends ImporterError {
+  constructor(action, error) {
+    const collapsed = action === 'refresh' && error?.code === 'P0001' &&
+      error?.message === 'Source count fell by more than 25 percent; manual investigation required';
+    super(collapsed ? 'Source count safety guard rejected this refresh; existing listings and baseline were preserved.'
+      : 'Pipeline database operation was not confirmed. Inspect run/board metadata before retrying.');
+    this.failureCode = collapsed ? 'source_count_collapsed' : 'database_outcome_unknown';
+    this.databaseCode = ['P0001','57014','23505','23514','42501','PGRST202'].includes(error?.code) ? error.code : undefined;
+  }
+}
 export async function rpc(client, action, payload = {}) {
-  const { data, error } = await client.rpc(PIPELINE_RPC, { p_action: action, p_payload: payload });
+  let response;
+  try { response = await client.rpc(PIPELINE_RPC, { p_action: action, p_payload: payload }); }
+  catch { throw new PipelineDatabaseError(action); }
   // Never retry a write RPC: a lost response may follow a committed transaction.
-  if (error || data === null || data === undefined) throw new ImporterError('Pipeline database operation was not confirmed. Inspect run/board metadata before retrying.');
-  return data;
+  if (response?.error || response?.data === null || response?.data === undefined)
+    throw new PipelineDatabaseError(action, response?.error);
+  return response.data;
 }
 
 /** Read-only status that still works on a database without 0006 (reporting it as such). */
@@ -146,8 +161,13 @@ export async function runPipeline({ client, sourceLimit = 5, boardLimit = 50, bu
           stoppedForPause = true; event('run_stopped', { reason: 'imports_paused' }); break;
         }
         const errorCode = failureCode(error); fail(errorCode);
-        await call(client, 'fail_board', { runId, boardId: board.id, errorCode });
-        event('board_failed_or_outcome_unknown', { boardId: board.id, provider: board.provider, errorCode });
+        // 0005's board-error allowlist predates source_count_collapsed. Use its
+        // existing validation category; the run summary/log retain the exact hold reason.
+        const storedCode = errorCode === 'source_count_collapsed' ? 'validation_failed' : errorCode;
+        await call(client, 'fail_board', { runId, boardId: board.id, errorCode: storedCode });
+        event(errorCode === 'source_count_collapsed' ? 'board_source_collapsed' : 'board_failed_or_outcome_unknown',
+          { boardId: board.id, provider: board.provider, errorCode,
+            ...(error instanceof PipelineDatabaseError && error.databaseCode ? { databaseCode: error.databaseCode } : {}) });
       }
     }
   } finally {
@@ -193,6 +213,7 @@ export function statusReport(data) {
 }
 
 export function failureCode(error) {
+  if (error instanceof PipelineDatabaseError) return error.failureCode;
   if (!(error instanceof ImporterError)) return 'unexpected_failure';
   if (/database operation|Outcome is unknown|Database refresh/i.test(error.message)) return 'database_outcome_unknown';
   if (/429|Retry-After|rate limit/i.test(error.message)) return 'source_rate_limited';
@@ -214,6 +235,45 @@ export function needsAttention(result) {
   return (result.failuresByCode?.database_outcome_unknown || 0) > 0 || (result.failures > 0 && result.failures * 2 > attempted);
 }
 
+/** Reuse bounded runs to catch up overdue work; never parallelize or retry a batch. */
+export async function runPipelineBatches({ batchCount = 1, boardLimit = 50, sourceLimit = 5, budgetMs = 1200000,
+  run = runPipeline, checkpoint = async () => {}, now = Date.now, ...args } = {}) {
+  if (!Number.isInteger(batchCount) || batchCount < 1 || batchCount > 10 ||
+      !Number.isInteger(boardLimit) || boardLimit < 1 || boardLimit > 100 ||
+      !Number.isInteger(sourceLimit) || sourceLimit < 1 || sourceLimit > 20 ||
+      !Number.isFinite(budgetMs) || budgetMs < 60000 || budgetMs > 1200000)
+    throw new ImporterError('Invalid bounded pipeline batch limits.');
+  const started = now(), until = started + budgetMs;
+  const total = { runId: null, runIds: [], ...Object.fromEntries(SUMMARY_KEYS.map(k => [k, 0])), failuresByCode: {},
+    batches: 0, batchLimit: batchCount, boardsPerBatch: boardLimit, budgetMinutes: budgetMs / 60000,
+    stoppedForPause: false, stoppedForAttention: false, timeBudgetReached: false, queueDrained: false };
+  for (let index = 0; index < batchCount && now() < until; index++) {
+    const remaining = until - now();
+    if (remaining <= 0) break;
+    const result = await run({ ...args, now, boardLimit, sourceLimit: index === 0 ? sourceLimit : 0, budgetMs: remaining });
+    total.batches++;
+    if (result.runId) { total.runId = result.runId; total.runIds.push(result.runId); }
+    for (const k of SUMMARY_KEYS) total[k] += count(result[k] ?? 0);
+    for (const [code, n] of Object.entries(result.failuresByCode ?? {})) {
+      if (!FAILURE_CODES.includes(code)) throw new ImporterError('Unexpected pipeline failure category.');
+      total.failuresByCode[code] = (total.failuresByCode[code] || 0) + count(n);
+    }
+    total.stoppedForPause = Boolean(result.paused || result.stoppedForPause);
+    if (result.paused && total.runIds.length === 0) total.paused = true;
+    total.stoppedForAttention = needsAttention(result);
+    total.queueDrained = !total.stoppedForPause && !total.stoppedForAttention && now() < until &&
+      (result.boards || 0) + (result.failures || 0) === 0;
+    total.timeBudgetReached = now() >= until;
+    total.elapsedSeconds = Math.max(0, (now() - started) / 1000);
+    // Persist each completed batch, so a later interruption cannot erase its progress.
+    await checkpoint(structuredClone(total));
+    if (total.stoppedForPause || total.stoppedForAttention || total.queueDrained || total.timeBudgetReached) break;
+  }
+  total.timeBudgetReached = now() >= until;
+  total.elapsedSeconds = Math.max(0, (now() - started) / 1000);
+  return total;
+}
+
 const COMMANDS = ['validate-config', 'preview', 'configure', 'bootstrap', 'discover', 'run', 'status', 'control', 'pause', 'resume', 'close-held'];
 const WRITES = ['configure', 'bootstrap', 'discover', 'run', 'pause', 'resume', 'close-held'];
 const HELP = `Usage: npm run internships:pipeline -- COMMAND [options]
@@ -226,7 +286,8 @@ Writes (each needs --write):
   pause  [--imports] [--publishing] --reason TEXT       (default: pause both)
   resume (--imports | --publishing) --reason TEXT       (choose explicitly; publishing is off until you resume it)
   close-held --board provider:boardId --expected N --reason TEXT
-Options: --config FILE  --descriptions FILE (default ${DESCRIPTION_PERMISSIONS_FILE})  --source-limit 1..20  --board-limit 1..100  --report reports/FILE.json
+Options: --batch-count 1..10 --budget-minutes 1..20 (run only; default 1 batch, shared 20-minute budget)
+  --config FILE  --descriptions FILE (default ${DESCRIPTION_PERMISSIONS_FILE})  --source-limit 1..20  --board-limit 1..100  --report reports/FILE.json
 No migrations, deployments, permission grants or schedules are performed or inferred.`;
 
 export async function main({ args = process.argv.slice(2), env = process.env, createClient = createBackendClient,
@@ -234,7 +295,7 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
   run = runPipeline, log = console.log, logError = console.error, save = writeFile, loadDescriptions = loadDescriptionPermissions } = {}) {
   try {
     let command = 'preview';
-    const options = { config: 'config/internship-pipeline.json', descriptions: DESCRIPTION_PERMISSIONS_FILE, write: false, sourceLimit: 5, boardLimit: 50, imports: false, publishing: false };
+    const options = { config: 'config/internship-pipeline.json', descriptions: DESCRIPTION_PERMISSIONS_FILE, write: false, sourceLimit: 5, boardLimit: 50, batchCount: 1, budgetMinutes: 20, imports: false, publishing: false };
     if (args[0] && !args[0].startsWith('--')) command = args[0];
     for (let i = command === args[0] ? 1 : 0; i < args.length; i++) {
       const flag = args[i];
@@ -242,14 +303,15 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
       if (flag === '--write') options.write = true;
       else if (flag === '--imports') options.imports = true;
       else if (flag === '--publishing') options.publishing = true;
-      else if (['--config', '--descriptions', '--feed', '--report', '--source-limit', '--board-limit', '--reason', '--board', '--expected'].includes(flag) && args[i + 1] && !args[i + 1].startsWith('--')) options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = args[++i];
+      else if (['--config', '--descriptions', '--feed', '--report', '--source-limit', '--board-limit', '--batch-count', '--budget-minutes', '--reason', '--board', '--expected'].includes(flag) && args[i + 1] && !args[i + 1].startsWith('--')) options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = args[++i];
       else throw new ImporterError('Unknown/incomplete pipeline argument. Use --help.');
     }
     if (!COMMANDS.includes(command)) throw new ImporterError('Unknown pipeline command.');
-    for (const [key, max] of [['sourceLimit', 20], ['boardLimit', 100]]) {
+    for (const [key, max] of [['sourceLimit', 20], ['boardLimit', 100], ['batchCount', 10], ['budgetMinutes', 20]]) {
       options[key] = Number(options[key]);
       if (!Number.isInteger(options[key]) || options[key] < 1 || options[key] > max) throw new ImporterError('Invalid pipeline batch size.');
     }
+    if (command !== 'run' && (args.includes('--batch-count') || args.includes('--budget-minutes'))) throw new ImporterError('Batch/time options are supported only by run.');
     if (WRITES.includes(command) && !options.write) throw new ImporterError(`${command} changes the database and requires explicit --write. Use preview/status first.`);
     if (!WRITES.includes(command) && options.write) throw new ImporterError('--write is only valid for commands that change the database.');
     if (options.feed && command !== 'preview') throw new ImporterError('--feed is only supported for read-only preview; it cannot write or grant source permissions.');
@@ -267,6 +329,7 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
     }
     const reportFile = options.report ? resolve(options.report) : null;
     if (reportFile && (!reportFile.startsWith(resolve('reports') + sep) || !reportFile.endsWith('.json'))) throw new ImporterError('Reports must be JSON files inside the Git-ignored reports directory.');
+    const checkpoint = async result => { if (reportFile) { await mkdir(dirname(reportFile), { recursive: true, mode: 0o700 }); await save(reportFile, JSON.stringify(result, null, 2) + '\n', { mode: 0o600 }); } };
     const operator = env.GITHUB_ACTOR ? `github:${String(env.GITHUB_ACTOR).slice(0, 100)}` : 'local operator';
     let result;
     if (options.feed) {
@@ -315,16 +378,14 @@ export async function main({ args = process.argv.slice(2), env = process.env, cr
         else {
           // An unreadable or invalid permission file stops the run; a missing one means metadata only.
           const descriptionGrants = command === 'run' ? await loadDescriptions(options.descriptions) : [];
-          result = await run({ client, sourceLimit: options.sourceLimit, boardLimit: command === 'discover' ? 0 : options.boardLimit, discoverSource, log, descriptionGrants });
+          result = command === 'discover' ? await run({ client, sourceLimit: options.sourceLimit, boardLimit: 0, discoverSource, log, descriptionGrants })
+            : await runPipelineBatches({ client, run, sourceLimit: options.sourceLimit, boardLimit: options.boardLimit, batchCount: options.batchCount, budgetMs: options.budgetMinutes * 60000, discoverSource, log, descriptionGrants, checkpoint });
         }
       }
     }
-    if (reportFile) {
-      await mkdir(dirname(reportFile), { recursive: true, mode: 0o700 });
-      await save(reportFile, JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
-    }
+    await checkpoint(result);
     log(JSON.stringify(result));
-    return needsAttention(result) ? 1 : 0;
+    return (result.stoppedForAttention || needsAttention(result)) ? 1 : 0;
   } catch (error) {
     logError(safeErrorMessage(error));
     return 1;

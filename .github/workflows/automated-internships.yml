@@ -42,9 +42,13 @@ on:
         type: string
         default: '5'
       board_limit:
-        description: Maximum due boards this run (1–100)
+        description: Maximum due boards per batch (1–100)
         type: string
         default: '100'
+      batch_count:
+        description: Maximum sequential batches, sharing one 20-minute budget (1–10)
+        type: string
+        default: '1'
   # Prepared locally for owner-reviewed activation. No cloud schedule is changed
   # until this is pushed. Set APPLYRA_PIPELINE_ENABLED=true only after reviewing
   # the batch, configuring its permissions, and verifying the first import.
@@ -88,6 +92,8 @@ jobs:
           CONTROL_REASON: ${{ inputs.reason }}
           SOURCE_LIMIT: ${{ inputs.source_limit || '5' }}
           BOARD_LIMIT: ${{ inputs.board_limit || '100' }}
+          # Use available time when hourly deliveries are delayed; manual runs default to one bounded batch.
+          BATCH_COUNT: ${{ github.event_name == 'schedule' && '10' || inputs.batch_count || '1' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -101,7 +107,7 @@ jobs:
           case "$PIPELINE_MODE" in
             run)
               needs_write
-              npm run internships:pipeline -- run --write --source-limit "$SOURCE_LIMIT" --board-limit "$BOARD_LIMIT" --report reports/pipeline-run.json
+              npm run internships:pipeline -- run --write --source-limit "$SOURCE_LIMIT" --board-limit "$BOARD_LIMIT" --batch-count "$BATCH_COUNT" --budget-minutes 20 --report reports/pipeline-run.json
               ;;
             configure)
               needs_write

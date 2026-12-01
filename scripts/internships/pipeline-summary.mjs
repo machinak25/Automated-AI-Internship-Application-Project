@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url';
 
 const LABELS = {
   importsPaused: 'Imports paused', publishingPaused: 'Publishing paused', companies: 'Companies', boards: 'Boards',
+  batches: 'Sequential batches completed', batchLimit: 'Maximum batches', boardsPerBatch: 'Maximum boards per batch', budgetMinutes: 'Shared time budget (minutes)', elapsedSeconds: 'Worker elapsed seconds',
+  timeBudgetReached: 'Time budget reached', queueDrained: 'No further work returned', stoppedForAttention: 'Stopped for operator attention',
   verifiedBoards: 'Verified boards', authorizedBoards: 'Authorized boards', publishingBoards: 'Boards publishing',
   pendingPermissionReviews: 'Pending permission reviews', failedBoards: 'Failed boards', staleBoards: 'Stale boards (7+ days)',
   activePublishedInternships: 'Internships visible to students', newInternships24h: 'New internships (24h)',

@@ -11,8 +11,11 @@ const PROVIDER_SITES: Record<string, RegExp> = { greenhouse: /(^|\.)greenhouse\.
 const PROVIDER_STORAGE: Record<string, RegExp[]> = { greenhouse: [/^grnhse-prod-jben-us-east-1\.s3\.amazonaws\.com$/], lever: [],
   // Ashby's application page cannot render without its script/CDN host (observed 2026-11-18: blocking it = "no form").
   ashby: [/^cdn\.ashbyprd\.com$/] };
-const SUPPORT_HOSTS = [/^fonts\.(googleapis|gstatic)\.com$/, /^(www\.)?(google|gstatic|recaptcha)\.com$/, /^www\.recaptcha\.net$/,
-  /^challenges\.cloudflare\.com$/, /^(newassets|js|api|imgs|api2)\.hcaptcha\.com$/, /^hcaptcha\.com$/];
+// CAPTCHA providers must be reachable so the student can complete a challenge in Live Browser. These providers use
+// many (and dynamically named) subdomains — e.g. hCaptcha's per-challenge "<id>.w.hcaptcha.com" and imgs3/imgs4 —
+// so whole-domain matches are required; a narrow list silently breaks the CAPTCHA and the submission always fails.
+const SUPPORT_HOSTS = [/^fonts\.(googleapis|gstatic)\.com$/, /^(www\.)?(google|gstatic|recaptcha)\.com$/,
+  /(^|\.)recaptcha\.net$/, /(^|\.)gstatic\.com$/, /^challenges\.cloudflare\.com$/, /(^|\.)hcaptcha\.com$/];
 /** Employer résumé parsing / "autofill from résumé" endpoints: never needed, never allowed. */
 export const PARSE_OR_AUTOFILL = /parse[-_]?resume|resume[-_]?pars|\/parse\b|autofill/i;
 

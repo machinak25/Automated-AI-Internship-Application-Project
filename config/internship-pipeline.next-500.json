@@ -1,0 +1,2689 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "lastround-next-greenhouse-3ee02c9cf4a9",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "greenhouse",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "greenhouse",
+          "boardId": "66degrees",
+          "displayName": "66degrees"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "atlassp",
+          "displayName": "ATLAS SP"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "uvimco",
+          "displayName": "UVIMCO"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "wurljobs",
+          "displayName": "Wurl"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "10alabs",
+          "displayName": "10a Labs"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "12twenty",
+          "displayName": "12twenty"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "1800contacts",
+          "displayName": "1-800 Contacts"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "1800gotjunk",
+          "displayName": "1-800-GOT-JUNK?"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "2k",
+          "displayName": "2K"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "2u",
+          "displayName": "2U"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "31stunion",
+          "displayName": "31st Union"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "3dayblindssales",
+          "displayName": "3 Day Blinds (Sales)"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "3mgroofing",
+          "displayName": "3MG Roofing & Solar"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "3redpartners",
+          "displayName": "3Red Partners"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "5minlab",
+          "displayName": "5minlab"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "8amgolf",
+          "displayName": "8AM Golf"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "a16z",
+          "displayName": "a16z"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "a24",
+          "displayName": "A24"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "a3c41b8b71eff8c4",
+          "displayName": "Ivanti"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "abacus",
+          "displayName": "ABACUS"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "abacusinsights",
+          "displayName": "Abacus Insights"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "abbyy",
+          "displayName": "ABBYY"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "acp",
+          "displayName": "Academy with Community Partners"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "advancedmd",
+          "displayName": "AdvancedMD"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "afam",
+          "displayName": "Anthos Fund & Asset Management"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "amnh",
+          "displayName": "American Museum of Natural History"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "appnext",
+          "displayName": "Appnext"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "archer",
+          "displayName": "Archer Veterinary Clinic"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "archway",
+          "displayName": "Archway Lawn Care"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "assuredguaranty",
+          "displayName": "Assured Guaranty"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "bark",
+          "displayName": "BARK"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "bethesda",
+          "displayName": "Bethesda Physical Therapy"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "blumira",
+          "displayName": "Blumira"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "brinqa",
+          "displayName": "Brinqa"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "builtin",
+          "displayName": "Built In"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "burr",
+          "displayName": "Harvester Veterinary Hospital of Burr Ridge"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "cakeai",
+          "displayName": "Cake"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "calm",
+          "displayName": "Calm.com"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "carefeed",
+          "displayName": "Carefeed"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "chata",
+          "displayName": "Columbus Humanities, Arts, and Technology Academy"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "civisanalytics",
+          "displayName": "Civis Analytics"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "cline",
+          "displayName": "Cline"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "columbusbilingualacademynorth",
+          "displayName": "Columbus Bilingual Academy North"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "commercialrealestatecompany",
+          "displayName": "Commercial Real Estate Company"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "contract",
+          "displayName": "Internal External"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "cuyana",
+          "displayName": "Cuyana"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "decibelfoundation",
+          "displayName": "Decibel Foundation"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "denver",
+          "displayName": "Animal Health Care Denver"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "deporvillage",
+          "displayName": "Deporvillage"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "disney",
+          "displayName": "Sgt. Pepper's Lonely Hearts Club Band"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "divcowest",
+          "displayName": "DivcoWest"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "drc",
+          "displayName": "DRC"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ecoworks",
+          "displayName": "ecoworks"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "elend",
+          "displayName": "eLEND"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "energage",
+          "displayName": "Energage"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "equityzen",
+          "displayName": "EquityZen"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ergeon",
+          "displayName": "Ergeon"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "everycure",
+          "displayName": "Every Cure"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "expertnetwork",
+          "displayName": "Correlation One Expert Network"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fermat",
+          "displayName": "FERMÀT"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fits",
+          "displayName": "First Information Technology Services"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fivedone",
+          "displayName": "Five & Done"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "flexe",
+          "displayName": "Flexe"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "flowfuse",
+          "displayName": "FlowFuse"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fluency",
+          "displayName": "Fluency"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fns",
+          "displayName": "FNS, Inc. Affiliates"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "fts",
+          "displayName": "Flores Technical Services"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "garners",
+          "displayName": "Garners Ferry Animal Hospital"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "geometrics",
+          "displayName": "Geometrics Engineering"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "goalcast",
+          "displayName": "Goalcast"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "gojo",
+          "displayName": "Gojo"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "greenplaces",
+          "displayName": "Greenplaces"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "greylondon",
+          "displayName": "Grey London"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "hatchhirescontractors",
+          "displayName": "Hatch Contracts"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "hiram",
+          "displayName": "Hiram Animal Hospital"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "hpsinvestmentpartners",
+          "displayName": "HPS Investment Partners"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "hudlindia",
+          "displayName": "Hudl India"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "imbue",
+          "displayName": "Imbue"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "jamasoftware",
+          "displayName": "Jama Software"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "jetinsight",
+          "displayName": "JetInsight"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "keebo",
+          "displayName": "Keebo"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "liontree",
+          "displayName": "LionTree"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "lotlinx",
+          "displayName": "Lotlinx"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mabl",
+          "displayName": "mabl"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "markforged",
+          "displayName": "Markforged"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "maverickderivatives",
+          "displayName": "Maverick Derivatives"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mechanicallicensingcollective",
+          "displayName": "Mechanical Licensing Collective"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "medeloop",
+          "displayName": "Medeloop"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "meritamerica",
+          "displayName": "Merit America"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mighty",
+          "displayName": "Mighty"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "mlbevents",
+          "displayName": "MLB (Job Board Only)"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "modernhealth",
+          "displayName": "Modern Health"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "monocl",
+          "displayName": "Definitive Healthcare, Sweden"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "n2co",
+          "displayName": "The N2 Company"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "nashvilledoorcloser",
+          "displayName": "Nashville Door Closer"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "national",
+          "displayName": "NATIONAL"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "newhonorsociety",
+          "displayName": "New Honor Society"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "nitricity",
+          "displayName": "Nitricity"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "onecampaign",
+          "displayName": "ONE Campaign"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "opositiv",
+          "displayName": "O Positiv"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "opremote",
+          "displayName": "Remote Positions"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "optoinvest",
+          "displayName": "Opto Investments"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "oshihealth",
+          "displayName": "Oshi Health"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pado",
+          "displayName": "PADO"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pairteam",
+          "displayName": "Pair Team"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pennylinn",
+          "displayName": "Penny Linn"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "picsart",
+          "displayName": "Picsart"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pine",
+          "displayName": "Pine"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pippintitleindia",
+          "displayName": "Pippin Technologies India"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "planable",
+          "displayName": "Planable"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "pokaeu",
+          "displayName": "Poka EU"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ponderosa",
+          "displayName": "Ponderosa Garage Doors"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "raptortechnologies",
+          "displayName": "Raptor Technologies"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "rcc",
+          "displayName": "RCC"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "regie",
+          "displayName": "Regie"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "relaygraduateschoolofeducation",
+          "displayName": "Relay Graduate School of Education"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "relaypayments",
+          "displayName": "Relay Payments"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "revx",
+          "displayName": "RevX"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "risingwings",
+          "displayName": "Risingwings"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sabertech",
+          "displayName": "Saber.tech"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "savoylife",
+          "displayName": "Savoy Life"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "serinocoyne",
+          "displayName": "Serino Coyne"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sesamm",
+          "displayName": "SESAMm"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "shield",
+          "displayName": "S.H.I.E.L.D."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "signpost",
+          "displayName": "Signpost"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "silversky",
+          "displayName": "SilverSky"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "sparkland",
+          "displayName": "Sparkland"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "spsnorthamericaselected",
+          "displayName": "SPS-North America Opportunities - Not Externally Posted Board"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tanius",
+          "displayName": "Tanius Technology"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tastytrade",
+          "displayName": "tastytrade"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tbhcdelivers",
+          "displayName": "TBHC Delivers"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "teachstone",
+          "displayName": "Teachstone"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "technology",
+          "displayName": "Relai"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "techstars57",
+          "displayName": "Techstars"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tefron",
+          "displayName": "Tefron"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tellius",
+          "displayName": "Tellius"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tenon",
+          "displayName": "Tenon"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "terniumrevenuecyclemanagement",
+          "displayName": "Ternium Revenue Cycle Management"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "terrabis",
+          "displayName": "Terrabis"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "thedurstorganization",
+          "displayName": "The Durst Organization"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "thinkacademymy",
+          "displayName": "Think Academy MY"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "timeleft",
+          "displayName": "Timeleft"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "torotms",
+          "displayName": "Toro TMS"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "trackomc",
+          "displayName": "Track OMC"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "transactlyconnect",
+          "displayName": "Transactly Connect"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "trilinkbiotechnologies",
+          "displayName": "TriLink BioTechnologies"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "truloveorthodontics",
+          "displayName": "Trulove Orthodontics"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tss",
+          "displayName": "TSS"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tuscaloosaophthalmology",
+          "displayName": "Tuscaloosa Ophthalmology"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "twochairs",
+          "displayName": "Two Chairs"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "tworoadsconsulting",
+          "displayName": "Two Roads Consulting"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "ubiquitygp",
+          "displayName": "Ubiquity"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "umaeducationinc",
+          "displayName": "UMA Education"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "unanet",
+          "displayName": "Unanet"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "upbound",
+          "displayName": "Upbound"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "updater",
+          "displayName": "Updater"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "upshop",
+          "displayName": "Upshop"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "upstreamusa",
+          "displayName": "Upstream USA"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "utahtitleloansinc",
+          "displayName": "Utah Title Loans, Inc"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "validationcloud",
+          "displayName": "Validation Cloud"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "verainstituteofjustice",
+          "displayName": "Vera Institute of Justice"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "veranahealth",
+          "displayName": "Verana Health"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "veriheal",
+          "displayName": "Veriheal"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "viralnation",
+          "displayName": "Viral Nation Inc."
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "virtru",
+          "displayName": "Virtru"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "vitalfarms",
+          "displayName": "Vital Farms"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "vmlcanadaen",
+          "displayName": "VML Canada (English)"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "vpaofflorida",
+          "displayName": "Virtual Preparatory Academy of Florida"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "wallapop",
+          "displayName": "Wallapop"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "watershed",
+          "displayName": "Watershed Informatics"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "webstacks",
+          "displayName": "Webstacks"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "weedmaps77",
+          "displayName": "Weedmaps"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "weinsteinproperties",
+          "displayName": "Weinstein Properties"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "wisconsinautotitleloansinc",
+          "displayName": "Wisconsin Auto Title Loans, Inc"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "wisetack",
+          "displayName": "Wisetack"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "woo",
+          "displayName": "WOO X"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "workera",
+          "displayName": "Workera AI"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "wunderkind",
+          "displayName": "Wunderkind"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "xapo61",
+          "displayName": "Xapo Bank"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "xealth",
+          "displayName": "Xealth"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "xurrent",
+          "displayName": "Xurrent"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "yerbamadre",
+          "displayName": "Yerba Madre"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "youappi",
+          "displayName": "YouAppi"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "youcom",
+          "displayName": "You.com"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zeals",
+          "displayName": "Technology & Product"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zennify",
+          "displayName": "Zennify"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zenoti",
+          "displayName": "Zenoti"
+        },
+        {
+          "provider": "greenhouse",
+          "boardId": "zwift",
+          "displayName": "Zwift"
+        }
+      ]
+    },
+    {
+      "id": "lastround-next-lever-80d77fe90252",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "lever",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "lever",
+          "boardId": "alice-bob",
+          "displayName": "Alice & Bob"
+        },
+        {
+          "provider": "lever",
+          "boardId": "duetti",
+          "displayName": "Duetti"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ans",
+          "displayName": "ANS"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aethoshotels",
+          "displayName": "Aethos"
+        },
+        {
+          "provider": "lever",
+          "boardId": "amarbank",
+          "displayName": "Amar Bank"
+        },
+        {
+          "provider": "lever",
+          "boardId": "acds",
+          "displayName": "Apprenticely"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ansatzcapital",
+          "displayName": "Ansatz Capital"
+        },
+        {
+          "provider": "lever",
+          "boardId": "arsiem",
+          "displayName": "ARSIEM"
+        },
+        {
+          "provider": "lever",
+          "boardId": "athenapsych",
+          "displayName": "Athena"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beedie",
+          "displayName": "Beedie"
+        },
+        {
+          "provider": "lever",
+          "boardId": "15five",
+          "displayName": "15Five"
+        },
+        {
+          "provider": "lever",
+          "boardId": "21hhs",
+          "displayName": "21st Century Home Health Services Inc."
+        },
+        {
+          "provider": "lever",
+          "boardId": "32Co",
+          "displayName": "32Co"
+        },
+        {
+          "provider": "lever",
+          "boardId": "360learning",
+          "displayName": "360Learning"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ableserve",
+          "displayName": "ABM Industries"
+        },
+        {
+          "provider": "lever",
+          "boardId": "abtaba",
+          "displayName": "Above and Beyond Therapy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "Academy",
+          "displayName": "Academy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "accesssoftek",
+          "displayName": "Access Softek"
+        },
+        {
+          "provider": "lever",
+          "boardId": "achievers",
+          "displayName": "Achievers"
+        },
+        {
+          "provider": "lever",
+          "boardId": "acord",
+          "displayName": "ACORD Corporation"
+        },
+        {
+          "provider": "lever",
+          "boardId": "activetheory",
+          "displayName": "Active Theory"
+        },
+        {
+          "provider": "lever",
+          "boardId": "additionwealth",
+          "displayName": "Addition"
+        },
+        {
+          "provider": "lever",
+          "boardId": "adidevelopments",
+          "displayName": "Adi Development Group"
+        },
+        {
+          "provider": "lever",
+          "boardId": "adora",
+          "displayName": "Adora Technologies Inc"
+        },
+        {
+          "provider": "lever",
+          "boardId": "adventus",
+          "displayName": "Adventus"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aeratechnology",
+          "displayName": "Aera Technology"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aerostrat",
+          "displayName": "Aerostrat"
+        },
+        {
+          "provider": "lever",
+          "boardId": "afero",
+          "displayName": "Afero"
+        },
+        {
+          "provider": "lever",
+          "boardId": "agatesoftware",
+          "displayName": "Agate Software"
+        },
+        {
+          "provider": "lever",
+          "boardId": "agicap",
+          "displayName": "Agicap"
+        },
+        {
+          "provider": "lever",
+          "boardId": "agile-defense",
+          "displayName": "Agile Defense"
+        },
+        {
+          "provider": "lever",
+          "boardId": "agiloft",
+          "displayName": "Agiloft"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ahschc",
+          "displayName": "Asian Health Services"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aifi",
+          "displayName": "AiFi"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aipconnect",
+          "displayName": "AIP Connect"
+        },
+        {
+          "provider": "lever",
+          "boardId": "airalo",
+          "displayName": "Airalo"
+        },
+        {
+          "provider": "lever",
+          "boardId": "airslate",
+          "displayName": "airSlate"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aisle_and_abroad",
+          "displayName": "Aisles & Abroad"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ajccanada",
+          "displayName": "Allison Jones Consulting Services"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alector",
+          "displayName": "Alector"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aledade",
+          "displayName": "Aledade"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alertus",
+          "displayName": "Alertus Technologies"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alifsemi",
+          "displayName": "Alif Semiconductor"
+        },
+        {
+          "provider": "lever",
+          "boardId": "allegiantair",
+          "displayName": "Allegiant"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alliedbeverage",
+          "displayName": "Allied Beverage Group"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alliedreit",
+          "displayName": "Allied"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alltrails",
+          "displayName": "AllTrails"
+        },
+        {
+          "provider": "lever",
+          "boardId": "alom",
+          "displayName": "ALOM Technologies"
+        },
+        {
+          "provider": "lever",
+          "boardId": "altaml",
+          "displayName": "AltaML"
+        },
+        {
+          "provider": "lever",
+          "boardId": "americantall",
+          "displayName": "American Tall"
+        },
+        {
+          "provider": "lever",
+          "boardId": "AMIRI",
+          "displayName": "AMIRI"
+        },
+        {
+          "provider": "lever",
+          "boardId": "amityfdn",
+          "displayName": "Amity Foundation"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ampd-energy",
+          "displayName": "Ampd Energy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ana-corp",
+          "displayName": "ANA"
+        },
+        {
+          "provider": "lever",
+          "boardId": "anchorage",
+          "displayName": "Anchorage Digital"
+        },
+        {
+          "provider": "lever",
+          "boardId": "andersencorp",
+          "displayName": "Andersen Corporation/Renewal by Andersen"
+        },
+        {
+          "provider": "lever",
+          "boardId": "angellist",
+          "displayName": "AngelList"
+        },
+        {
+          "provider": "lever",
+          "boardId": "animocabrands",
+          "displayName": "Animoca Brands Limited"
+        },
+        {
+          "provider": "lever",
+          "boardId": "anomaly",
+          "displayName": "Anomaly"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aogarciaagency",
+          "displayName": "AO Garcia Agency"
+        },
+        {
+          "provider": "lever",
+          "boardId": "apexaba",
+          "displayName": "Apex ABA Therapy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "apolloagriculture",
+          "displayName": "Apollo Agriculture"
+        },
+        {
+          "provider": "lever",
+          "boardId": "apolloresearch",
+          "displayName": "Apollo Research"
+        },
+        {
+          "provider": "lever",
+          "boardId": "applydigital",
+          "displayName": "APPLY"
+        },
+        {
+          "provider": "lever",
+          "boardId": "appsamurai",
+          "displayName": "AppSamurai"
+        },
+        {
+          "provider": "lever",
+          "boardId": "appzen",
+          "displayName": "AppZen, Inc."
+        },
+        {
+          "provider": "lever",
+          "boardId": "Aprio",
+          "displayName": "Aprio"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aquabyte",
+          "displayName": "Aquabyte"
+        },
+        {
+          "provider": "lever",
+          "boardId": "arable",
+          "displayName": "Arable"
+        },
+        {
+          "provider": "lever",
+          "boardId": "argonaut",
+          "displayName": "Argonaut, Inc."
+        },
+        {
+          "provider": "lever",
+          "boardId": "arootah",
+          "displayName": "Arootah"
+        },
+        {
+          "provider": "lever",
+          "boardId": "artbio",
+          "displayName": "ARTBIO"
+        },
+        {
+          "provider": "lever",
+          "boardId": "articulate",
+          "displayName": "Articulate"
+        },
+        {
+          "provider": "lever",
+          "boardId": "assist-world",
+          "displayName": "Assist World"
+        },
+        {
+          "provider": "lever",
+          "boardId": "ataccama",
+          "displayName": "Ataccama"
+        },
+        {
+          "provider": "lever",
+          "boardId": "atavistik-bio",
+          "displayName": "Atavistik Bio"
+        },
+        {
+          "provider": "lever",
+          "boardId": "atibusinessgroup",
+          "displayName": "ATI Business Group"
+        },
+        {
+          "provider": "lever",
+          "boardId": "atmosera",
+          "displayName": "Atmosera"
+        },
+        {
+          "provider": "lever",
+          "boardId": "atomcomputing",
+          "displayName": "Atom Computing"
+        },
+        {
+          "provider": "lever",
+          "boardId": "atomi",
+          "displayName": "Atomi"
+        },
+        {
+          "provider": "lever",
+          "boardId": "audinate",
+          "displayName": "Audinate"
+        },
+        {
+          "provider": "lever",
+          "boardId": "australianethical",
+          "displayName": "Australian Ethical"
+        },
+        {
+          "provider": "lever",
+          "boardId": "authentic8",
+          "displayName": "Authentic8"
+        },
+        {
+          "provider": "lever",
+          "boardId": "automatiq",
+          "displayName": "Automatiq"
+        },
+        {
+          "provider": "lever",
+          "boardId": "avalerehealth",
+          "displayName": "Avalere Health"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aventon",
+          "displayName": "Ride Aventon"
+        },
+        {
+          "provider": "lever",
+          "boardId": "avenuesrecovery",
+          "displayName": "Avenues Recovery"
+        },
+        {
+          "provider": "lever",
+          "boardId": "avertium",
+          "displayName": "Avertium"
+        },
+        {
+          "provider": "lever",
+          "boardId": "AviveSolutions",
+          "displayName": "Avive"
+        },
+        {
+          "provider": "lever",
+          "boardId": "aviyatech",
+          "displayName": "Aviya Aerospace Systems"
+        },
+        {
+          "provider": "lever",
+          "boardId": "azul",
+          "displayName": "Azul"
+        },
+        {
+          "provider": "lever",
+          "boardId": "badge-group",
+          "displayName": "Badge"
+        },
+        {
+          "provider": "lever",
+          "boardId": "balbix",
+          "displayName": "Balbix"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bamko",
+          "displayName": "BAMKO"
+        },
+        {
+          "provider": "lever",
+          "boardId": "baoinc",
+          "displayName": "BAO, Inc"
+        },
+        {
+          "provider": "lever",
+          "boardId": "baselane",
+          "displayName": "Baselane"
+        },
+        {
+          "provider": "lever",
+          "boardId": "basis",
+          "displayName": "Basis"
+        },
+        {
+          "provider": "lever",
+          "boardId": "BDG",
+          "displayName": "BDG"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beautybarrage",
+          "displayName": "Beauty Barrage"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beaverprocess",
+          "displayName": "Beaver Process Equipment"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beckley-clinical",
+          "displayName": "Beckley Clinical"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bedrockenergy",
+          "displayName": "Bedrock Energy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bee-talents",
+          "displayName": "Bee Talents"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beegreen",
+          "displayName": "Bee Green Recycling & Supply, LLC"
+        },
+        {
+          "provider": "lever",
+          "boardId": "beghouconsulting",
+          "displayName": "Beghou Consulting"
+        },
+        {
+          "provider": "lever",
+          "boardId": "behaviorcaretherapy",
+          "displayName": "BehaviorCare Therapy"
+        },
+        {
+          "provider": "lever",
+          "boardId": "belkins",
+          "displayName": "Belkins"
+        },
+        {
+          "provider": "lever",
+          "boardId": "bespokepost",
+          "displayName": "Bespoke Post"
+        },
+        {
+          "provider": "lever",
+          "boardId": "betr",
+          "displayName": "Betr"
+        },
+        {
+          "provider": "lever",
+          "boardId": "BreezeBio",
+          "displayName": "BreezeBio"
+        },
+        {
+          "provider": "lever",
+          "boardId": "cascade-climate",
+          "displayName": "Cascade Climate"
+        },
+        {
+          "provider": "lever",
+          "boardId": "crowdriff",
+          "displayName": "CrowdRiff"
+        },
+        {
+          "provider": "lever",
+          "boardId": "grantstreet",
+          "displayName": "Grant Street Group"
+        },
+        {
+          "provider": "lever",
+          "boardId": "jvs-boston",
+          "displayName": "JVS Boston"
+        },
+        {
+          "provider": "lever",
+          "boardId": "leantaas",
+          "displayName": "LeanTaaS"
+        },
+        {
+          "provider": "lever",
+          "boardId": "mahmee",
+          "displayName": "Mahmee"
+        },
+        {
+          "provider": "lever",
+          "boardId": "mangolanguage",
+          "displayName": "Mango Languages"
+        },
+        {
+          "provider": "lever",
+          "boardId": "max-retail",
+          "displayName": "Max Retail"
+        },
+        {
+          "provider": "lever",
+          "boardId": "mcgovern",
+          "displayName": "Patrick J McGovern Foundation"
+        },
+        {
+          "provider": "lever",
+          "boardId": "newwesterncorporate",
+          "displayName": "New Western Corporate"
+        },
+        {
+          "provider": "lever",
+          "boardId": "peerspace",
+          "displayName": "Peerspace"
+        },
+        {
+          "provider": "lever",
+          "boardId": "postera",
+          "displayName": "PostEra"
+        },
+        {
+          "provider": "lever",
+          "boardId": "Potloc",
+          "displayName": "Potloc"
+        },
+        {
+          "provider": "lever",
+          "boardId": "quantlane",
+          "displayName": "Quantlane"
+        },
+        {
+          "provider": "lever",
+          "boardId": "reveneer",
+          "displayName": "Reveneer"
+        },
+        {
+          "provider": "lever",
+          "boardId": "shakacode",
+          "displayName": "ShakaCode"
+        },
+        {
+          "provider": "lever",
+          "boardId": "super",
+          "displayName": "Super"
+        },
+        {
+          "provider": "lever",
+          "boardId": "swiftlynx",
+          "displayName": "SwiftLynx AI"
+        },
+        {
+          "provider": "lever",
+          "boardId": "swissblock",
+          "displayName": "Swissblock"
+        },
+        {
+          "provider": "lever",
+          "boardId": "toku",
+          "displayName": "Toku"
+        },
+        {
+          "provider": "lever",
+          "boardId": "transmutex",
+          "displayName": "Transmutex SA"
+        },
+        {
+          "provider": "lever",
+          "boardId": "treering",
+          "displayName": "Treering"
+        },
+        {
+          "provider": "lever",
+          "boardId": "verdigris",
+          "displayName": "Verdigris"
+        },
+        {
+          "provider": "lever",
+          "boardId": "viaseparations",
+          "displayName": "Via Separations, Inc."
+        },
+        {
+          "provider": "lever",
+          "boardId": "wisecode",
+          "displayName": "WISEcode"
+        }
+      ]
+    },
+    {
+      "id": "lastround-next-ashby-79f360a708f8",
+      "kind": "csv_feed",
+      "adapter": "lastround-ats-directory",
+      "url": "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+      "enabled": false,
+      "autoOnboard": false,
+      "intervalHours": 168,
+      "boardIntervalHours": 24,
+      "policy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "directoryPolicy": {
+        "status": "approved",
+        "scope": "discovery_only",
+        "discover": true,
+        "apiAccess": false,
+        "store": false,
+        "publish": false,
+        "evidence": "Reviewed pinned LastRound AI LICENSE on 2026-11-13: CC BY 4.0 expressly permits commercial sharing/adaptation of directory metadata with credit and study link. Attribution is retained in generated sources. Licence: https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/LICENSE; SHA-256 f938ebdcd5c08b0678a555b592b0658448482fd490bd2723c0619908a30f83f9. Covers company/board metadata only, not employer job content.",
+        "reviewedBy": "Codex: verified pinned directory metadata licence",
+        "expiresAt": "2027-02-11T01:26:02.595Z"
+      },
+      "listingPolicy": {
+        "status": "approved",
+        "scope": "all_records",
+        "discover": false,
+        "apiAccess": true,
+        "store": true,
+        "publish": true,
+        "evidence": "Owner attestation received 2026-11-13T01:33:22.839Z: \"I have permisson for everything, do it.\" Recorded as the owner's assertion of permission for the requested verified-directory ATS metadata collection, storage, public display, and recurring updates. No underlying agreement or provider confirmation was supplied or independently verified. Approval is limited here to factual metadata and outbound links; descriptions are excluded. The expiresAt timestamp is an internal 90-day re-review deadline, not a representation of a third-party grant expiry.",
+        "reviewedBy": "Applyra owner: explicit permission attestation in this session",
+        "expiresAt": "2027-02-11T01:33:22.841Z",
+        "provider": "ashby",
+        "coverage": "verified_directory",
+        "contentMode": "metadata_only",
+        "excludeBoards": [],
+        "evidenceType": "owner_attestation",
+        "independentlyVerified": false,
+        "reviewedAt": "2026-11-13T01:33:22.839Z"
+      },
+      "attribution": {
+        "creator": "LastRound AI",
+        "title": "ATS Company Directory: 9,935 Companies",
+        "repository": "https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory",
+        "study": "https://lastroundai.com/blog/salary-transparency-study-2026",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "changes": "Selected API-verified directory boards, held ambiguous/stale identities, normalized company names. Employer descriptions omitted. No endorsement implied."
+      },
+      "boardAllowlist": [
+        {
+          "provider": "ashby",
+          "boardId": "apex-technology-inc",
+          "displayName": "Apex Technology, Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "antares",
+          "displayName": "Antares"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "astro-mechanica",
+          "displayName": "Astro Mechanica"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "american-housing",
+          "displayName": "The American Housing Corporation"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atalanta",
+          "displayName": "Atalanta"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "afterquery",
+          "displayName": "AfterQuery"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arcturus",
+          "displayName": "Arcturus"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "3e",
+          "displayName": "3E"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "abridge",
+          "displayName": "Abridge"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "adaptivesecurity",
+          "displayName": "Adaptive Security"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "agentio",
+          "displayName": "Agentio"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "agzen",
+          "displayName": "AgZen"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alloyenterprises",
+          "displayName": "Alloy Enterprises"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arago",
+          "displayName": "Arago"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "architect",
+          "displayName": "Architect"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "0g",
+          "displayName": "0g Labs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "10xteam",
+          "displayName": "10x Team"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "115ventures",
+          "displayName": "115 Ventures LLC"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "1x",
+          "displayName": "1X"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "30mpc",
+          "displayName": "30 Minutes to President's Club"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "3commas",
+          "displayName": "3Commas"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "3imembers",
+          "displayName": "3i Members"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "8fleet-inc",
+          "displayName": "8Fleet Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "a-team",
+          "displayName": "A.Team"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "a16z-new-media",
+          "displayName": "a16z New Media"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "abacum",
+          "displayName": "Abacum"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "abby-care",
+          "displayName": "Abby Care"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "abound",
+          "displayName": "Abound"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "academia",
+          "displayName": "Academia.edu"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "access",
+          "displayName": "Access Destination Services"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "accord",
+          "displayName": "Accord"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "accurx",
+          "displayName": "Accurx"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "acorns",
+          "displayName": "Acorns"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "adapt",
+          "displayName": "Adapt API"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "adaptive",
+          "displayName": "Adaptive"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "additiveai",
+          "displayName": "Additive AI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "adthena",
+          "displayName": "Adthena"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aerovect",
+          "displayName": "AeroVect"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aescape",
+          "displayName": "Aescape"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "afference",
+          "displayName": "Afference Inc"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "agent",
+          "displayName": "Agent"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "agentis-capital-advisors",
+          "displayName": "Agentis Capital Advisors"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "agentmail",
+          "displayName": "AgentMail"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aghanim",
+          "displayName": "Aghanim"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aida",
+          "displayName": "Aida"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aidkit",
+          "displayName": "AidKit"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aios",
+          "displayName": "AIOS (YC W20/S21)"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "airapps",
+          "displayName": "Air Apps"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "airgarage",
+          "displayName": "AirGarage"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "airgoods",
+          "displayName": "Airgoods"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "airtasker",
+          "displayName": "Airtasker"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aiuc",
+          "displayName": "Artificial Intelligence Underwriting Company"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aiwyn",
+          "displayName": "Aiwyn"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "akur8",
+          "displayName": "Akur8"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alcazar-energy",
+          "displayName": "Alcazar Energy"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alembic",
+          "displayName": "Alembic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alephalpha",
+          "displayName": "Aleph Alpha"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "allarahealth",
+          "displayName": "Allara"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alleviatehealth",
+          "displayName": "Alleviate Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "alljoined",
+          "displayName": "Alljoined"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "almabase",
+          "displayName": "Almabase"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "almedia",
+          "displayName": "Almedia"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "altimate",
+          "displayName": "Altimate.ai"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "altura",
+          "displayName": "Altura"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "amboss",
+          "displayName": "AMBOSS"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ambrook",
+          "displayName": "Ambrook"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "amenitiz",
+          "displayName": "Amenitiz Solutions"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "americanoperator",
+          "displayName": "American Operator"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ami",
+          "displayName": "AMI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "amma",
+          "displayName": "Amma Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "anagram",
+          "displayName": "Anagram"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "andela",
+          "displayName": "Andela"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "angi",
+          "displayName": "Angi"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "anglehealth",
+          "displayName": "Angle Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ankar",
+          "displayName": "Ankar"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ankorstore",
+          "displayName": "Ankorstore"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "answersnow",
+          "displayName": "AnswersNow Inc"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "antaiventures",
+          "displayName": "Antai Ventures"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "antioch",
+          "displayName": "Antioch"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "anyvan",
+          "displayName": "AnyVan"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "apella",
+          "displayName": "Apella"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "apify",
+          "displayName": "Apify Technologies s.r.o."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "apiphany",
+          "displayName": "Apiphany"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "apollo-information-systems",
+          "displayName": "Apollo Information Systems"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "apple-roofing",
+          "displayName": "Apple Roofing"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "applied-behavioral-services",
+          "displayName": "Applied Behavioral Services"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "appsumo",
+          "displayName": "AppSumo"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aquant",
+          "displayName": "Aquant"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arbiter-ai",
+          "displayName": "Arbiter AI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arbor",
+          "displayName": "Arbor"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arch-solutions",
+          "displayName": "Arch Solutions"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "archil",
+          "displayName": "Archil"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aries",
+          "displayName": "Aries.com"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arlo",
+          "displayName": "Arlo"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "armory",
+          "displayName": "Armory"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "array-behavioral-care",
+          "displayName": "Array Behavioral Care"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "artemis",
+          "displayName": "Artemis"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "arthur",
+          "displayName": "Arthur Robotics"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "articul8",
+          "displayName": "Articul8"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "artificialanalysis",
+          "displayName": "Artificial Analysis, Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "asimov",
+          "displayName": "Asimov"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aso-careers",
+          "displayName": "Agresta, Storms & O’Leary, PC"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "aspora",
+          "displayName": "Aspora"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "assorthealth",
+          "displayName": "Assort Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "astra",
+          "displayName": "Astra"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "astrocade",
+          "displayName": "Astrocade"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "astronomer",
+          "displayName": "Astronomer"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atg",
+          "displayName": "ATG"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atlan",
+          "displayName": "Atlan"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atlas",
+          "displayName": "Atlas"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atlasresidential",
+          "displayName": "Atlas Residential"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atomic",
+          "displayName": "Atomic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atominvest",
+          "displayName": "Atominvest"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atrix",
+          "displayName": "Atrix AI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "atroposhealth",
+          "displayName": "Atropos Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "believer",
+          "displayName": "Believer"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "bioptimizers",
+          "displayName": "BIOptimizers"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "bluedot",
+          "displayName": "BlueDot Impact"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "breadcrumb",
+          "displayName": "Breadcrumb"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "casium",
+          "displayName": "Casium"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "citadel-ai",
+          "displayName": "Citadel AI"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "dehazelabs",
+          "displayName": "Dehazelabs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "edia",
+          "displayName": "Edia"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "eigen-labs",
+          "displayName": "Eigen Labs"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "fathom",
+          "displayName": "Fathom"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "fig",
+          "displayName": "Fig"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "firsthand",
+          "displayName": "Firsthand"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "flox",
+          "displayName": "Flox"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "fnatic",
+          "displayName": "Fnatic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "focus",
+          "displayName": "Focus"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "formula",
+          "displayName": "Formula"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "freckle",
+          "displayName": "Freckle"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "further",
+          "displayName": "FURTHER"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "genies",
+          "displayName": "Genies"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "going",
+          "displayName": "Going"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "goody",
+          "displayName": "Goody"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "gravitysketch",
+          "displayName": "Gravity Sketch"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "healthsherpa",
+          "displayName": "HealthSherpa"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "herondata",
+          "displayName": "Heron Data"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "hightouch",
+          "displayName": "Hightouch"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "homera-health",
+          "displayName": "Homera Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "inngest",
+          "displayName": "Inngest"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "instil",
+          "displayName": "Instil Software Ltd"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "juro",
+          "displayName": "Juro"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "katana",
+          "displayName": "Katana"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "kodifly",
+          "displayName": "Kodifly"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "learn-bedford",
+          "displayName": "Bedford"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "matchnode",
+          "displayName": "Matchnode"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "nestveterinary",
+          "displayName": "Nest Veterinary"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "nomad",
+          "displayName": "Nomad Labs Inc"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "obvious",
+          "displayName": "Obvious"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "oneschema",
+          "displayName": "OneSchema"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "peopleloop",
+          "displayName": "PeopleLoop"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "platformed",
+          "displayName": "Platformed"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "praecipio",
+          "displayName": "Praecipio Consulting"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "prairielearn",
+          "displayName": "PrairieLearn, Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "quicknode",
+          "displayName": "Quicknode"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "recharge",
+          "displayName": "Recharge"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "reserve",
+          "displayName": "Reserve"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "reson8",
+          "displayName": "Reson8"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ryvn",
+          "displayName": "Ryvn"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "safelease",
+          "displayName": "SafeLease"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "saltz",
+          "displayName": "Saltz Marketplace"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "siftwell-analytics",
+          "displayName": "Siftwell Analytics"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "snackpass",
+          "displayName": "Snackpass"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "spekit",
+          "displayName": "Spekit"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "summerhealth",
+          "displayName": "Summer Health"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "sunflower-sober",
+          "displayName": "Sunflower Sober"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "tango",
+          "displayName": "Tango"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "testgorilla",
+          "displayName": "TestGorilla"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "tinkermode",
+          "displayName": "MODE, Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "toms",
+          "displayName": "TOMS"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "vitl",
+          "displayName": "VITL"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "vlogic",
+          "displayName": "VLogic"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "voldex",
+          "displayName": "Voldex Games"
+        },
+        {
+          "provider": "ashby",
+          "boardId": "ziplines",
+          "displayName": "Ziplines, Inc."
+        },
+        {
+          "provider": "ashby",
+          "boardId": "zoe",
+          "displayName": "ZOE"
+        }
+      ]
+    }
+  ],
+  "boards": []
+}
